@@ -5,7 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <link rel="stylesheet" href="/static/css/spacex_tokens.css">
+    <link rel="stylesheet" href="/static/css/endurosat_space_service.css">
     <link rel="stylesheet" href="/static/css/itsua_enduro_splash_menu.css">
+    <link rel="stylesheet" href="/static/css/mobile_flight_deck.css">
     <script>
       /* Immediate layout guard for embedded view (e.g. SIS /tools dashboard) */
       (function() {
@@ -784,7 +786,7 @@
             <div>
                 <span>[ SPEC ] Created by <strong style="color:#00a1ff;">Joachim Grobbelaar</strong></span> •
                 <span>Physics: DOP853 8th-Order Integrator &amp; PyTorch PINN Surrogate</span> •
-                <span style="color:#34d399;">Central Body: Heliocentric 1-AU System ($J_2$)</span>
+                <span style="color:#34d399;">Central Body: Heliocentric 1-AU System (J₂–J₄)</span>
             </div>
             <div>
                 <button onclick="enterMissionMode(true)">Skip to 3D Space &rarr;</button>
@@ -13230,6 +13232,147 @@
         }
     };
 
+</script>
+
+<!-- Mobile-First Flight Deck Chrome (Active <= 900px) -->
+<header id="mobile-top-hud" aria-label="Mobile Simulator Header">
+  <a href="/" class="m-hud-brand">
+    <span class="m-hud-dot"></span>
+    <span>NANODYNAMICS 3D</span>
+  </a>
+  <div class="m-hud-meta">
+    <button type="button" class="m-hud-pill" id="m-speed-cycle-btn" onclick="window.mobileCycleSpeed()" title="Cycle Simulation Speed">5×</button>
+    <button type="button" class="m-hud-pill subtle" onclick="window.mobileToggleZen(true)" title="Hide HUD for Fullscreen 3D">ZEN</button>
+    <a href="/" class="m-hud-pill subtle" title="Return to Overview">EXIT</a>
+  </div>
+</header>
+
+<button type="button" id="mobile-zen-restore" onclick="window.mobileToggleZen(false)" aria-label="Show Flight HUD">
+  SHOW HUD
+</button>
+
+<div id="mobile-sheet-backdrop" onclick="window.mobileCloseAllSheets()"></div>
+
+<nav id="mobile-flight-dock" aria-label="Mobile Flight Controls">
+  <button type="button" class="m-dock-btn" id="m-dock-play" onclick="window.mobileTogglePlay()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    <span id="m-dock-play-lbl">Pause</span>
+  </button>
+  <button type="button" class="m-dock-btn" id="m-dock-fleet" onclick="window.mobileToggleSheet('fleet')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg>
+    <span>Fleet</span>
+  </button>
+  <button type="button" class="m-dock-btn" id="m-dock-burn" onclick="window.mobileToggleSheet('burn')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Burn</span>
+  </button>
+  <button type="button" class="m-dock-btn" id="m-dock-views" onclick="window.mobileToggleSheet('views')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Views</span>
+  </button>
+  <button type="button" class="m-dock-btn" id="m-dock-analytics" onclick="window.mobileToggleSheet('analytics')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Charts</span>
+  </button>
+</nav>
+
+<script>
+  (function initMobileFlightDeck() {
+    const SPEEDS = [1, 5, 10, 20, 50];
+    let speedIdx = 1;
+    let activeSheet = null;
+
+    window.mobileCloseAllSheets = function() {
+      const sb = document.getElementById('sidebar');
+      const ap = document.getElementById('analytics-panel');
+      const sd = document.getElementById('mission-snap-dock');
+      const bg = document.getElementById('mobile-sheet-backdrop');
+      [sb, ap, sd].forEach(el => el && el.classList.remove('mobile-sheet-open'));
+      if (bg) bg.classList.remove('open');
+      ['m-dock-fleet', 'm-dock-burn', 'm-dock-views', 'm-dock-analytics'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove('active');
+      });
+      activeSheet = null;
+    };
+
+    window.mobileToggleSheet = function(name) {
+      if (activeSheet === name) {
+        window.mobileCloseAllSheets();
+        return;
+      }
+      window.mobileCloseAllSheets();
+      activeSheet = name;
+      const bg = document.getElementById('mobile-sheet-backdrop');
+      if (name === 'fleet' || name === 'burn') {
+        const sb = document.getElementById('sidebar');
+        if (sb) {
+          sb.classList.remove('collapsed');
+          sb.classList.add('mobile-sheet-open');
+          if (name === 'burn') {
+            if (typeof window.openBurnPanelForSelectedSat === 'function') {
+              try { window.openBurnPanelForSelectedSat(); } catch (e) {}
+            }
+            const mp = document.getElementById('maneuver-panel');
+            if (mp) {
+              mp.style.display = 'block';
+              setTimeout(() => mp.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            }
+          }
+        }
+        if (bg) bg.classList.add('open');
+        const btn = document.getElementById(name === 'burn' ? 'm-dock-burn' : 'm-dock-fleet');
+        if (btn) btn.classList.add('active');
+      } else if (name === 'views') {
+        const sd = document.getElementById('mission-snap-dock');
+        if (sd) sd.classList.add('mobile-sheet-open');
+        if (bg) bg.classList.add('open');
+        const btn = document.getElementById('m-dock-views');
+        if (btn) btn.classList.add('active');
+      } else if (name === 'analytics') {
+        const ap = document.getElementById('analytics-panel');
+        if (ap) {
+          ap.classList.remove('collapsed');
+          ap.classList.add('mobile-sheet-open');
+        }
+        if (bg) bg.classList.add('open');
+        const btn = document.getElementById('m-dock-analytics');
+        if (btn) btn.classList.add('active');
+      }
+    };
+
+    window.mobileTogglePlay = function() {
+      if (typeof window.togglePlayPause === 'function') window.togglePlayPause();
+      const deskBtn = document.getElementById('time-play-pause-btn');
+      const lbl = document.getElementById('m-dock-play-lbl');
+      const btn = document.getElementById('m-dock-play');
+      if (deskBtn && lbl) {
+        const paused = deskBtn.textContent.trim() === '▶';
+        lbl.textContent = paused ? 'Play' : 'Pause';
+        if (btn) btn.classList.toggle('active', !paused);
+      }
+    };
+
+    window.mobileCycleSpeed = function() {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      const val = SPEEDS[speedIdx];
+      if (typeof window.setTimeSpeed === 'function') window.setTimeSpeed(val);
+      const pill = document.getElementById('m-speed-cycle-btn');
+      if (pill) pill.textContent = val + '×';
+    };
+
+    window.mobileToggleZen = function(enable) {
+      window.mobileCloseAllSheets();
+      document.body.classList.toggle('mobile-zen', Boolean(enable));
+    };
+
+    // Auto-close snap tray after choosing a view on mobile
+    document.addEventListener('click', function(ev) {
+      if (window.innerWidth <= 900 && ev.target && ev.target.closest && ev.target.closest('#mission-snap-dock .snap-dock-btn')) {
+        setTimeout(() => window.mobileCloseAllSheets(), 180);
+      }
+    });
+  })();
 </script>
 </body>
 </html>

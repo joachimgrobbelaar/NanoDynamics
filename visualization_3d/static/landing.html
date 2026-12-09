@@ -144,6 +144,10 @@
     /* Embedded / hideNav suppression: cleanly isolate the simulator/canvas component */
     .hide-nav .navbar,
     body.hide-nav .navbar,
+    .hide-nav .es-nav,
+    body.hide-nav .es-nav,
+    .hide-nav .es-drawer,
+    body.hide-nav .es-drawer,
     .hide-nav footer,
     body.hide-nav footer,
     .hide-nav #newsletter,
@@ -511,36 +515,98 @@
       gap: 12px;
     }
     @media (max-width: 900px) {
-      .hero, .newsletter-box { grid-template-columns: 1fr; }
+      .hero, .newsletter-box { grid-template-columns: minmax(0, 1fr); }
+      .hero > *, .newsletter-box > * { min-width: 0; }
+      .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 28px 0 32px; gap: 24px; }
+      .hero h1 { font-size: clamp(1.85rem, 8.2vw, 2.5rem); line-height: 1.08; word-break: break-word; }
+      .hero-p { font-size: 0.94rem; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .hero-actions .btn, .hero-actions .es-btn { width: 100%; justify-content: center; min-height: 48px; }
+      .metrics-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .viewer-header { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 0.7rem; }
+      .viewer-stage { height: 280px; }
+      .model-tabs {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        gap: 8px;
+        padding: 10px;
+      }
+      .model-tab {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 8px 12px;
+        scroll-snap-align: start;
+        white-space: nowrap;
+      }
+      .newsletter-box { padding: 22px 18px; }
+      .news-form { flex-direction: column; }
+      .news-input, .news-form .btn { width: 100%; min-width: 0; min-height: 48px; }
+      footer { flex-direction: column; gap: 14px; }
     }
   </style>
 </head>
 <body class="es-space-service">
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="./" class="brand">
-        <span class="brand-dot"></span>
+  <header class="es-nav">
+    <div class="es-nav-inner">
+      <a href="./" class="es-brand">
+        <span class="es-brand-dot"></span>
         <span>NANODYNAMICS</span>
-        <span class="brand-tag">v2.4 LEO + PINN</span>
+        <span class="es-brand-tag">v2.4 LEO + PINN</span>
       </a>
-      <nav class="nav-links">
+      <nav class="es-nav-links" aria-label="Primary">
         <a href="./" class="active">Overview</a>
-        <a href="orbitguard" style="color:var(--cyan);font-weight:600;">🛡️ OrbitGuard AI Copilot</a>
+        <span class="es-nav-locked" aria-disabled="true" title="OrbitGuard AI Copilot is coming soon and currently locked">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          OrbitGuard <span class="es-soon-pill">SOON</span>
+        </span>
         <a href="about">About &amp; Physics</a>
-        <a href="download">Downloads &amp; Models</a>
-        <a href="#newsletter">Newsletter</a>
-        <a href="edge-console">HIL Edge Console</a>
-        <a href="/" style="color:var(--amber);">← SIS Portal</a>
+        <a href="download">Downloads</a>
+        <a href="docs">Docs</a>
+        <a href="edge-console">HIL Console</a>
       </nav>
-      <a href="simulator" class="btn btn-primary">Launch 3D Simulator →</a>
+      <div class="es-nav-right">
+        <a href="simulator" class="es-btn es-btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Launch 3D Simulator
+        </a>
+        <button type="button" class="es-burger" id="esBurger" aria-label="Open navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
     </div>
   </header>
+
+  <div class="es-drawer-backdrop" id="esDrawerBackdrop"></div>
+  <aside class="es-drawer" id="esDrawer" aria-label="Mobile Navigation">
+    <div class="es-drawer-head">
+      <span class="es-brand"><span class="es-brand-dot"></span>NANODYNAMICS</span>
+      <button type="button" class="es-burger" id="esDrawerClose" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="es-drawer-links">
+      <a href="./" class="active">Overview</a>
+      <span class="es-nav-locked" aria-disabled="true">OrbitGuard AI Copilot <span class="es-soon-pill">COMING SOON</span></span>
+      <a href="about">About &amp; Physics</a>
+      <a href="download">Downloads &amp; Models</a>
+      <a href="docs">Flight Manual &amp; Docs</a>
+      <a href="edge-console">HIL Edge Console</a>
+      <a href="#newsletter" onclick="document.getElementById('esDrawerClose').click()">Newsletter</a>
+    </nav>
+    <a href="simulator" class="es-btn es-btn-primary" style="width:100%;justify-content:center;min-height:48px;">Launch 3D Simulator →</a>
+  </aside>
 
   <main class="container">
     <section class="hero">
       <div class="hero-header-block">
         <div class="eyebrow-container">
-          <div class="eyebrow">🛰️ Hosted on Super Intelligence Solutions • Admin &amp; Pro Member Portal</div>
+          <div class="eyebrow">SUPER INTELLIGENCE SOLUTIONS • ORBITAL SIMULATION SUITE</div>
           <span class="brand-tag">v2.4 LEO + PINN</span>
         </div>
         <h1>Orbital Mechanics &amp; <span class="gradient-text">Symplectic Neural Simulation</span></h1>
@@ -548,10 +614,18 @@
           Explore high-precision J2–J4 numerical orbit propagation, Hamiltonian Physics-Informed Neural Networks, Kessler debris fragmentation cascades, and real-time ESP32 Hardware-in-the-Loop spacecraft telemetry before launching the full 3D flight deck.
         </p>
         <div class="hero-actions">
-          <a href="simulator" class="btn btn-primary">🚀 Launch Interactive 3D Simulator</a>
-          <a href="orbitguard" class="btn btn-primary" style="background:linear-gradient(135deg, #00E5FF, #3b82f6);box-shadow:0 0 24px rgba(0,229,255,0.4);">🛡️ OrbitGuard AI Copilot</a>
-          <a href="download" class="btn btn-outline">⬇ Download SDK, Firmware &amp; 3D Models</a>
-          <a href="about" class="btn btn-outline">📖 Read Architecture &amp; Thesis</a>
+          <a href="simulator" class="es-btn es-btn-primary" style="min-height:48px;padding:12px 22px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Launch Interactive 3D Simulator
+          </a>
+          <a href="download" class="es-btn es-btn-outline" style="min-height:48px;padding:12px 18px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download SDK &amp; 3D Models
+          </a>
+          <a href="about" class="es-btn es-btn-outline" style="min-height:48px;padding:12px 18px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Architecture &amp; Thesis
+          </a>
         </div>
         <div class="metrics-bar">
           <div>
@@ -661,6 +735,43 @@
           <h3>Downloads &amp; Sketchfab 3D Library</h3>
           <p>Download the standalone Python propagator package, ESP32-S3 HIL firmware, pre-trained PyTorch PINN weights, and curated Sketchfab 3D spacecraft <code class="inline-code">.glb</code> models.</p>
           <a href="download" class="btn btn-outline" style="width:100%; justify-content:center;">Browse Downloads →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="orbitguard-section" aria-label="OrbitGuard AI Copilot Coming Soon">
+      <div class="es-og-locked-section">
+        <div class="es-og-locked-banner">
+          <div style="max-width:680px;">
+            <div class="es-og-locked-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              COMING SOON // ACCESS LOCKED ON NANODYNAMICS.CO.ZA
+            </div>
+            <h2 class="section-title" style="margin-bottom:8px;">OrbitGuard AI Conjunction &amp; CAM Copilot</h2>
+            <p style="color:var(--muted);font-size:0.94rem;line-height:1.6;">
+              Autonomous 72-hour debris conjunction screening, Foster collision-probability (P<sub>c</sub>) triage, and 1-click Collision Avoidance Maneuver (CAM) optimization are currently in closed validation and are locked from public access.
+            </p>
+          </div>
+          <span class="es-btn es-btn-outline" aria-disabled="true" style="cursor:not-allowed;opacity:0.7;border-color:rgba(245,158,11,0.45);color:#fde68a;">
+            Coming Soon — Locked
+          </span>
+        </div>
+        <div class="es-og-locked-grid" aria-hidden="true">
+          <div class="es-og-locked-tile">
+            <div style="font-family:var(--mono);font-size:0.7rem;color:#fde68a;margin-bottom:6px;">01 // SCREENING ENGINE</div>
+            <div style="font-weight:600;margin-bottom:4px;">72h Conjunction Sweep</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Locked pending closed orbit validation.</div>
+          </div>
+          <div class="es-og-locked-tile">
+            <div style="font-family:var(--mono);font-size:0.7rem;color:#fde68a;margin-bottom:6px;">02 // RISK TRIAGE</div>
+            <div style="font-weight:600;margin-bottom:4px;">Foster 2D P<sub>c</sub> &amp; RTN Geometry</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Locked pending closed orbit validation.</div>
+          </div>
+          <div class="es-og-locked-tile">
+            <div style="font-family:var(--mono);font-size:0.7rem;color:#fde68a;margin-bottom:6px;">03 // MANEUVER COPILOT</div>
+            <div style="font-weight:600;margin-bottom:4px;">Autonomous CAM Burn Plans</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Locked pending closed orbit validation.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -848,6 +959,23 @@
         console.error('Hero 3D preview init failed:', err);
         setStatus('WEBGL UNAVAILABLE IN THIS BROWSER', true);
       }
+    })();
+
+    // Mobile navigation drawer controller
+    (function initDrawer() {
+      const b = document.getElementById('esBurger');
+      const d = document.getElementById('esDrawer');
+      const bg = document.getElementById('esDrawerBackdrop');
+      const c = document.getElementById('esDrawerClose');
+      function toggle(open) {
+        if (!d || !bg) return;
+        d.classList.toggle('open', open);
+        bg.classList.toggle('open', open);
+        if (b) b.setAttribute('aria-expanded', String(open));
+      }
+      if (b) b.addEventListener('click', () => toggle(true));
+      if (c) c.addEventListener('click', () => toggle(false));
+      if (bg) bg.addEventListener('click', () => toggle(false));
     })();
 
     // EnduroSat Space Service scroll-reveal observer

@@ -6,6 +6,7 @@
   <title>About NanoDynamics — Physics, Symplectic PINNs & HIL Architecture</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
@@ -99,22 +100,55 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .hero h1 { font-size: clamp(1.75rem, 7.5vw, 2.4rem); }
+      .btn { min-height: 44px; }
+    }
   </style>
 </head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="./" class="brand"><span class="brand-dot"></span><span>NANODYNAMICS</span></a>
-      <nav class="nav-links">
+<body class="es-space-service">
+  <header class="es-nav">
+    <div class="es-nav-inner">
+      <a href="./" class="es-brand"><span class="es-brand-dot"></span><span>NANODYNAMICS</span><span class="es-brand-tag">v2.4</span></a>
+      <nav class="es-nav-links" aria-label="Primary">
         <a href="./">Overview</a>
+        <span class="es-nav-locked" aria-disabled="true">OrbitGuard <span class="es-soon-pill">SOON</span></span>
         <a href="about" class="active">About &amp; Physics</a>
-        <a href="download">Downloads &amp; Models</a>
-        <a href="edge-console">HIL Edge Console</a>
-        <a href="/" style="color:var(--amber);">← SIS Portal</a>
+        <a href="download">Downloads</a>
+        <a href="docs">Docs</a>
+        <a href="edge-console">HIL Console</a>
       </nav>
-      <a href="simulator" class="btn btn-primary">Launch 3D Simulator →</a>
+      <div class="es-nav-right">
+        <a href="simulator" class="es-btn es-btn-primary">Launch 3D Simulator</a>
+        <button type="button" class="es-burger" id="esBurger" aria-label="Open navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
     </div>
   </header>
+  <div class="es-drawer-backdrop" id="esDrawerBackdrop"></div>
+  <aside class="es-drawer" id="esDrawer" aria-label="Mobile Navigation">
+    <div class="es-drawer-head">
+      <span class="es-brand"><span class="es-brand-dot"></span>NANODYNAMICS</span>
+      <button type="button" class="es-burger" id="esDrawerClose" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="es-drawer-links">
+      <a href="./">Overview</a>
+      <span class="es-nav-locked" aria-disabled="true">OrbitGuard AI Copilot <span class="es-soon-pill">COMING SOON</span></span>
+      <a href="about" class="active">About &amp; Physics</a>
+      <a href="download">Downloads &amp; Models</a>
+      <a href="docs">Flight Manual &amp; Docs</a>
+      <a href="edge-console">HIL Edge Console</a>
+    </nav>
+    <a href="simulator" class="es-btn es-btn-primary" style="width:100%;justify-content:center;min-height:48px;">Launch 3D Simulator →</a>
+  </aside>
+  <script>
+    (function(){const b=document.getElementById('esBurger'),d=document.getElementById('esDrawer'),bg=document.getElementById('esDrawerBackdrop'),c=document.getElementById('esDrawerClose');const t=o=>{if(!d||!bg)return;d.classList.toggle('open',o);bg.classList.toggle('open',o);if(b)b.setAttribute('aria-expanded',String(o));};if(b)b.addEventListener('click',()=>t(true));if(c)c.addEventListener('click',()=>t(false));if(bg)bg.addEventListener('click',()=>t(false));})();
+  </script>
 
   <main class="container">
     <section class="hero">

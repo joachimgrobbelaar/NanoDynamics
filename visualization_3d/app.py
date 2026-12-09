@@ -2591,22 +2591,36 @@ async def get_hf_orbital_catalog(category: str | None = None, q: str | None = No
     return data
 
 
-# Mount OrbitGuard AI Autonomous Conjunction & CAM Copilot Routers
-try:
-    from orbitguard.api.routers import simulation as og_simulation
-    from orbitguard.api.routers import conjunctions as og_conjunctions
-    from orbitguard.api.routers import satellites as og_satellites
-    from orbitguard.api.routers import maneuvers as og_maneuvers
-    from orbitguard.api.routers import alerts as og_alerts
+# Mount OrbitGuard AI Autonomous Conjunction & CAM Copilot Routers (locked by default until public release)
+ORBITGUARD_ENABLED = os.getenv("ORBITGUARD_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+if ORBITGUARD_ENABLED:
+    try:
+        from orbitguard.api.routers import simulation as og_simulation
+        from orbitguard.api.routers import conjunctions as og_conjunctions
+        from orbitguard.api.routers import satellites as og_satellites
+        from orbitguard.api.routers import maneuvers as og_maneuvers
+        from orbitguard.api.routers import alerts as og_alerts
 
-    app.include_router(og_simulation.router, prefix="/api/v1/orbitguard")
-    app.include_router(og_conjunctions.router, prefix="/api/v1/orbitguard")
-    app.include_router(og_satellites.router, prefix="/api/v1/orbitguard")
-    app.include_router(og_maneuvers.router, prefix="/api/v1/orbitguard")
-    app.include_router(og_alerts.router, prefix="/api/v1/orbitguard")
-    print("[OrbitGuard AI] Mounted autonomous copilot endpoints under /api/v1/orbitguard")
-except Exception as e:
-    print(f"[OrbitGuard AI Mount Warning] {e}")
+        app.include_router(og_simulation.router, prefix="/api/v1/orbitguard")
+        app.include_router(og_conjunctions.router, prefix="/api/v1/orbitguard")
+        app.include_router(og_satellites.router, prefix="/api/v1/orbitguard")
+        app.include_router(og_maneuvers.router, prefix="/api/v1/orbitguard")
+        app.include_router(og_alerts.router, prefix="/api/v1/orbitguard")
+        print("[OrbitGuard AI] Mounted autonomous copilot endpoints under /api/v1/orbitguard")
+    except Exception as e:
+        print(f"[OrbitGuard AI Mount Warning] {e}")
+else:
+    @app.api_route("/api/v1/orbitguard/{full_path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    def orbitguard_locked_api(full_path: str):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "coming_soon",
+                "feature": "OrbitGuard AI Copilot",
+                "detail": "OrbitGuard AI Copilot is coming soon and is currently not accessible on nanodynamics.co.za.",
+            },
+        )
+    print("[OrbitGuard AI] Feature locked (ORBITGUARD_ENABLED=false) -> returning 503 Coming Soon")
 
 
 

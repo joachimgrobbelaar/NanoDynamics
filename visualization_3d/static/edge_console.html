@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NANODYNAMICS // ESP32 PINN EDGE CONSOLE & WI-FI PROVISIONING</title>
   <link rel="stylesheet" href="/static/css/spacex_tokens.css" />
+  <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
   <style>
     :root {
       --bg-obsidian: #05070B;
@@ -410,9 +411,14 @@
       border: 1px solid rgba(255, 23, 68, 0.5);
       color: #FF8A80;
     }
+    @media (max-width: 768px) {
+      .top-ribbon { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+      .status-pills { flex-wrap: wrap; gap: 8px; }
+      button, .btn, a.btn, input, select { min-height: 44px; }
+    }
   </style>
 </head>
-<body>
+<body class="es-space-service">
 
   <!-- TOP COMMAND RIBBON -->
   <header class="top-ribbon">

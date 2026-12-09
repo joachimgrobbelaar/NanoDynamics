@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NanoDynamics v3 | Astrodynamics & PINN Flight Manual</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <link rel="stylesheet" href="/static/css/endurosat_space_service.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
     <style>
@@ -194,9 +195,15 @@
             border-radius: 999px;
             margin-right: 6px;
         }
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow-x: hidden; }
+            aside { width: 100% !important; height: auto !important; position: relative !important; border-right: none !important; border-bottom: 1px solid var(--es-hairline); padding: 16px !important; }
+            main { padding: 20px 16px !important; max-width: 100% !important; }
+            aside a { min-height: 44px; display: flex; align-items: center; }
+        }
     </style>
 </head>
-<body>
+<body class="es-space-service">
 
     <aside>
         <div class="logo-box">
