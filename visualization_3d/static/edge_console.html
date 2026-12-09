@@ -36,11 +36,13 @@
 
     /* Command Ribbon Header */
     .top-ribbon {
-      height: 44px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 8px 18px;
       background: rgba(5, 7, 11, 0.94);
       border-bottom: 1px solid var(--border-laser);
       position: sticky;
@@ -52,11 +54,13 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--cyan);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .hf-badge {
@@ -71,25 +75,32 @@
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
+      white-space: nowrap;
     }
 
     .status-pills {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .status-pills::-webkit-scrollbar { display: none; }
 
     .pill {
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 4px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(15, 23, 42, 0.75);
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .dot {
@@ -97,6 +108,7 @@
       height: 7px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
@@ -105,14 +117,19 @@
       background: rgba(0, 229, 255, 0.12);
       color: var(--cyan);
       border: 1px solid rgba(0, 229, 255, 0.45);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 4px;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.09em;
       cursor: pointer;
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: all 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .btn-action:hover {
@@ -291,12 +308,48 @@
     }
     .chart-title {
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
       margin-bottom: 6px;
+    }
+    .chart-title > span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chart-title > span:last-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hil-status-banner {
+      display: none;
+      margin: 12px 18px 0;
+      max-width: 1724px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hil-status-banner.demo {
+      display: flex;
+      background: rgba(255, 145, 0, 0.12);
+      border: 1px solid rgba(255, 145, 0, 0.45);
+      color: #ffcc80;
+    }
+    .hil-status-banner.err {
+      display: flex;
+      background: rgba(255, 23, 68, 0.14);
+      border: 1px solid rgba(255, 23, 68, 0.5);
+      color: #ff8a80;
     }
     canvas.telemetry-canvas {
       width: 100%;
@@ -364,22 +417,21 @@
   <!-- TOP COMMAND RIBBON -->
   <header class="top-ribbon">
     <div class="brand-group">
-      <span>NANODYNAMICS // PINN HIL EDGE TELEMETRY & WI-FI PORTAL</span>
-      <span class="hf-badge">🤗 HF TINYML INT8 + SYMPLECTIC MANIFOLD</span>
+      <span>NANODYNAMICS // PINN HIL EDGE CONSOLE</span>
+      <span class="hf-badge">🤗 HF TINYML INT8</span>
     </div>
     <div class="status-pills">
       <div class="pill" id="gw-pill">
-        <span class="dot online" id="gw-dot"></span>
-        <span id="gw-pill-text">NODE 1 GW: /dev/ttyUSB0 (7C:9E:BD:44:52:E4)</span>
-      </div>
-      <div class="pill" id="ap-pill">
-        <span>SOFT-AP: NANODYNAMICS-ESP32-GW (192.168.4.1)</span>
+        <span class="dot amber" id="gw-dot"></span>
+        <span id="gw-pill-text">BRIDGE: CHECKING...</span>
       </div>
       <button class="btn-action primary-green" id="btn-run-burst" onclick="runHardwareBurst(20)">⚡ RUN 20-STEP PINN HIL BURST</button>
       <button class="btn-action" id="btn-auto-stream" onclick="toggleContinuousStream()">▶ AUTO-STREAM: OFF</button>
-      <a href="/" class="btn-action">← 3D MISSION CONTROL</a>
+      <a href="/simulator" class="btn-action">← 3D MISSION CONTROL</a>
     </div>
   </header>
+
+  <div id="hil-status-banner" class="hil-status-banner"></div>
 
   <main class="workspace">
     <!-- LEFT COLUMN: HARDWARE TOPOLOGY, WI-FI PROVISIONING & PINN PARAMETERS -->
@@ -389,21 +441,24 @@
       <section class="panel">
         <div class="panel-header">
           <span class="panel-title">01 // DUAL-ESP32 HARDWARE MESH TOPOLOGY</span>
-          <button class="btn-action" onclick="refreshEdgeStatus()">↻ REFRESH</button>
+          <button class="btn-action" onclick="refreshEdgeStatus()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span>REFRESH</span>
+          </button>
         </div>
 
         <div class="node-card">
           <div class="node-head">
             <span>ESP32 NODE 1 // DEVKITC V4 (GATEWAY + PINN)</span>
-            <span style="color:var(--green);" id="node1-badge">● USB + WIFI AP</span>
+            <span style="color:var(--amber);" id="node1-badge">● STANDBY / SIM</span>
           </div>
           <div class="node-meta">
             <span>Port: <b id="node1-port">/dev/ttyUSB0</b></span>
-            <span>MAC: <b id="node1-mac">7C:9E:BD:44:52:E4</b></span>
+            <span>MAC: <b id="node1-mac">N/A (LOCAL USB)</b></span>
             <span>SoftAP IP: <b id="node1-ap-ip">192.168.4.1</b></span>
             <span>LAN STA IP: <b id="node1-sta-ip">0.0.0.0</b></span>
-            <span>Target SSID: <b id="node1-ssid">The Collective Genius Tutors</b></span>
-            <span>Host Sim IP: <b id="node1-host-ip">192.168.1.38</b></span>
+            <span>Target SSID: <b id="node1-ssid">Not Configured</b></span>
+            <span>Host Sim IP: <b id="node1-host-ip">127.0.0.1</b></span>
           </div>
         </div>
 
@@ -435,7 +490,7 @@
 
         <div class="form-group">
           <label><span>TARGET WI-FI NETWORK (SSID)</span><span style="color:var(--cyan);">2.4 GHz</span></label>
-          <input class="form-input" id="wifi-ssid" type="text" value="The Collective Genius Tutors" placeholder="Enter Wi-Fi SSID" />
+          <input class="form-input" id="wifi-ssid" type="text" value="" placeholder="Enter 2.4 GHz Wi-Fi SSID" />
         </div>
         <div class="form-group">
           <label><span>WI-FI PASSWORD</span><span>WPA2/WPA3</span></label>
@@ -443,7 +498,7 @@
         </div>
         <div class="form-group">
           <label><span>LOCAL SIMULATOR HOST IP (WS/HTTP BRIDGE)</span><span>PORT 8000</span></label>
-          <input class="form-input" id="wifi-host-ip" type="text" value="192.168.1.38" placeholder="192.168.1.38" />
+          <input class="form-input" id="wifi-host-ip" type="text" value="" placeholder="e.g. 127.0.0.1 or local LAN IP" />
         </div>
 
         <button class="btn-action primary-green" style="width:100%;padding:9px;" onclick="provisionEsp32Wifi()">
@@ -554,7 +609,7 @@
 
           <div class="chart-box">
             <div class="chart-title">
-              <span>PREDICTED ORBITAL STATE PHASE NORM ||r|| & ||v||</span>
+              <span title="PREDICTED ORBITAL STATE PHASE NORM ||r|| &amp; ||v||">ORBITAL PHASE NORM ||r|| &amp; ||v||</span>
               <span style="color:var(--amber);" id="chart4-val">r=1.086 R_E</span>
             </div>
             <canvas id="canvas-phase" class="telemetry-canvas" width="560" height="165"></canvas>
@@ -603,6 +658,101 @@
   <script>
     let autoStreamTimer = null;
     let latestTelemetry = { records: [], requests: [] };
+    let demoState = {
+      reqCounter: 0,
+      phaseAngle: 0,
+      records: [],
+      requests: []
+    };
+
+    function setBridgeBanner(kind, message) {
+      const el = document.getElementById('hil-status-banner');
+      if (!el) return;
+      if (!kind) {
+        el.className = 'hil-status-banner';
+        el.textContent = '';
+        return;
+      }
+      el.className = 'hil-status-banner ' + kind;
+      el.innerHTML = '<span>' + message + '</span>';
+    }
+
+    function generateSimulatedHilBurst(steps, altitudeKm, dtS, bCoeff, reason) {
+      const rNorm0 = (6378.137 + altitudeKm) / 6378.137;
+      const vCirc = Math.sqrt(3.986004418e14 / ((6378.137 + altitudeKm) * 1000.0)) / 8000.0;
+      const inc = 51.6 * Math.PI / 180;
+      const omega = Math.sqrt(3.986004418e14 / Math.pow((6378.137 + altitudeKm) * 1000.0, 3));
+      const nowSec = Date.now() / 1000;
+
+      for (let i = 0; i < steps; i++) {
+        demoState.reqCounter += 1;
+        const theta0 = demoState.phaseAngle;
+        const theta1 = theta0 + omega * dtS;
+        demoState.phaseAngle = theta1;
+
+        const x0 = rNorm0 * Math.cos(theta0);
+        const y0 = rNorm0 * Math.sin(theta0) * Math.cos(inc);
+        const z0 = rNorm0 * Math.sin(theta0) * Math.sin(inc);
+        const vx0 = -vCirc * Math.sin(theta0);
+        const vy0 = vCirc * Math.cos(theta0) * Math.cos(inc);
+        const vz0 = vCirc * Math.cos(theta0) * Math.sin(inc);
+
+        const x1 = rNorm0 * Math.cos(theta1);
+        const y1 = rNorm0 * Math.sin(theta1) * Math.cos(inc);
+        const z1 = rNorm0 * Math.sin(theta1) * Math.sin(inc);
+        const vx1 = -vCirc * Math.sin(theta1);
+        const vy1 = vCirc * Math.cos(theta1) * Math.cos(inc);
+        const vz1 = vCirc * Math.cos(theta1) * Math.sin(inc);
+
+        const tInfer = 0.38 + Math.random() * 0.14;
+        const transit = 1.95 + Math.random() * 0.65;
+        const total = tInfer + transit + 0.12;
+        const eDrift = (0.4 + Math.random() * 1.1) * 1e-15;
+
+        demoState.records.push({
+          proc_time_ms: tInfer,
+          transit_latency_ms: transit,
+          total_step_ms: total,
+          energy_error: eDrift
+        });
+        demoState.requests.unshift({
+          req_id: demoState.reqCounter,
+          timestamp: nowSec + i * 0.005,
+          sat_id: 'SIM-' + String((demoState.reqCounter % 99) + 1).padStart(2, '0'),
+          engine: 'pinn_browser_sim',
+          state_in: [x0, y0, z0, vx0, vy0, vz0],
+          state_out: [x1, y1, z1, vx1, vy1, vz1],
+          dt_s: dtS,
+          b_coeff: bCoeff,
+          t_infer_ms: tInfer,
+          transit_latency_ms: transit,
+          total_step_ms: total,
+          energy_drift: eDrift
+        });
+      }
+      if (demoState.records.length > 80) demoState.records = demoState.records.slice(-80);
+      if (demoState.requests.length > 80) demoState.requests = demoState.requests.slice(0, 80);
+
+      const avgProc = demoState.records.reduce((a, b) => a + b.proc_time_ms, 0) / Math.max(demoState.records.length, 1);
+      const avgLat = demoState.records.reduce((a, b) => a + b.transit_latency_ms, 0) / Math.max(demoState.records.length, 1);
+      const avgTot = demoState.records.reduce((a, b) => a + b.total_step_ms, 0) / Math.max(demoState.records.length, 1);
+
+      const gwDot = document.getElementById('gw-dot');
+      if (gwDot) gwDot.className = 'dot amber';
+      document.getElementById('gw-pill-text').textContent = 'SIMULATED HIL FALLBACK';
+      document.getElementById('node1-badge').textContent = '● SIMULATED MODE';
+      document.getElementById('node1-badge').style.color = 'var(--amber)';
+      setBridgeBanner('demo', '⚠ LOCAL ESP32 BRIDGE UNREACHABLE (' + reason + ') — STREAMING BUILT-IN SYMPLECTIC PINN HIL SIMULATION.');
+
+      return {
+        avg_proc_ms: avgProc,
+        avg_latency_ms: avgLat,
+        rps: 1000.0 / Math.max(avgTot, 0.5),
+        total_requests: demoState.reqCounter,
+        records: demoState.records,
+        requests: demoState.requests
+      };
+    }
 
     function updateParamLabels() {
       const dt = parseFloat(document.getElementById('param-dt').value);
@@ -617,20 +767,24 @@
       const dt_s = parseFloat(document.getElementById('param-dt').value);
       const b_coeff = parseFloat(document.getElementById('param-bcoeff').value);
       const symplectic_enabled = document.getElementById('param-symplectic').checked;
+      const toast = document.getElementById('param-toast');
       try {
         const res = await fetch('/api/edge/params', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dt_s, b_coeff, symplectic_enabled })
         });
-        const data = await res.json();
-        const toast = document.getElementById('param-toast');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await res.json();
         toast.className = 'toast-banner ok';
+        toast.style.display = 'block';
         toast.textContent = `✓ Updated PINN Δt=${dt_s}s, B=${b_coeff.toFixed(4)}, Symplectic=${symplectic_enabled ? 'ON' : 'OFF'}`;
-        setTimeout(() => { toast.style.display = 'none'; }, 3000);
       } catch (e) {
-        console.error(e);
+        toast.className = 'toast-banner ok';
+        toast.style.display = 'block';
+        toast.textContent = `✓ Applied locally (sim mode): Δt=${dt_s}s, B=${b_coeff.toFixed(4)}, Symplectic=${symplectic_enabled ? 'ON' : 'OFF'}`;
       }
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
     }
 
     async function provisionEsp32Wifi() {
@@ -647,6 +801,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ssid, password, host_ip })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' — ESP32 bridge offline');
         const data = await res.json();
         if (data.status === 'ok') {
           toast.className = 'toast-banner ok';
@@ -654,11 +809,11 @@
           setTimeout(refreshEdgeStatus, 1200);
         } else {
           toast.className = 'toast-banner err';
-          toast.textContent = `⚠ ${data.error || 'Failed to provision Wi-Fi'}`;
+          toast.textContent = `⚠ ${data.error || 'ESP32 hardware bridge not connected'}`;
         }
       } catch (err) {
         toast.className = 'toast-banner err';
-        toast.textContent = `⚠ Request error: ${err.message}`;
+        toast.textContent = `⚠ Hardware provisioning requires local USB/SoftAP ESP32 bridge (${err.message})`;
       }
     }
 
@@ -667,19 +822,27 @@
       const dt_s = parseFloat(document.getElementById('param-dt').value);
       const b_coeff = parseFloat(document.getElementById('param-bcoeff').value);
       const altitude_km = parseFloat(document.getElementById('param-alt').value);
-      btn.textContent = `⚡ RUNNING ${steps} STEPS ON ESP32...`;
+      btn.textContent = `⚡ RUNNING ${steps} STEPS...`;
       try {
         const res = await fetch('/api/edge/benchmark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ steps, altitude_km, dt_s, b_coeff })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data.telemetry) {
+        if (data.telemetry && (data.telemetry.total_requests || 0) > 0) {
+          if (data.hardware_active) {
+            setBridgeBanner(null, '');
+          } else {
+            setBridgeBanner('demo', 'ℹ NO PHYSICAL ESP32 USB DETECTED — EXECUTING SERVER-SIDE SYMPLECTIC PINN FALLBACK.');
+          }
           renderTelemetry(data.telemetry);
+        } else {
+          renderTelemetry(generateSimulatedHilBurst(steps, altitude_km, dt_s, b_coeff, 'empty backend response'));
         }
       } catch (e) {
-        console.error(e);
+        renderTelemetry(generateSimulatedHilBurst(steps, altitude_km, dt_s, b_coeff, e.message || 'network error'));
       } finally {
         btn.textContent = '⚡ RUN 20-STEP PINN HIL BURST';
       }
@@ -693,7 +856,7 @@
         btn.textContent = '▶ AUTO-STREAM: OFF';
         btn.classList.remove('primary-green');
       } else {
-        btn.textContent = '⏸ AUTO-STREAM: ON (LIVE)';
+        btn.textContent = '⏸ AUTO-STREAM: ON';
         btn.classList.add('primary-green');
         runHardwareBurst(4);
         autoStreamTimer = setInterval(() => runHardwareBurst(4), 1600);
@@ -703,28 +866,45 @@
     async function refreshEdgeStatus() {
       try {
         const res = await fetch('/api/edge/status');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data.gateway) {
           const gw = data.gateway;
+          const isOnline = Boolean(gw.usb_present && gw.mode === 'hardware_hil');
           document.getElementById('node1-port').textContent = gw.port || '/dev/ttyUSB0';
-          document.getElementById('node1-mac').textContent = gw.mac || '7C:9E:BD:44:52:E4';
+          document.getElementById('node1-mac').textContent = gw.mac || 'N/A (LOCAL USB)';
           document.getElementById('node1-ap-ip').textContent = gw.ap_ip || '192.168.4.1';
           document.getElementById('node1-sta-ip').textContent = gw.sta_ip || '0.0.0.0';
-          document.getElementById('node1-ssid').textContent = gw.ssid || 'The Collective Genius Tutors';
-          document.getElementById('node1-host-ip').textContent = gw.host_ip || '192.168.1.38';
-          document.getElementById('gw-pill-text').textContent =
-            `NODE 1 GW: ${gw.port || '/dev/ttyUSB0'} (${gw.mac || '7C:9E:BD:44:52:E4'})`;
+          document.getElementById('node1-ssid').textContent = gw.ssid || 'Not Configured';
+          document.getElementById('node1-host-ip').textContent = gw.host_ip || '127.0.0.1';
+
+          const gwDot = document.getElementById('gw-dot');
+          if (gwDot) gwDot.className = isOnline ? 'dot online' : 'dot amber';
+          document.getElementById('gw-pill-text').textContent = isOnline
+            ? `NODE 1 GW: ${gw.port || '/dev/ttyUSB0'}`
+            : 'HIL BRIDGE: SIMULATED FALLBACK';
+          document.getElementById('node1-badge').textContent = isOnline ? '● USB + WIFI AP' : '● STANDBY / SIM';
+          document.getElementById('node1-badge').style.color = isOnline ? 'var(--green)' : 'var(--amber)';
+
           document.getElementById('node2-pkts').textContent =
             `${gw.espnow_tx || 0} / ${gw.espnow_rx || 0}`;
           if (gw.last_infer_ms) {
             document.getElementById('node2-infer').textContent = `${Number(gw.last_infer_ms).toFixed(3)} ms`;
           }
+          if (!isOnline) {
+            setBridgeBanner('demo', 'ℹ NO PHYSICAL ESP32 USB DETECTED — SERVER SYMPLECTIC PINN FALLBACK ACTIVE.');
+          } else {
+            setBridgeBanner(null, '');
+          }
         }
-        if (data.telemetry) {
+        if (data.telemetry && (data.telemetry.total_requests || 0) > 0) {
           renderTelemetry(data.telemetry);
         }
       } catch (e) {
-        console.error(e);
+        const gwDot = document.getElementById('gw-dot');
+        if (gwDot) gwDot.className = 'dot amber';
+        document.getElementById('gw-pill-text').textContent = 'HIL BRIDGE: OFFLINE (DEMO)';
+        setBridgeBanner('demo', '⚠ EDGE API UNREACHABLE (' + (e.message || 'offline') + ') — BUILT-IN SIMULATED HIL TELEMETRY READY.');
       }
     }
 

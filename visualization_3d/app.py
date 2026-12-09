@@ -2,7 +2,11 @@ import asyncio
 from dataclasses import asdict
 import json
 import math
+import mimetypes
 import os
+
+mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("model/gltf+json", ".gltf")
 import re
 import sys
 import urllib.request
@@ -2343,20 +2347,34 @@ def read_edge_console():
 @app.get("/api/edge/status")
 def api_edge_status():
     """Query live hardware status of connected ESP32 boards, Wi-Fi config, and PINN telemetry summary."""
-    from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
+    is_prod = os.environ.get("ENVIRONMENT", "").lower() == "production"
+    try:
+        from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
+    except Exception:
+        ESP32HardwareAgent = None
 
     gw_port = device_manager.pinn_params.get("gateway_port", "/dev/ttyUSB0")
     edge_port = device_manager.pinn_params.get("edge_port", "/dev/ttyUSB1")
-    gw_status = {"role": "offline", "port": gw_port, "usb_present": os.path.exists(gw_port)}
-    edge_status = {"role": "offline", "port": edge_port, "usb_present": os.path.exists(edge_port)}
+    gw_status = {
+        "role": "offline",
+        "port": gw_port,
+        "usb_present": os.path.exists(gw_port),
+        "mode": "simulated_fallback",
+    }
+    edge_status = {
+        "role": "offline",
+        "port": edge_port,
+        "usb_present": os.path.exists(edge_port),
+    }
 
-    if os.path.exists(gw_port):
+    if ESP32HardwareAgent is not None and os.path.exists(gw_port):
         try:
             agent = ESP32HardwareAgent.get_shared(port=gw_port)
             st = agent.query_status()
             if st:
                 gw_status.update(st)
                 gw_status["usb_present"] = True
+                gw_status["mode"] = "hardware_hil"
                 dev1 = device_manager.get_device("esp32-node-1")
                 if dev1:
                     if st.get("mac"):
@@ -2367,7 +2385,7 @@ def api_edge_status():
         except Exception as e:
             gw_status["error"] = str(e)
 
-    if os.path.exists(edge_port):
+    if ESP32HardwareAgent is not None and os.path.exists(edge_port):
         try:
             agent2 = ESP32HardwareAgent.get_shared(port=edge_port)
             st2 = agent2.query_status()
@@ -2377,24 +2395,34 @@ def api_edge_status():
         except Exception as e:
             edge_status["error"] = str(e)
 
+    safe_params = dict(device_manager.pinn_params)
+    if is_prod:
+        gw_status.pop("ssid", None)
+        gw_status.pop("host_ip", None)
+        safe_params["wifi_ssid"] = ""
+        safe_params["wifi_host_ip"] = "127.0.0.1"
+
     return {
         "gateway": gw_status,
         "edge_node": edge_status,
         "devices": device_manager.list_devices(),
-        "pinn_params": device_manager.pinn_params,
+        "pinn_params": safe_params,
         "telemetry": device_manager.get_telemetry_summary(limit=80),
+        "environment": "production" if is_prod else "local",
     }
 
 
 @app.post("/api/edge/wifi")
 def api_edge_set_wifi(req: EdgeWifiProvisionRequest):
     """Push new Wi-Fi SSID, password, and simulator Host IP to the ESP32 Gateway over USB or Wi-Fi."""
-    from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
-
     device_manager.update_pinn_params({"wifi_ssid": req.ssid, "wifi_host_ip": req.host_ip})
-    agent = ESP32HardwareAgent.get_shared(port=req.port)
-    result = agent.set_wifi_credentials(ssid=req.ssid, password=req.password, host_ip=req.host_ip)
-    return result
+    try:
+        from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
+        agent = ESP32HardwareAgent.get_shared(port=req.port)
+        result = agent.set_wifi_credentials(ssid=req.ssid, password=req.password, host_ip=req.host_ip)
+        return result
+    except Exception as e:
+        return {"status": "error", "error": f"ESP32 hardware bridge unavailable: {e}"}
 
 
 @app.post("/api/edge/params")
@@ -2406,10 +2434,18 @@ def api_edge_update_params(req: EdgePinnParamsRequest):
 
 @app.post("/api/edge/benchmark")
 def api_edge_benchmark(req: EdgeBenchmarkRequest):
-    """Execute a live burst of PINN orbital propagation steps on the physical ESP32 and stream telemetry."""
+    """Execute a live burst of PINN orbital propagation steps on the physical ESP32 or symplectic fallback."""
     import time
-    import torch
-    from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
+
+    try:
+        import torch
+    except Exception:
+        torch = None
+
+    try:
+        from hardware_in_the_loop.esp32_bridge import ESP32HardwareAgent
+    except Exception:
+        ESP32HardwareAgent = None
 
     dt_s = float(req.dt_s if req.dt_s is not None else device_manager.pinn_params.get("dt_s", 10.0))
     b_coeff = float(req.b_coeff if req.b_coeff is not None else device_manager.pinn_params.get("b_coeff", 0.015))
@@ -2428,8 +2464,19 @@ def api_edge_benchmark(req: EdgeBenchmarkRequest):
     mu_earth = 3.986004418e14
     e0 = 0.5 * float(np.dot(curr_v, curr_v)) - (mu_earth / r_mag)
 
-    agent = ESP32HardwareAgent.get_shared(port=gw_port)
-    prop = PINNPropagator(mode="pinn_local")
+    agent = None
+    if ESP32HardwareAgent is not None and os.path.exists(gw_port):
+        try:
+            agent = ESP32HardwareAgent.get_shared(port=gw_port)
+        except Exception:
+            agent = None
+
+    prop = None
+    if torch is not None:
+        try:
+            prop = PINNPropagator(mode="pinn_local")
+        except Exception:
+            prop = None
 
     results = []
     for step_idx in range(req.steps):
@@ -2438,7 +2485,7 @@ def api_edge_benchmark(req: EdgeBenchmarkRequest):
         hw_used = False
         engine_label = "pinn_esp32_hil"
 
-        if os.path.exists(gw_port):
+        if agent is not None and os.path.exists(gw_port):
             try:
                 nxt_norm, t_infer_ms, rtt_ms, mode_str = agent.step_detailed(
                     state_in_norm, dt=dt_s, b_coeff=b_coeff, sat_id=step_idx + 1
@@ -2450,7 +2497,7 @@ def api_edge_benchmark(req: EdgeBenchmarkRequest):
             except Exception:
                 hw_used = False
 
-        if not hw_used:
+        if not hw_used and prop is not None and torch is not None:
             t0_cpu = time.perf_counter()
             with torch.no_grad():
                 inp_t = torch.tensor(state_in_norm, dtype=torch.float32).unsqueeze(0)
@@ -2459,6 +2506,19 @@ def api_edge_benchmark(req: EdgeBenchmarkRequest):
             transit_ms = 0.0
             unscaled = out_t.astype(np.float64) * sc
             engine_label = "pinn_cpu_fallback"
+        elif not hw_used:
+            # Pure-NumPy Velocity-Verlet Keplerian fallback when torch & ESP32 are absent
+            t0_sim = time.perf_counter()
+            r_norm = float(np.linalg.norm(curr_r))
+            a0 = -mu_earth * curr_r / max(r_norm ** 3, 1.0)
+            r_mid = curr_r + curr_v * dt_s + 0.5 * a0 * (dt_s ** 2)
+            r_mid_norm = float(np.linalg.norm(r_mid))
+            a1 = -mu_earth * r_mid / max(r_mid_norm ** 3, 1.0)
+            v_mid = curr_v + 0.5 * (a0 + a1) * dt_s
+            t_infer_ms = max(0.18, (time.perf_counter() - t0_sim) * 1000.0)
+            transit_ms = 0.0
+            unscaled = np.concatenate([r_mid, v_mid])
+            engine_label = "pinn_sim_fallback"
 
         r_nn = unscaled[0:3]
         v_nn = unscaled[3:6]

@@ -475,11 +475,68 @@
                 </defs>
             </svg>
             <div style="width:280px; height:3px; background:rgba(51,65,85,0.6); border-radius:2px; margin:0 auto 12px; overflow:hidden;">
-                <div style="width:0%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8, #00ffcc); animation: fillLogoProgress 1.3s ease-in-out forwards;"></div>
+                <div id="brand-intro-progress" style="width:0%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8, #00ffcc); animation: fillLogoProgress 1.3s ease-in-out forwards;"></div>
             </div>
-            <div style="font-size:10px; font-family:monospace; color:#64748b; letter-spacing:0.25em;">INITIALIZING SYSTEM SILICON &amp; CELESTIAL EPHEMERIS...</div>
+            <div id="brand-intro-status" style="font-size:10px; font-family:monospace; color:#64748b; letter-spacing:0.25em;">INITIALIZING SYSTEM SILICON &amp; CELESTIAL EPHEMERIS...</div>
+            <div id="brand-intro-fallback" style="display:none; margin-top:18px; max-width:460px; margin-left:auto; margin-right:auto; padding:12px 16px; border:1px solid rgba(248,113,113,0.45); background:rgba(15,23,42,0.92); border-radius:4px; font-family:monospace; font-size:11px; color:#fca5a5;">
+                <div id="brand-intro-error-msg" style="margin-bottom:12px; line-height:1.5;">Initialization stalled.</div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button type="button" onclick="window.location.reload()" style="background:#00f0ff; color:#020617; border:none; padding:7px 14px; border-radius:2px; font-family:monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; cursor:pointer;">RETRY INITIALIZATION</button>
+                    <button type="button" onclick="window.dismissBrandIntro && window.dismissBrandIntro(true)" style="background:transparent; color:#e2e8f0; border:1px solid rgba(148,163,184,0.45); padding:7px 14px; border-radius:2px; font-family:monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; cursor:pointer;">ENTER FLIGHT DECK</button>
+                </div>
+            </div>
         </div>
     </div>
+    <script>
+      (function() {
+        window.__ND_BOOT_COMPLETE = false;
+        window.__ND_BOOT_ERROR = null;
+        window.dismissBrandIntro = function(force) {
+          var intro = document.getElementById('brand-intro-screen');
+          if (!intro) return;
+          if (!force && window.__ND_BOOT_ERROR && !window.__ND_BOOT_COMPLETE) return;
+          if (!intro.classList.contains('fade-out')) {
+            intro.classList.add('fade-out');
+            setTimeout(function() { if (intro) intro.style.display = 'none'; }, 650);
+          }
+        };
+        window.__ndReportBootError = function(msg) {
+          if (window.__ND_BOOT_COMPLETE) return;
+          window.__ND_BOOT_ERROR = msg || 'WebGL or 3D engine initialization error.';
+          var st = document.getElementById('brand-intro-status');
+          var fb = document.getElementById('brand-intro-fallback');
+          var em = document.getElementById('brand-intro-error-msg');
+          if (st) { st.style.color = '#f87171'; st.textContent = 'INITIALIZATION INTERRUPTED — FALLBACK READY'; }
+          if (em) em.textContent = window.__ND_BOOT_ERROR;
+          if (fb) fb.style.display = 'block';
+        };
+        window.addEventListener('error', function(ev) {
+          if (!window.__ND_BOOT_COMPLETE) {
+            window.__ndReportBootError((ev && ev.message) ? ev.message : 'Script error during simulator boot.');
+          }
+        });
+        window.addEventListener('unhandledrejection', function(ev) {
+          if (!window.__ND_BOOT_COMPLETE) {
+            var r = ev && ev.reason;
+            window.__ndReportBootError(r && r.message ? r.message : String(r || 'Async initialization error.'));
+          }
+        });
+        setTimeout(function() {
+          if (window.__ND_BOOT_COMPLETE) {
+            window.dismissBrandIntro(true);
+            return;
+          }
+          if (typeof window.THREE === 'undefined') {
+            window.__ndReportBootError('Three.js 3D engine failed to load from CDN. Check network/ad-blocker and click Retry.');
+          } else if (window.__ND_BOOT_ERROR) {
+            window.__ndReportBootError(window.__ND_BOOT_ERROR);
+          } else {
+            window.__ND_BOOT_COMPLETE = true;
+            window.dismissBrandIntro(true);
+          }
+        }, 4500);
+      })();
+    </script>
 
     <!-- Brief Mission Loading Screen (EnduroSat × ITSUA Architectural Selection Block Loader) -->
     <div id="mission-loading-overlay">
@@ -2302,6 +2359,10 @@
     let cachedPOIs = [];
 
     // ── Three.js Scene Setup ──────────────────────────────────────────────────
+    if (typeof THREE === 'undefined') {
+        if (window.__ndReportBootError) window.__ndReportBootError('Three.js failed to load. Please retry.');
+        throw new Error('Three.js library unavailable');
+    }
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020617);
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.0001, 25000000000);
@@ -2316,13 +2377,16 @@
         if (renderer.outputColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.body.appendChild(renderer.domElement);
-        controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.minDistance = 6388.0; // Dynamic: set to 0.001 for satellites, 6388 for Earth, 705000 for Sun
-        controls.maxDistance = 14000000000;
+        if (typeof THREE.OrbitControls === 'function') {
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 6388.0; // Dynamic: set to 0.001 for satellites, 6388 for Earth, 705000 for Sun
+            controls.maxDistance = 14000000000;
+        }
     } catch (e) {
         console.error("WebGL failed:", e);
+        if (window.__ndReportBootError) window.__ndReportBootError('WebGL context initialization failed: ' + (e.message || e));
     }
 
     // ── Dedicated High-Detail 3D Showcase Spacecraft & Collision Simulation Rig ──
@@ -12953,21 +13017,25 @@
     };
 
     // ── SpaceX-Style Cinematic Vector Logo Screen Lifecycle ───────────────
-    function dismissBrandIntro() {
+    window.__ND_BOOT_COMPLETE = true;
+    const dismissBrandIntro = window.dismissBrandIntro || function() {
         const intro = document.getElementById('brand-intro-screen');
         if (intro && !intro.classList.contains('fade-out')) {
             intro.classList.add('fade-out');
-            setTimeout(() => { if (intro) intro.style.display = 'none'; }, 850);
+            setTimeout(() => { if (intro) intro.style.display = 'none'; }, 650);
         }
-    }
+    };
     // Auto dismiss after 1.2s to smoothly display then reveal command launcher
-    setTimeout(dismissBrandIntro, 1200);
+    setTimeout(() => dismissBrandIntro(true), 1200);
     const brandIntroEl = document.getElementById('brand-intro-screen');
     if (brandIntroEl) {
-        brandIntroEl.addEventListener('click', dismissBrandIntro);
+        brandIntroEl.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.tagName === 'BUTTON') return;
+            dismissBrandIntro(true);
+        });
     }
-    window.addEventListener('keydown', (e) => {
-        dismissBrandIntro();
+    window.addEventListener('keydown', () => {
+        dismissBrandIntro(true);
     });
     window.replayBrandIntro = function() {
         const intro = document.getElementById('brand-intro-screen');

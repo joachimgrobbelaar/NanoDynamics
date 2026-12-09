@@ -1,0 +1,116 @@
+name: Deploy NanoDynamics to AWS ECS Express Mode
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: af-south-1
+  ECR_REPOSITORY: nanodynamics
+  ECS_CLUSTER: nanodynamics-cluster
+  ECS_SERVICE_NAME: nanodynamics
+  EXECUTION_ROLE_ARN: arn:aws:iam::965010002324:role/nanodynamics-ecs-execution-role
+  INFRA_ROLE_ARN: arn:aws:iam::965010002324:role/nanodynamics-ecs-express-infra-role
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::965010002324:role/nanodynamics-github-deploy-role
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image to ECR
+        id: build-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Ensure latest AWS CLI v2 (ECS Express Mode support)
+        run: |
+          if ! aws ecs create-express-gateway-service help >/dev/null 2>&1; then
+            curl -sSf "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
+            unzip -q /tmp/awscliv2.zip -d /tmp
+            sudo /tmp/aws/install --update
+          fi
+          aws --version
+
+      - name: Create or update ECS Express Mode service
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          EXISTING_ARN=$(aws ecs list-services \
+            --region "$AWS_REGION" \
+            --cluster "$ECS_CLUSTER" \
+            --query "serviceArns[?ends_with(@, '/${ECS_SERVICE_NAME}')] | [0]" \
+            --output text)
+
+          PRIMARY_CONTAINER=$(jq -nc \
+            --arg img "$IMAGE_URI" \
+            '{image: $img, containerPort: 8000, environment: [{name: "ENVIRONMENT", value: "production"}, {name: "PORT", value: "8000"}]}')
+
+          SCALING_TARGET='{"minTaskCount":1,"maxTaskCount":3,"autoScalingMetric":"AVERAGE_CPU","autoScalingTargetValue":70}'
+
+          if [[ -z "$EXISTING_ARN" || "$EXISTING_ARN" == "None" ]]; then
+            echo "Creating ECS Express Mode service ${ECS_SERVICE_NAME}..."
+            SERVICE_ARN=$(aws ecs create-express-gateway-service \
+              --region "$AWS_REGION" \
+              --cluster "$ECS_CLUSTER" \
+              --service-name "$ECS_SERVICE_NAME" \
+              --execution-role-arn "$EXECUTION_ROLE_ARN" \
+              --infrastructure-role-arn "$INFRA_ROLE_ARN" \
+              --health-check-path "/api/health" \
+              --cpu "1024" \
+              --memory "2048" \
+              --cpu-architecture "X86_64" \
+              --primary-container "$PRIMARY_CONTAINER" \
+              --scaling-target "$SCALING_TARGET" \
+              --query "service.serviceArn" \
+              --output text)
+          else
+            echo "Updating ECS Express Mode service ${EXISTING_ARN} to ${IMAGE_URI}..."
+            SERVICE_ARN="$EXISTING_ARN"
+            aws ecs update-express-gateway-service \
+              --region "$AWS_REGION" \
+              --service-arn "$SERVICE_ARN" \
+              --execution-role-arn "$EXECUTION_ROLE_ARN" \
+              --health-check-path "/api/health" \
+              --cpu "1024" \
+              --memory "2048" \
+              --cpu-architecture "X86_64" \
+              --primary-container "$PRIMARY_CONTAINER" \
+              --scaling-target "$SCALING_TARGET" >/dev/null
+          fi
+
+          echo "Service ARN: $SERVICE_ARN"
+          aws ecs describe-express-gateway-service \
+            --region "$AWS_REGION" \
+            --service-arn "$SERVICE_ARN" \
+            --query "service.{status:status.statusCode,endpoint:activeConfigurations[0].ingressPaths[0].endpoint,arn:serviceArn}" \
+            --output json

@@ -80,8 +80,8 @@ class ESP32DeviceManager:
             "transport_mode": "espnow_gateway",
             "gateway_port": "/dev/ttyUSB0",
             "edge_port": "/dev/ttyUSB1",
-            "wifi_ssid": "The Collective Genius Tutors",
-            "wifi_host_ip": "192.168.1.38",
+            "wifi_ssid": "",
+            "wifi_host_ip": "127.0.0.1",
             "softap_ssid": "NANODYNAMICS-ESP32-GW",
             "softap_ip": "192.168.4.1",
         }
