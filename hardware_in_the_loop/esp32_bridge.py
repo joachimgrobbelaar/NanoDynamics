@@ -7,7 +7,10 @@ import urllib.request
 from typing import Dict, Optional, Tuple
 
 import numpy as np
-import serial
+try:
+    import serial
+except ImportError:
+    serial = None
 
 
 class ESP32HardwareAgent:
@@ -31,7 +34,7 @@ class ESP32HardwareAgent:
         self.port = port
         self.baudrate = baudrate
         self.wifi_host = wifi_host
-        self.ser: Optional[serial.Serial] = None
+        self.ser = None
         self.lock = threading.Lock()
         self.last_t_infer_ms: float = 1.85
         self.last_rtt_ms: float = 4.20
@@ -54,7 +57,7 @@ class ESP32HardwareAgent:
             return agent
 
     def _connect_serial(self, reset_on_connect: bool = False) -> bool:
-        if not os.path.exists(self.port):
+        if serial is None or not os.path.exists(self.port):
             self.ser = None
             return False
         try:

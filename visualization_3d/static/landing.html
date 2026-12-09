@@ -7,7 +7,10 @@
   <meta name="description" content="High-precision Low Earth Orbit astrodynamics, Symplectic Hamiltonian Physics-Informed Neural Networks, and ESP32 Hardware-in-the-Loop spacecraft simulation." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     /* Immediate layout guard for embedded view (e.g. SIS /tools dashboard) */
     (function() {
@@ -197,7 +200,7 @@
       box-sizing: border-box;
     }
 
-    body.hide-nav model-viewer {
+    body.hide-nav .viewer-stage {
       flex: 1;
       width: 100%;
       min-height: 250px;
@@ -314,28 +317,80 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 4px;
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       position: relative;
       z-index: 5;
     }
-    /* Dedicated HUD telemetry coordinates layer with high z-index and padding */
+    #modelTitle {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .viewer-hint {
+      color: var(--cyan);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .viewer-stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.1), rgba(2, 6, 15, 0.95) 75%);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    #heroCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #heroCanvas:active {
+      cursor: grabbing;
+    }
+    .viewer-status-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(2, 6, 15, 0.72);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .viewer-status-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* Dedicated HUD telemetry coordinates layer cleanly anchored inside canvas corner */
     .canvas-hud {
       position: absolute;
-      top: 44px;
-      right: 24px;
+      top: 12px;
+      right: 12px;
       z-index: 15;
       display: flex;
       align-items: center;
       gap: 8px;
+      white-space: nowrap;
       background: rgba(4, 7, 13, 0.88);
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 4px;
       padding: 5px 10px;
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.08em;
       pointer-events: none;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
@@ -351,15 +406,6 @@
       background: rgba(16, 185, 129, 0.15);
       padding: 1px 5px;
       border-radius: 3px;
-    }
-    model-viewer {
-      width: 100%;
-      height: 380px;
-      background: transparent;
-      --poster-color: transparent;
-      border-radius: 12px;
-      position: relative;
-      z-index: 2;
     }
     .model-tabs {
       display: flex;
@@ -469,7 +515,7 @@
     }
   </style>
 </head>
-<body>
+<body class="es-space-service">
   <header class="navbar">
     <div class="container nav-inner">
       <a href="./" class="brand">
@@ -525,30 +571,66 @@
 
       <div class="viewer-card">
         <div class="viewer-header">
-          <span id="modelTitle">ACTIVE MODEL: ORBITAL RELAY SATELLITE (SKETCHFAB GLB)</span>
-          <span style="color:var(--cyan);">DRAG TO ROTATE • SCROLL TO ZOOM</span>
+          <span id="modelTitle">ACTIVE MODEL: ORBITAL RELAY SATELLITE</span>
+          <span class="viewer-hint">DRAG TO ROTATE • SCROLL TO ZOOM</span>
         </div>
-        <div class="canvas-hud">
-          <span class="hud-coords">X: 0491 Y: 0186</span>
-          <span class="hud-tag">PINN SYNC // LIVE</span>
+        <div class="viewer-stage" id="viewerStage">
+          <div class="canvas-hud">
+            <span class="hud-coords" id="hudCoords">X: 0491 Y: 0186</span>
+            <span class="hud-tag">PINN SYNC // LIVE</span>
+          </div>
+          <div class="viewer-status-overlay" id="viewerStatus">
+            <span>LOADING 3D SPACECRAFT TELEMETRY MESH...</span>
+          </div>
+          <canvas id="heroCanvas" aria-label="Interactive 3D Spacecraft Model"></canvas>
         </div>
-        <model-viewer
-          id="heroViewer"
-          src="static/models/satellite.glb"
-          alt="Interactive 3D Spacecraft Model from Sketchfab"
-          auto-rotate
-          camera-controls
-          rotation-per-second="22deg"
-          shadow-intensity="1"
-          exposure="1.15"
-          environment-image="neutral">
-        </model-viewer>
         <div class="model-tabs">
-          <button class="model-tab active" data-src="static/models/satellite.glb" data-title="ORBITAL RELAY SATELLITE (SKETCHFAB GLB)" onclick="switchModel(this)">🛰️ Satellite</button>
-          <button class="model-tab" data-src="static/models/cubesat_club.glb" data-title="ENDUROSAT 3U CUBESAT (SKETCHFAB GLB)" onclick="switchModel(this)">📦 3U CubeSat</button>
-          <button class="model-tab" data-src="static/models/space_station.glb" data-title="LOW EARTH ORBIT STATION (SKETCHFAB GLB)" onclick="switchModel(this)">🏗️ Space Station</button>
-          <button class="model-tab" data-src="static/models/vega.glb" data-title="VEGA LAUNCH VEHICLE (SKETCHFAB GLB)" onclick="switchModel(this)">🚀 Vega Rocket</button>
-          <button class="model-tab" data-src="static/models/asteroids/eros.glb" data-title="433 EROS NEAR-EARTH ASTEROID (SKETCHFAB GLB)" onclick="switchModel(this)">☄️ Asteroid Eros</button>
+          <button class="model-tab active" data-src="/static/models/satellite.glb" data-title="ORBITAL RELAY SATELLITE" onclick="switchModel(this)">🛰️ Satellite</button>
+          <button class="model-tab" data-src="/static/models/cubesat_club.glb" data-title="ENDUROSAT 3U CUBESAT" onclick="switchModel(this)">📦 3U CubeSat</button>
+          <button class="model-tab" data-src="/static/models/space_station.glb" data-title="LOW EARTH ORBIT STATION" onclick="switchModel(this)">🏗️ Space Station</button>
+          <button class="model-tab" data-src="/static/models/vega.glb" data-title="VEGA LAUNCH VEHICLE" onclick="switchModel(this)">🚀 Vega Rocket</button>
+          <button class="model-tab" data-src="/static/models/asteroids/eros.glb" data-title="433 EROS NEAR-EARTH ASTEROID" onclick="switchModel(this)">☄️ Asteroid Eros</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section es-fps-section es-reveal">
+      <div class="es-fps-kicker">SPACE MISSIONS MADE SIMPLE // END-TO-END MISSION ARCHITECTURE</div>
+      <h2 class="es-fps-display">YOUR MISSION IN TWO STEPS</h2>
+      <p class="es-fps-statement">
+        Standardized orbital simulation and symplectic TinyML validation enable
+        <span>rapid mission design, hardware-in-the-loop verification, and continuous orbital operations.</span>
+      </p>
+      <div class="es-two-steps-grid">
+        <div class="es-step-panel">
+          <div>
+            <div class="es-step-index">STEP 01 // MISSION ANALYSIS &amp; DESIGN</div>
+            <h3 class="es-step-title">DEFINE</h3>
+            <p class="es-step-desc">
+              Configure Keplerian elements, CubeSat ballistic drag profiles, J2–J4 geopotential harmonics, and finite thruster maneuvers in the 3D orbital flight deck.
+            </p>
+          </div>
+          <ul class="es-step-list">
+            <li>DOP853 &amp; RK45 Propagators</li>
+            <li>NRLMSISE-00 Atmospheric Drag</li>
+            <li>Live NORAD TLE Ingestion</li>
+            <li>3D GLB Spacecraft Configurator</li>
+          </ul>
+        </div>
+        <div class="es-step-panel">
+          <div>
+            <div class="es-step-index">STEP 02 // EDGE VERIFICATION &amp; TELEMETRY</div>
+            <h3 class="es-step-title">RECEIVE</h3>
+            <p class="es-step-desc">
+              Stream real-time Hamiltonian energy conservation metrics, ESP32-S3 INT8 PINN inference latencies, and conjunction maneuver telemetry across your mission console.
+            </p>
+          </div>
+          <ul class="es-step-list">
+            <li>Symplectic Manifold Projection</li>
+            <li>ESP32-S3 HIL Benchmark Bursts</li>
+            <li>Sub-2ms On-Chip PINN Inference</li>
+            <li>Exportable Ephemeris Datasets</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -577,7 +659,7 @@
         <div class="card">
           <span class="card-badge">03 // SDK, FIRMWARE &amp; 3D ASSETS</span>
           <h3>Downloads &amp; Sketchfab 3D Library</h3>
-          <p>Download the standalone Python propagator package, ESP32-S3 HIL firmware, pre-trained PyTorch PINN weights, and curated Sketchfab 3D spacecraft `.glb` models.</p>
+          <p>Download the standalone Python propagator package, ESP32-S3 HIL firmware, pre-trained PyTorch PINN weights, and curated Sketchfab 3D spacecraft <code class="inline-code">.glb</code> models.</p>
           <a href="download" class="btn btn-outline" style="width:100%; justify-content:center;">Browse Downloads →</a>
         </div>
       </div>
@@ -615,13 +697,176 @@
   </main>
 
   <script>
-    function switchModel(btn) {
-      const viewer = document.getElementById('heroViewer');
-      viewer.src = btn.getAttribute('data-src');
-      document.getElementById('modelTitle').textContent = 'ACTIVE MODEL: ' + btn.getAttribute('data-title');
-      document.querySelectorAll('.model-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
+    (function initHeroPreview() {
+      const canvas = document.getElementById('heroCanvas');
+      const stage = document.getElementById('viewerStage');
+      const statusEl = document.getElementById('viewerStatus');
+      const coordsEl = document.getElementById('hudCoords');
+      if (!canvas || !stage) return;
+
+      let renderer, scene, camera, controls, loader, currentRoot = null;
+      let loadToken = 0;
+
+      function setStatus(msg, isError) {
+        if (!statusEl) return;
+        if (!msg) {
+          statusEl.classList.add('hidden');
+          return;
+        }
+        statusEl.classList.remove('hidden');
+        statusEl.style.color = isError ? '#f87171' : 'var(--cyan)';
+        statusEl.innerHTML = '<span>' + msg + '</span>';
+      }
+
+      if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function') {
+        setStatus('3D ENGINE UNAVAILABLE — RELOAD TO RETRY', true);
+        return;
+      }
+
+      try {
+        scene = new THREE.Scene();
+        const w = stage.clientWidth || 520;
+        const h = stage.clientHeight || 380;
+        camera = new THREE.PerspectiveCamera(40, w / h, 0.01, 1000);
+        camera.position.set(0, 1.35, 3.8);
+
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.4);
+        scene.add(hemi);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(5, 8, 6);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x00f0ff, 1.4);
+        rimLight.position.set(-6, 3, -5);
+        scene.add(rimLight);
+        const fillLight = new THREE.DirectionalLight(0x3b82f6, 0.8);
+        fillLight.position.set(0, -5, 4);
+        scene.add(fillLight);
+
+        if (typeof THREE.OrbitControls === 'function') {
+          controls = new THREE.OrbitControls(camera, canvas);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.06;
+          controls.enablePan = false;
+          controls.autoRotate = true;
+          controls.autoRotateSpeed = 1.6;
+          controls.minDistance = 1.4;
+          controls.maxDistance = 10.0;
+        }
+
+        loader = new THREE.GLTFLoader();
+
+        function resizeViewer() {
+          const nw = stage.clientWidth || 520;
+          const nh = stage.clientHeight || 380;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh, false);
+        }
+        window.addEventListener('resize', resizeViewer);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeViewer).observe(stage);
+        }
+
+        stage.addEventListener('pointermove', (e) => {
+          if (!coordsEl) return;
+          const rect = stage.getBoundingClientRect();
+          const x = Math.max(0, Math.round(e.clientX - rect.left)).toString().padStart(4, '0');
+          const y = Math.max(0, Math.round(e.clientY - rect.top)).toString().padStart(4, '0');
+          coordsEl.textContent = 'X: ' + x + ' Y: ' + y;
+        });
+
+        function loadModelUrl(url) {
+          const myToken = ++loadToken;
+          setStatus('LOADING 3D MODEL...', false);
+          loader.load(
+            url,
+            (gltf) => {
+              if (myToken !== loadToken) return;
+              if (currentRoot) {
+                scene.remove(currentRoot);
+                currentRoot = null;
+              }
+              const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+              if (!root) {
+                setStatus('MODEL CONTAINS NO GEOMETRY', true);
+                return;
+              }
+              const box = new THREE.Box3().setFromObject(root);
+              const size = box.getSize(new THREE.Vector3());
+              const center = box.getCenter(new THREE.Vector3());
+              const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+              const scale = 2.35 / maxDim;
+              root.scale.setScalar(scale);
+              root.position.sub(center.multiplyScalar(scale));
+
+              const wrapper = new THREE.Group();
+              wrapper.add(root);
+              scene.add(wrapper);
+              currentRoot = wrapper;
+
+              camera.position.set(0, 1.15, 3.6);
+              if (controls) {
+                controls.target.set(0, 0, 0);
+                controls.update();
+              }
+              window.__ND_HERO_MODEL_LOADED = url;
+              setStatus('', false);
+            },
+            undefined,
+            (err) => {
+              if (myToken !== loadToken) return;
+              console.error('GLB load failed:', url, err);
+              setStatus('FAILED TO LOAD 3D MODEL (' + url + ')', true);
+            }
+          );
+        }
+
+        window.switchModel = function(btn) {
+          const src = btn.getAttribute('data-src');
+          document.getElementById('modelTitle').textContent = 'ACTIVE MODEL: ' + btn.getAttribute('data-title');
+          document.querySelectorAll('.model-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          loadModelUrl(src);
+        };
+
+        loadModelUrl('/static/models/satellite.glb');
+
+        (function animate() {
+          requestAnimationFrame(animate);
+          if (controls) controls.update();
+          else if (currentRoot) currentRoot.rotation.y += 0.008;
+          renderer.render(scene, camera);
+        })();
+      } catch (err) {
+        console.error('Hero 3D preview init failed:', err);
+        setStatus('WEBGL UNAVAILABLE IN THIS BROWSER', true);
+      }
+    })();
+
+    // EnduroSat Space Service scroll-reveal observer
+    (function initReveal() {
+      const els = document.querySelectorAll('.es-reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(el => io.observe(el));
+    })();
 
     async function submitNewsletter(e) {
       e.preventDefault();
