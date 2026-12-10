@@ -86,7 +86,7 @@ jobs:
               --execution-role-arn "$EXECUTION_ROLE_ARN" \
               --infrastructure-role-arn "$INFRA_ROLE_ARN" \
               --health-check-path "/api/health" \
-              --cpu "1024" \
+              --cpu "512" \
               --memory "2048" \
               --cpu-architecture "X86_64" \
               --primary-container "$PRIMARY_CONTAINER" \
@@ -101,7 +101,7 @@ jobs:
               --service-arn "$SERVICE_ARN" \
               --execution-role-arn "$EXECUTION_ROLE_ARN" \
               --health-check-path "/api/health" \
-              --cpu "1024" \
+              --cpu "512" \
               --memory "2048" \
               --cpu-architecture "X86_64" \
               --primary-container "$PRIMARY_CONTAINER" \
