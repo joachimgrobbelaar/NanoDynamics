@@ -110,6 +110,81 @@
             #analytics-toggle-btn { right: 230px !important; }
         }
 
+        /* Cinematic Vignette & Sleek Non-Blocky Flight-Deck Glass Aesthetic */
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(1,3,8,0.48) 100%);
+        }
+        #top-nav {
+            background: rgba(6, 10, 18, 0.72) !important;
+            backdrop-filter: blur(18px) saturate(140%) !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+            height: 38px !important;
+        }
+        #top-nav .sx-btn, #top-nav button {
+            border-radius: 999px !important;
+            transition: background 0.18s, border-color 0.18s, transform 0.15s !important;
+        }
+        #top-nav .win-dropdown {
+            border-radius: 10px !important;
+            background: rgba(7, 11, 20, 0.90) !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            padding: 6px !important;
+        }
+        #top-nav .win-dropdown-item { border-radius: 7px !important; }
+        #sidebar {
+            top: 48px !important; left: 10px !important;
+            height: calc(100% - 60px) !important;
+            border-radius: 14px !important;
+            background: rgba(6, 10, 18, 0.74) !important;
+            backdrop-filter: blur(18px) saturate(135%) !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+        }
+        #sidebar.collapsed { transform: translateX(calc(-100% - 16px)) !important; }
+        #sidebar-toggle-btn {
+            top: 56px !important; left: 262px !important;
+            border-radius: 0 10px 10px 0 !important;
+            background: rgba(6, 10, 18, 0.78) !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important; border-left: none !important;
+        }
+        #analytics-panel {
+            top: 48px !important; right: 10px !important;
+            height: calc(100% - 60px) !important;
+            border-radius: 14px !important;
+            background: rgba(6, 10, 18, 0.74) !important;
+            backdrop-filter: blur(18px) saturate(135%) !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+        }
+        #analytics-panel.collapsed { transform: translateX(calc(100% + 16px)) !important; }
+        #analytics-toggle-btn {
+            top: 56px !important; right: 270px !important;
+            border-radius: 10px 0 0 10px !important;
+            background: rgba(6, 10, 18, 0.78) !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important; border-right: none !important;
+        }
+        #mission-snap-dock {
+            border-radius: 999px !important;
+            background: rgba(6, 10, 18, 0.72) !important;
+            backdrop-filter: blur(18px) !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            padding: 4px 10px !important;
+        }
+        #mission-snap-dock .snap-dock-btn { border-radius: 999px !important; }
+        .modal-content {
+            border-radius: 16px !important;
+            background: rgba(8, 12, 22, 0.92) !important;
+            backdrop-filter: blur(22px) !important;
+            border: 1px solid rgba(148, 163, 184, 0.20) !important;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75) !important;
+        }
+        #sat-list li, #telemetry-panel, #maneuver-panel, .coord-card {
+            border-radius: 10px !important;
+            background: rgba(15, 23, 42, 0.52) !important;
+            border-color: rgba(148, 163, 184, 0.16) !important;
+        }
+
         /* Minimal Text-Only Left Sliding Carousel Splash UI */
         #splash-screen {
             position: fixed !important; inset: 0 !important;
@@ -556,31 +631,36 @@
     </style>
 </head>
 <body class="in-splash">
-    <!-- SpaceX-style Cinematic Vector Logo Boot Screen -->
+    <!-- Cinematic Encapsulating Orbital Oval Pre-Loader -->
     <div id="brand-intro-screen">
         <div class="brand-intro-content" style="text-align:center;">
-            <svg class="brand-vector-logo" viewBox="0 0 760 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Dual Concentric Keplerian Orbital Halo Arcs (No Fish-Tail Cross) -->
-                <ellipse cx="380" cy="70" rx="355" ry="50" stroke="url(#logo-grad-orbit)" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.4" />
-                <path d="M 45,74 C 180,16 580,16 715,74" stroke="url(#logo-grad-orbit)" stroke-width="4.0" stroke-linecap="round" />
-                <path d="M 110,94 C 240,126 520,126 650,94" stroke="url(#logo-grad-orbit)" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
-                <!-- Supersonic Aerospace Delta Chevron -->
-                <polygon points="715,74 690,64 696,80" fill="#00FFCC" />
-                <!-- Modern Aerospace Typography: NANODYNAMICS -->
-                <text x="380" y="79" text-anchor="middle" fill="#FFFFFF" style="font-size:45px; font-weight:900; letter-spacing:0.34em; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">NANODYNAMICS</text>
-                <text x="380" y="110" text-anchor="middle" fill="#38BDF8" style="font-size:10.5px; font-weight:700; letter-spacing:0.38em; font-family:'SF Mono', Monaco, monospace;">ORBITAL ASTRODYNAMICS &amp; TINYML PINN ENGINE • WITS HONOURS</text>
+            <svg class="brand-vector-logo" viewBox="0 0 820 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Full Encapsulating Keplerian Orbital Oval Wrapping NANODYNAMICS -->
+                <ellipse cx="410" cy="95" rx="374" ry="72" stroke="url(#logo-grad-orbit)" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.38" />
+                <ellipse id="brand-orbit-ring" cx="410" cy="95" rx="358" ry="60" stroke="url(#logo-grad-orbit)" stroke-width="3.0" opacity="0.92" />
+                <!-- Animated Satellite Beacon Orbiting Around the Encapsulating Oval -->
+                <circle r="5.5" fill="#00FFCC" filter="url(#orbit-glow)">
+                    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 768,95 A 358,60 0 1,0 52,95 A 358,60 0 1,0 768,95 Z" />
+                </circle>
+                <!-- Clean Aerospace Typography Centered Inside Oval -->
+                <text x="410" y="101" text-anchor="middle" fill="#FFFFFF" style="font-size:44px; font-weight:900; letter-spacing:0.32em; font-family:'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">NANODYNAMICS</text>
+                <text x="410" y="128" text-anchor="middle" fill="#7dd3fc" style="font-size:10.5px; font-weight:600; letter-spacing:0.34em; font-family:'JetBrains Mono', 'SF Mono', Monaco, monospace;">ORBITAL ASTRODYNAMICS &amp; PINN ENGINE</text>
                 <defs>
                     <linearGradient id="logo-grad-orbit" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#0284C7" stop-opacity="0.25"/>
+                        <stop offset="0%" stop-color="#0284C7" stop-opacity="0.45"/>
                         <stop offset="50%" stop-color="#38BDF8" stop-opacity="1"/>
                         <stop offset="100%" stop-color="#00FFCC" stop-opacity="1"/>
                     </linearGradient>
+                    <filter id="orbit-glow" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
                 </defs>
             </svg>
-            <div style="width:280px; height:3px; background:rgba(51,65,85,0.6); border-radius:2px; margin:0 auto 12px; overflow:hidden;">
+            <div style="width:260px; height:2.5px; background:rgba(51,65,85,0.55); border-radius:999px; margin:0 auto 12px; overflow:hidden;">
                 <div id="brand-intro-progress" style="width:0%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8, #00ffcc); animation: fillLogoProgress 1.3s ease-in-out forwards;"></div>
             </div>
-            <div id="brand-intro-status" style="font-size:10px; font-family:monospace; color:#64748b; letter-spacing:0.25em;">INITIALIZING SYSTEM SILICON &amp; CELESTIAL EPHEMERIS...</div>
+            <div id="brand-intro-status" style="font-size:10px; font-family:monospace; color:#94a3b8; letter-spacing:0.25em;">INITIALIZING CELESTIAL EPHEMERIS...</div>
             <div id="brand-intro-fallback" style="display:none; margin-top:18px; max-width:460px; margin-left:auto; margin-right:auto; padding:12px 16px; border:1px solid rgba(248,113,113,0.45); background:rgba(15,23,42,0.92); border-radius:4px; font-family:monospace; font-size:11px; color:#fca5a5;">
                 <div id="brand-intro-error-msg" style="margin-bottom:12px; line-height:1.5;">Initialization stalled.</div>
                 <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -728,36 +808,36 @@
                             <span class="sm-item-hint">Kessler · Starlink</span>
                         </button>
                         <button type="button" class="sm-item" onclick="splashOpenLiveTracking()">
-                            <span>Live Satellites</span>
-                            <span class="sm-item-hint">CelesTrak TLE</span>
+                            <span>Live Satellites &amp; Debris</span>
+                            <span class="sm-item-hint">Batch Propagate</span>
+                        </button>
+                        <button type="button" class="sm-item" onclick="startTutorialFromSplash()">
+                            <span>Interactive Tutorial</span>
+                            <span class="sm-item-hint">Guided Tour</span>
                         </button>
                     </div>
 
-                    <!-- Slide 1: 6 Curated Subtle Background Scenes (Manual Select Only) -->
+                    <!-- Slide 1: 5 Curated Subtle Background Scenes (Manual Select Only) -->
                     <div class="sm-slide" data-slide="1" id="splash-snap-strip">
                         <button type="button" class="sm-item splash-snap-btn active" data-snap="earth_leo" onclick="setSplashSnapView('earth_leo', this, true)">
                             <span>Earth &amp; LEO</span>
                             <span class="sm-item-hint">01</span>
                         </button>
-                        <button type="button" class="sm-item splash-snap-btn" data-snap="shuttle_orbit" onclick="setSplashSnapView('shuttle_orbit', this, true)">
-                            <span>Space Shuttle</span>
-                            <span class="sm-item-hint">02</span>
-                        </button>
                         <button type="button" class="sm-item splash-snap-btn" data-snap="iss_flyby" onclick="setSplashSnapView('iss_flyby', this, true)">
                             <span>ISS Flyby</span>
-                            <span class="sm-item-hint">03</span>
+                            <span class="sm-item-hint">02</span>
                         </button>
                         <button type="button" class="sm-item splash-snap-btn" data-snap="collision_iridium" onclick="setSplashSnapView('collision_iridium', this, true)">
                             <span>Hypervelocity Collision</span>
-                            <span class="sm-item-hint">04</span>
+                            <span class="sm-item-hint">03</span>
                         </button>
                         <button type="button" class="sm-item splash-snap-btn" data-snap="cislunar" onclick="setSplashSnapView('cislunar', this, true)">
                             <span>Cislunar System</span>
-                            <span class="sm-item-hint">05</span>
+                            <span class="sm-item-hint">04</span>
                         </button>
                         <button type="button" class="sm-item splash-snap-btn" data-snap="solar_full" onclick="setSplashSnapView('solar_full', this, true)">
                             <span>Solar System</span>
-                            <span class="sm-item-hint">06</span>
+                            <span class="sm-item-hint">05</span>
                         </button>
                     </div>
 
@@ -903,9 +983,11 @@
 
         <!-- Center/Right: MET Clock, Play/Pause, Speed, Status Badges -->
         <div style="display:flex; align-items:center; gap:5px; margin-left:auto; flex-shrink:0;">
-            <button id="top-all-sats-btn" onclick="focusAllSatellitesView()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(0,161,255,0.18); border:1px solid #00a1ff; color:#ffffff; font-weight:700; cursor:pointer;" title="Zoom out &amp; highlight all currently simulated satellites">🛰️ ALL SATS VIEW</button>
-            <button id="top-solar-full-btn" onclick="focusView('SolarSystemFull')" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(52,211,153,0.15); border:1px solid #34d399; color:#34d399; font-weight:700; cursor:pointer;" title="View complete Solar System (Mercury to Pluto)">🪐 SOLAR SYSTEM</button>
-            <button id="top-analytics-hud-btn" onclick="openAnalyticsModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; font-weight:700; cursor:pointer;" title="Open 2D Ground-Track Map &amp; Telemetry Analytics">📊 DATA &amp; MAP</button>
+            <button id="top-all-sats-btn" onclick="focusAllSatellitesView()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(0,161,255,0.18); border:1px solid #00a1ff; color:#ffffff; font-weight:700; cursor:pointer;" title="Zoom out &amp; highlight all currently simulated satellites">🛰️ ALL SATS</button>
+            <button id="top-solar-full-btn" onclick="focusView('SolarSystemFull')" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(52,211,153,0.15); border:1px solid #34d399; color:#34d399; font-weight:700; cursor:pointer;" title="View complete Solar System (Mercury to Pluto)">🪐 SOLAR</button>
+            <button id="top-telemetry-studio-btn" onclick="openTelemetryStudioModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#7dd3fc; font-weight:700; cursor:pointer;" title="Open Interactive Multi-Satellite Telemetry Comparison Graphs">📈 GRAPHS</button>
+            <button id="top-recorder-btn" onclick="openRecorderModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(239,68,68,0.16); border:1px solid rgba(248,113,113,0.65); color:#fca5a5; font-weight:700; cursor:pointer;" title="Record &amp; Replay Simulation Footage for Selected Satellites">🎥 REC</button>
+            <button id="top-analytics-hud-btn" onclick="openAnalyticsModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; font-weight:700; cursor:pointer;" title="Open 2D Ground-Track Map &amp; Telemetry Analytics">📊 MAP</button>
             <span id="met-clock-badge" class="sx-met-clock" style="font-size:10px; padding:2px 6px;">MET: T+00d 00h 00m 00s</span>
             <div id="time-speed-ctrl" style="display:flex; align-items:center; gap:3px; background:#090D14; padding:1px 5px; border-radius:3px; border:1px solid rgba(56,189,248,0.22);">
                 <button id="time-play-pause-btn" onclick="togglePlayPause()" style="background:none; border:none; color:#00E5FF; font-size:11px; cursor:pointer; padding:1px 3px;" title="Play / Pause">⏸</button>
@@ -920,7 +1002,7 @@
             <span id="nav-engine-pill" class="sx-status-pill" style="font-size:9.5px; padding:2px 6px;">[RK45: DOP853]</span>
             <span id="nav-isl-pill" class="sx-status-pill orbit-green" style="font-size:9.5px; padding:2px 6px;">ISL: ACTIVE</span>
             <button id="cmd-zen-btn" onclick="toggleZenMode()" class="sx-btn" style="font-size:9.5px; padding:2px 7px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.4); color:#cbd5e1; border-radius:3px; cursor:pointer;" title="Toggle Clean Presentation / Zen Mode (Shortcut: H)">👁️ ZEN</button>
-            <button id="cmd-guide-btn" onclick="window.MissionGuide && window.MissionGuide.start(0)" class="sx-btn" style="font-size:9.5px; padding:2px 7px; background:rgba(6,182,212,0.15); border:1px solid #00E5FF; color:#00E5FF; border-radius:3px; cursor:pointer;" title="Spotlight Tour">? GUIDE</button>
+            <button id="cmd-guide-btn" onclick="window.MissionGuide && window.MissionGuide.start(0)" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(6,182,212,0.15); border:1px solid #00E5FF; color:#00E5FF; cursor:pointer;" title="Launch Interactive Tutorial Mode">? TUTORIAL</button>
             <!-- Preserved compatibility elements -->
             <button id="camera-feed-btn" onclick="toggleVirtualCameraFeed()" style="display:none;"></button>
             <button id="isl-mesh-btn" onclick="toggleISLMesh()" style="display:none;"></button>
@@ -1022,9 +1104,8 @@
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; margin-bottom:6px;">
                 <button onclick="deployQuickSpacecraft('space_station')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#38bdf8; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy International Space Station (ISS)">🛰️ Space Station</button>
                 <button onclick="deployQuickSpacecraft('hubble')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#00e5ff; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Hubble Space Telescope">🔭 Hubble HST</button>
-                <button onclick="deployQuickSpacecraft('landsat_8')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#4ade80; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Landsat 8 Topo">🌍 Landsat 8</button>
-                <button onclick="deployQuickSpacecraft('space_shuttle')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#f8fafc; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Space Shuttle Discovery">🚀 Shuttle OV-103</button>
-                <button onclick="deployQuickSpacecraft('cubesat_vr')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#38bdf8; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Overview 1 VR Camera CubeSat">📦 VR CubeSat</button>
+                <button onclick="deployQuickSpacecraft('landsat_8')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#4ade80; border-radius:6px; padding:4px 6px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Landsat 8 Topo">🌍 Landsat 8</button>
+                <button onclick="deployQuickSpacecraft('cubesat_vr')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#38bdf8; border-radius:6px; padding:4px 6px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Overview 1 VR Camera CubeSat">📦 VR CubeSat</button>
                 <button onclick="deployQuickSpacecraft('cubesat_club')" style="background:#090d16; border:1px solid rgba(56,189,248,0.3); color:#f59e0b; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Space Club CubeSat">🏷️ Club CubeSat</button>
                 <button onclick="deployQuickSpacecraft('tie_fighter')" style="background:#090d16; border:1px solid rgba(239,68,68,0.45); color:#f87171; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Imperial TIE Fighter">👾 TIE Fighter</button>
                 <button onclick="deployQuickSpacecraft('vega')" style="background:#090d16; border:1px solid rgba(192,132,252,0.4); color:#c084fc; border-radius:3px; padding:3px 4px; font-size:10px; font-weight:600; cursor:pointer; text-align:left;" title="Deploy Vega Launcher AVUM">🚀 Vega Stage</button>
@@ -1039,7 +1120,6 @@
                     <option value="space_station">🛰️ Space Station (ISS)</option>
                     <option value="hubble">🔭 Hubble Space Telescope</option>
                     <option value="landsat_8">🌍 Landsat 8 Clean Topo</option>
-                    <option value="space_shuttle">🚀 Space Shuttle Discovery</option>
                     <option value="cubesat_vr">📦 Overview 1 VR CubeSat</option>
                     <option value="cubesat_club">🏷️ Space Club CubeSat</option>
                     <option value="tie_fighter">👾 Imperial TIE Fighter</option>
@@ -1908,18 +1988,29 @@
                 <span style="font-size:10px; color:#38bdf8; font-weight:700; font-family:monospace;">FEATURED 3D MODELS:</span>
                 <button onclick="deployQuickSpacecraft('space_station')" style="background:#1e293b; color:#38bdf8; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ ISS Space Station</button>
                 <button onclick="deployQuickSpacecraft('hubble')" style="background:#1e293b; color:#00e5ff; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ Hubble HST</button>
-                <button onclick="deployQuickSpacecraft('landsat_8')" style="background:#1e293b; color:#4ade80; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ Landsat 8</button>
-                <button onclick="deployQuickSpacecraft('space_shuttle')" style="background:#1e293b; color:#f8fafc; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ Shuttle Discovery</button>
-                <button onclick="deployQuickSpacecraft('cubesat_vr')" style="background:#1e293b; color:#38bdf8; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ VR CubeSat</button>
+                <button onclick="deployQuickSpacecraft('landsat_8')" style="background:#1e293b; color:#4ade80; border:1px solid rgba(56,189,248,0.3); border-radius:6px; padding:3px 8px; font-size:10px; cursor:pointer;">+ Landsat 8</button>
+                <button onclick="deployQuickSpacecraft('cubesat_vr')" style="background:#1e293b; color:#38bdf8; border:1px solid rgba(56,189,248,0.3); border-radius:6px; padding:3px 8px; font-size:10px; cursor:pointer;">+ VR CubeSat</button>
                 <button onclick="deployQuickSpacecraft('cubesat_club')" style="background:#1e293b; color:#f59e0b; border:1px solid rgba(56,189,248,0.3); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ Club CubeSat</button>
                 <button onclick="deployQuickSpacecraft('tie_fighter')" style="background:#1e293b; color:#f87171; border:1px solid rgba(239,68,68,0.4); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ TIE Fighter</button>
                 <button onclick="deployQuickSpacecraft('vega')" style="background:#1e293b; color:#c084fc; border:1px solid rgba(192,132,252,0.4); border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer;">+ Vega AVUM</button>
             </div>
 
-            <div style="max-height:360px; overflow-y:auto; border:1px solid #334155; border-radius:6px; background:#0f172a;">
+            <!-- Batch Multi-Select Debris & Satellite Propagation Toolbar -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:10px; background:rgba(15,23,42,0.7); padding:7px 10px; border-radius:10px; border:1px solid rgba(56,189,248,0.22);">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <span style="font-size:10.5px; color:#38bdf8; font-weight:700; font-family:monospace;">BATCH PROPAGATE:</span>
+                    <button type="button" onclick="selectTopLiveSats(10)" style="background:rgba(30,41,59,0.9); color:#e2e8f0; border:1px solid rgba(148,163,184,0.3); border-radius:999px; padding:3px 9px; font-size:10.5px; cursor:pointer;">+ Top 10</button>
+                    <button type="button" onclick="selectTopLiveSats(20)" style="background:rgba(30,41,59,0.9); color:#e2e8f0; border:1px solid rgba(148,163,184,0.3); border-radius:999px; padding:3px 9px; font-size:10.5px; cursor:pointer;">+ Top 20</button>
+                    <button type="button" onclick="clearLiveSatSelection()" style="background:transparent; color:#94a3b8; border:1px solid rgba(148,163,184,0.25); border-radius:999px; padding:3px 9px; font-size:10.5px; cursor:pointer;">Clear</button>
+                </div>
+                <button type="button" id="batch-propagate-live-btn" onclick="propagateSelectedLiveSats('rk45')" disabled style="background:#0284c7; color:white; border:none; padding:5px 14px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; opacity:0.55;">🚀 Propagate Selected (0)</button>
+            </div>
+
+            <div style="max-height:360px; overflow-y:auto; border:1px solid rgba(148,163,184,0.2); border-radius:10px; background:rgba(15,23,42,0.7);">
                 <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
                     <thead style="background:#1e293b; color:#94a3b8; position:sticky; top:0; z-index:10;">
                         <tr>
+                            <th style="padding:8px 8px; width:28px;"><input type="checkbox" id="live-select-all-cb" onchange="toggleSelectAllVisibleLive(this.checked)" title="Select visible rows (up to 25)"></th>
                             <th style="padding:8px 10px;">NORAD</th>
                             <th style="padding:8px 10px;">Name</th>
                             <th style="padding:8px 10px;">Altitude</th>
@@ -1930,7 +2021,7 @@
                         </tr>
                     </thead>
                     <tbody id="live-satellite-tbody">
-                        <tr><td colspan="7" style="padding:20px; text-align:center; color:#64748b;">Loading active LEO satellites...</td></tr>
+                        <tr><td colspan="8" style="padding:20px; text-align:center; color:#64748b;">Loading active LEO satellites...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -2289,7 +2380,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lil-gui@0.18"></script>
-    <script src="/static/js/mission_guide.js"></script>
+    <script src="/static/js/mission_guide.js?v=20261211"></script>
 
     <script>
     // ── Non-blocking Toast Notification System ────────────────────────────────
@@ -2369,7 +2460,8 @@
         renderer.setClearColor(0x010308, 1.0);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.78;
+        // Brighter cinematic exposure on splash screen (1.06), smoothly tuned to 0.88 in flight deck
+        renderer.toneMappingExposure = 1.06;
         if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
         if (renderer.outputColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -3084,16 +3176,13 @@
         });
     }
 
-    // Up-Close Dedicated Flyby Models for ISS, Hubble, Shuttle, Landsat, CubeSat
+    // Up-Close Dedicated Flyby Models for ISS, Landsat, CubeSat
     const flybyModels = {};
     (function initFlybyModels() {
         if (typeof THREE.GLTFLoader === 'undefined') return;
         const ldr = new THREE.GLTFLoader();
         const catalog = [
             { id: 'iss', modelKey: 'space_station', file: '/static/models/space_station.glb', scale: 8.5, rotY: 0 },
-            { id: 'hubble', modelKey: 'hubble', file: '/static/models/hubble.glb', scale: 6.0, rotY: 0 },
-            // space_shuttle.glb nose is along -Z; flyby lookAt() points +Z forward, so rotate Y by PI
-            { id: 'shuttle', modelKey: 'space_shuttle', file: '/static/models/space_shuttle.glb', scale: 7.0, rotY: Math.PI },
             { id: 'landsat', modelKey: 'landsat_8', file: '/static/models/landsat_8.glb', scale: 5.5, rotY: 0 },
             { id: 'cubesat', modelKey: 'cubesat_vr', file: '/static/models/cubesat_vr.glb', scale: 8.0, rotY: 0 }
         ];
@@ -3141,12 +3230,6 @@
             file: "/static/models/landsat_8.glb",
             scale: 45.0,
             preset: { name: "Landsat 8 Clean Topo", altitude_km: 705.0, inclination_deg: 98.2, eccentricity: 0.001, mass: 2071.0, cd: 2.2, drag_area: 12.0, color: "#4ade80" }
-        },
-        space_shuttle: {
-            name: "Space Shuttle Discovery (OV-103)",
-            file: "/static/models/space_shuttle.glb",
-            scale: 50.0,
-            preset: { name: "Space Shuttle Discovery", altitude_km: 350.0, inclination_deg: 28.5, eccentricity: 0.001, mass: 78000.0, cd: 2.0, drag_area: 110.0, color: "#f8fafc" }
         },
         cubesat_vr: {
             name: "Overview 1 VR Camera CubeSat",
@@ -3248,7 +3331,6 @@
         if (n.includes('hubble') || n.includes('hst')) return 'hubble';
         if (n.includes('iss') || n.includes('station')) return 'space_station';
         if (n.includes('landsat')) return 'landsat_8';
-        if (n.includes('shuttle') || n.includes('discovery') || n.includes('ov-103')) return 'space_shuttle';
         if (n.includes('vega')) return 'vega';
         if (n.includes('vr') || n.includes('overview')) return 'cubesat_vr';
         if (n.includes('club')) return 'cubesat_club';
@@ -10509,6 +10591,7 @@
             sidebarEl.classList.add('collapsed');
             if (sidebarBtn) sidebarBtn.innerText = '▶';
         }
+        if (renderer) renderer.toneMappingExposure = 0.88;
         updateBodyAxes();
         focusView('Earth');
     };
@@ -10519,9 +10602,7 @@
         const splash = document.getElementById('splash-screen');
         if (splash) splash.classList.remove('hidden');
         heroSplashElements.forEach(el => { el.visible = true; });
-        if (typeof initSplashCubeSatViewer === 'function') {
-            initSplashCubeSatViewer();
-        }
+        if (renderer) renderer.toneMappingExposure = 1.06;
         updateBodyAxes();
     };
 
@@ -10566,15 +10647,23 @@
         window.setSplashSlide(currentSplashSlide + delta);
     };
 
-    // Curated 6 subtle background scenes (glitched Hubble pass & redundant views removed; manual selection only)
+    // Curated 5 subtle background scenes (Space Shuttle & Hubble removed; manual selection only)
     const SPLASH_SNAP_SEQUENCE = [
         { id: 'earth_leo', label: 'EARTH & LEO' },
-        { id: 'shuttle_orbit', label: 'SPACE SHUTTLE' },
         { id: 'iss_flyby', label: 'ISS FLYBY' },
         { id: 'collision_iridium', label: 'HYPERVELOCITY COLLISION' },
         { id: 'cislunar', label: 'CISLUNAR SYSTEM' },
         { id: 'solar_full', label: 'SOLAR SYSTEM' }
     ];
+
+    window.startTutorialFromSplash = function() {
+        enterMissionMode(true);
+        setTimeout(() => {
+            if (window.MissionGuide && typeof window.MissionGuide.start === 'function') {
+                window.MissionGuide.start(0);
+            }
+        }, 450);
+    };
 
     window.toggleSplashAutoCycle = function() {
         window.splashAutoLoopEnabled = !window.splashAutoLoopEnabled;
@@ -11498,12 +11587,21 @@
             sat.line.position.copy(bodyWorldPos);
 
             const bodyRadiusKm = (BODY_RADII_KM[sat.parentBody] || R_EARTH_KM);
+            // Completely purge de-orbited satellites from the 3D scene while preserving sidebar de-orbit tags & historical telemetry
             if (sat.reentry && sat.deorbitEpoch !== null && simTime >= sat.deorbitEpoch) {
-                sat.mesh.visible = false;
-                if (sat.line) sat.line.visible = false;
-                Object.values(sat.forceArrows).forEach(a => { a.visible = false; });
-                if (sat.impactPos) {
-                    sat.mesh.position.copy(bodyWorldPos.clone().add(sat.impactPos));
+                if (!sat.purgedFromScene) {
+                    sat.purgedFromScene = true;
+                    if (sat.mesh) { sat.mesh.visible = false; scene.remove(sat.mesh); }
+                    if (sat.line) { sat.line.visible = false; scene.remove(sat.line); }
+                    if (sat.sprite) { sat.sprite.visible = false; scene.remove(sat.sprite); }
+                    if (sat.fleetHighlightRing) { sat.fleetHighlightRing.visible = false; scene.remove(sat.fleetHighlightRing); }
+                    if (sat.fleetLabel) { sat.fleetLabel.visible = false; scene.remove(sat.fleetLabel); }
+                    if (sat.labelSprite) { sat.labelSprite.visible = false; scene.remove(sat.labelSprite); }
+                    if (sat.coverageCone) { sat.coverageCone.visible = false; scene.remove(sat.coverageCone); }
+                    if (sat.reentryBurnupRig && sat.reentryBurnupRig.group) { sat.reentryBurnupRig.group.visible = false; scene.remove(sat.reentryBurnupRig.group); }
+                    if (sat.thrusterBurnRig && sat.thrusterBurnRig.group) { sat.thrusterBurnRig.group.visible = false; scene.remove(sat.thrusterBurnupRig.group); }
+                    if (sat.forceArrows) { Object.values(sat.forceArrows).forEach(a => { if (a) { a.visible = false; scene.remove(a); } }); }
+                    if (sat.ghostTrails) { sat.ghostTrails.forEach(gt => { if (gt && gt.line) scene.remove(gt.line); }); sat.ghostTrails = []; }
                 }
                 return;
             }
@@ -11537,9 +11635,20 @@
                     showCollisionBanner(`💥 <strong>MISSION CONCLUDED: ${sat.name} IMPACTED EARTH</strong><br><span style="font-size:11px; font-weight:normal;">Crash Site: ${iLat.toFixed(2)}°, ${iLon.toFixed(2)}° | Impact MET: ${sat.deorbitTime}</span>`, 10000);
                     renderSidebar();
                 }
-                sat.mesh.visible = false;
-                if (sat.line) sat.line.visible = false;
-                Object.values(sat.forceArrows).forEach(a => { a.visible = false; });
+                if (!sat.purgedFromScene) {
+                    sat.purgedFromScene = true;
+                    if (sat.mesh) { sat.mesh.visible = false; scene.remove(sat.mesh); }
+                    if (sat.line) { sat.line.visible = false; scene.remove(sat.line); }
+                    if (sat.sprite) { sat.sprite.visible = false; scene.remove(sat.sprite); }
+                    if (sat.fleetHighlightRing) { sat.fleetHighlightRing.visible = false; scene.remove(sat.fleetHighlightRing); }
+                    if (sat.fleetLabel) { sat.fleetLabel.visible = false; scene.remove(sat.fleetLabel); }
+                    if (sat.labelSprite) { sat.labelSprite.visible = false; scene.remove(sat.labelSprite); }
+                    if (sat.coverageCone) { sat.coverageCone.visible = false; scene.remove(sat.coverageCone); }
+                    if (sat.reentryBurnupRig && sat.reentryBurnupRig.group) { sat.reentryBurnupRig.group.visible = false; scene.remove(sat.reentryBurnupRig.group); }
+                    if (sat.thrusterBurnRig && sat.thrusterBurnRig.group) { sat.thrusterBurnRig.group.visible = false; scene.remove(sat.thrusterBurnRig.group); }
+                    if (sat.forceArrows) { Object.values(sat.forceArrows).forEach(a => { if (a) { a.visible = false; scene.remove(a); } }); }
+                    if (sat.ghostTrails) { sat.ghostTrails.forEach(gt => { if (gt && gt.line) scene.remove(gt.line); }); sat.ghostTrails = []; }
+                }
                 return;
             }
 
@@ -13000,10 +13109,100 @@
         loadLiveCatalog(true);
     };
 
+    const selectedLiveNorads = new Set();
+    let lastRenderedLiveSats = [];
+
+    function updateBatchPropagateButton() {
+        const btn = document.getElementById('batch-propagate-live-btn');
+        if (!btn) return;
+        const n = selectedLiveNorads.size;
+        btn.disabled = (n === 0);
+        btn.style.opacity = n > 0 ? '1' : '0.55';
+        btn.innerText = `🚀 Propagate Selected (${n})`;
+    }
+
+    window.toggleLiveSatSelection = function(noradId, checked) {
+        if (checked) selectedLiveNorads.add(noradId);
+        else selectedLiveNorads.delete(noradId);
+        updateBatchPropagateButton();
+    };
+
+    window.selectTopLiveSats = function(count) {
+        const slice = (lastRenderedLiveSats || []).slice(0, Math.min(count, 25));
+        slice.forEach(s => selectedLiveNorads.add(s.norad_id));
+        renderLiveCatalogTable(lastRenderedLiveSats);
+        updateBatchPropagateButton();
+    };
+
+    window.toggleSelectAllVisibleLive = function(checked) {
+        if (checked) {
+            (lastRenderedLiveSats || []).slice(0, 25).forEach(s => selectedLiveNorads.add(s.norad_id));
+        } else {
+            selectedLiveNorads.clear();
+        }
+        renderLiveCatalogTable(lastRenderedLiveSats);
+        updateBatchPropagateButton();
+    };
+
+    window.clearLiveSatSelection = function() {
+        selectedLiveNorads.clear();
+        const allCb = document.getElementById('live-select-all-cb');
+        if (allCb) allCb.checked = false;
+        renderLiveCatalogTable(lastRenderedLiveSats);
+        updateBatchPropagateButton();
+    };
+
+    window.propagateSelectedLiveSats = async function(mode = 'rk45') {
+        const norads = Array.from(selectedLiveNorads).slice(0, 25);
+        if (norads.length === 0) return;
+        const btn = document.getElementById('batch-propagate-live-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = `⏳ Propagating ${norads.length} Orbits...`;
+        }
+        try {
+            if (inSplashMode) enterMissionMode(false);
+            const results = await Promise.all(norads.map(async (nid) => {
+                try {
+                    const res = await fetch('/satellites/live/track', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ norad_id: nid, propagation_mode: mode, t_start: simTime })
+                    });
+                    if (!res.ok) return null;
+                    return await res.json();
+                } catch (_) {
+                    return null;
+                }
+            }));
+            let added = 0;
+            results.forEach(data => {
+                if (data) {
+                    addSatelliteToScene(data);
+                    added++;
+                }
+            });
+            if (added > 0) {
+                selectedSatIndex = activeSatellites.length - 1;
+                if (typeof updateSatList === 'function') updateSatList();
+                renderSidebar();
+                closeLiveTrackingModal();
+                selectedLiveNorads.clear();
+                if (typeof focusAllSatellitesView === 'function') focusAllSatellitesView();
+                showToast(`🚀 Batch-propagated ${added} orbital trajectories!`, 'success');
+            } else {
+                showToast('No trajectories could be propagated from selection.', 'warning');
+            }
+        } finally {
+            updateBatchPropagateButton();
+        }
+    };
+
     function renderLiveCatalogTable(sats) {
+        lastRenderedLiveSats = sats || [];
         const tbody = document.getElementById('live-satellite-tbody');
         if (!sats || sats.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="padding:20px; text-align:center; color:#64748b;">No matching active satellites found.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="padding:20px; text-align:center; color:#64748b;">No matching active satellites found.</td></tr>`;
             return;
         }
 
@@ -13026,9 +13225,11 @@
             const period = (s.period_minutes !== undefined) ? s.period_minutes.toFixed(1) + ' min' : '—';
             const grpLabel = grpLabelMap[s.group] || s.group || 'LEO Satellite';
             const color = s.color || '#38bdf8';
+            const isChecked = selectedLiveNorads.has(norad) ? 'checked' : '';
 
             return `
                 <tr style="border-bottom:1px solid #1e293b; transition:background 0.15s;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+                    <td style="padding:8px 8px;"><input type="checkbox" class="live-sat-checkbox" ${isChecked} onchange="toggleLiveSatSelection(${norad}, this.checked)"></td>
                     <td style="padding:8px 10px; font-family:monospace; color:#94a3b8;">${norad}</td>
                     <td style="padding:8px 10px; font-weight:600; color:#f8fafc; display:flex; align-items:center; gap:6px;">
                         <span style="width:8px; height:8px; border-radius:50%; background:${color}; display:inline-block;"></span>
@@ -13039,12 +13240,13 @@
                     <td style="padding:8px 10px; color:#facc15; font-family:monospace;">${period}</td>
                     <td style="padding:8px 10px; color:#94a3b8; font-size:11px;">${grpLabel}</td>
                     <td style="padding:8px 10px; text-align:right; white-space:nowrap;">
-                        <button onclick="trackLiveSatellite(${norad}, 'rk45', this)" style="background:#2563eb; color:white; border:none; padding:4px 8px; border-radius:3px; font-size:11px; cursor:pointer; font-weight:500; margin-right:4px;">🛰️ Track (RK45)</button>
-                        <button onclick="trackLiveSatellite(${norad}, 'pinn', this)" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:3px; font-size:11px; cursor:pointer; font-weight:500;">🤖 PINN</button>
+                        <button onclick="trackLiveSatellite(${norad}, 'rk45', this)" style="background:#2563eb; color:white; border:none; padding:4px 8px; border-radius:999px; font-size:11px; cursor:pointer; font-weight:500; margin-right:4px;">🛰️ Track</button>
+                        <button onclick="trackLiveSatellite(${norad}, 'pinn', this)" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:999px; font-size:11px; cursor:pointer; font-weight:500;">🤖 PINN</button>
                     </td>
                 </tr>
             `;
         }).join('');
+        updateBatchPropagateButton();
     }
 
     window.trackLiveSatellite = async function(noradId, mode = 'rk45', btnElem = null) {
@@ -13539,6 +13741,430 @@
       }
     });
   })();
+</script>
+
+<!-- Interactive Multi-Satellite Telemetry Comparison Studio Modal -->
+<div id="telemetry-studio-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="width:860px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px;">
+            <div>
+                <h3 style="margin:0; border:none; padding:0; color:#38bdf8; font-size:15px;">📈 Multi-Satellite Telemetry Studio</h3>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Compare multiple satellites across full orbital periods — hover anywhere on the plot to inspect exact values</div>
+            </div>
+            <button onclick="closeTelemetryStudioModal()" style="background:transparent; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div id="ts-metric-tabs" style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="ts-metric-btn active" data-metric="alt_km" onclick="setTelemetryStudioMetric('alt_km', this)" style="padding:5px 12px; border-radius:999px; border:1px solid #38bdf8; background:rgba(56,189,248,0.2); color:#fff; font-size:11px; font-weight:600; cursor:pointer;">Altitude (km)</button>
+                <button type="button" class="ts-metric-btn" data-metric="speed_kms" onclick="setTelemetryStudioMetric('speed_kms', this)" style="padding:5px 12px; border-radius:999px; border:1px solid rgba(148,163,184,0.3); background:transparent; color:#cbd5e1; font-size:11px; font-weight:600; cursor:pointer;">Velocity (km/s)</button>
+                <button type="button" class="ts-metric-btn" data-metric="lat_deg" onclick="setTelemetryStudioMetric('lat_deg', this)" style="padding:5px 12px; border-radius:999px; border:1px solid rgba(148,163,184,0.3); background:transparent; color:#cbd5e1; font-size:11px; font-weight:600; cursor:pointer;">Latitude (°)</button>
+                <button type="button" class="ts-metric-btn" data-metric="lon_deg" onclick="setTelemetryStudioMetric('lon_deg', this)" style="padding:5px 12px; border-radius:999px; border:1px solid rgba(148,163,184,0.3); background:transparent; color:#cbd5e1; font-size:11px; font-weight:600; cursor:pointer;">Longitude (°)</button>
+            </div>
+            <button type="button" onclick="renderTelemetryStudioPlot()" style="padding:5px 12px; border-radius:999px; border:1px solid rgba(52,211,153,0.5); background:rgba(52,211,153,0.12); color:#6ee7b7; font-size:11px; font-weight:600; cursor:pointer;">↻ Refresh Live Data</button>
+        </div>
+        <div id="ts-sat-chips" style="display:flex; gap:6px; flex-wrap:wrap; max-height:76px; overflow-y:auto; padding:6px 8px; background:rgba(15,23,42,0.55); border-radius:10px; border:1px solid rgba(148,163,184,0.15);"></div>
+        <div style="position:relative; width:100%; height:340px; background:rgba(2,6,15,0.85); border-radius:12px; border:1px solid rgba(148,163,184,0.18); overflow:hidden;">
+            <canvas id="ts-plot-canvas" style="width:100%; height:100%; display:block; cursor:crosshair;"></canvas>
+            <div id="ts-hover-readout" style="display:none; position:absolute; top:10px; right:12px; background:rgba(6,10,18,0.92); border:1px solid rgba(56,189,248,0.45); border-radius:8px; padding:8px 10px; font-family:monospace; font-size:11px; color:#e2e8f0; pointer-events:none; max-width:260px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Selective Satellite Flight Recorder & Footage Playback Studio Modal -->
+<div id="recorder-studio-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="width:720px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px;">
+            <div>
+                <h3 style="margin:0; border:none; padding:0; color:#fca5a5; font-size:15px;">🎥 Simulation Footage Recorder &amp; Playback</h3>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Select specific satellites to isolate &amp; record live 3D footage, then play back or export WebM</div>
+            </div>
+            <button onclick="closeRecorderModal()" style="background:transparent; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:11px; color:#cbd5e1; font-weight:600;">Select Satellites to Include in Recording:</span>
+                <label style="font-size:11px; color:#94a3b8; cursor:pointer;"><input type="checkbox" id="rec-isolate-toggle" checked> Isolate selected satellites during recording</label>
+            </div>
+            <div id="rec-sat-list" style="display:flex; gap:6px; flex-wrap:wrap; max-height:90px; overflow-y:auto; padding:8px; background:rgba(15,23,42,0.55); border-radius:10px; border:1px solid rgba(148,163,184,0.16);"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="rec-start-btn" onclick="startSimulationRecording()" style="padding:7px 16px; border-radius:999px; border:none; background:#ef4444; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">● Start Recording</button>
+            <button type="button" id="rec-stop-btn" onclick="stopSimulationRecording()" disabled style="padding:7px 16px; border-radius:999px; border:1px solid rgba(148,163,184,0.35); background:rgba(30,41,59,0.8); color:#e2e8f0; font-size:12px; font-weight:700; cursor:pointer; opacity:0.5;">■ Stop Recording</button>
+            <span id="rec-status-label" style="font-family:monospace; font-size:11px; color:#94a3b8;">READY</span>
+        </div>
+        <div id="rec-player-wrap" style="display:none; flex-direction:column; gap:8px; background:rgba(2,6,15,0.88); padding:10px; border-radius:12px; border:1px solid rgba(56,189,248,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="rec-clip-title" style="font-size:11px; font-family:monospace; color:#38bdf8; font-weight:700;">PLAYBACK</span>
+                <a id="rec-download-link" download="nanodynamics-footage.webm" style="font-size:11px; color:#6ee7b7; text-decoration:none; font-weight:600;">⬇ Download .webm</a>
+            </div>
+            <video id="rec-video-player" controls playsinline style="width:100%; max-height:300px; border-radius:8px; background:#000;"></video>
+        </div>
+        <div>
+            <div style="font-size:11px; color:#94a3b8; margin-bottom:6px; font-weight:600;">Recorded Clips (Session):</div>
+            <div id="rec-clips-list" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;">
+                <div style="font-size:11px; color:#64748b; padding:6px 0;">No footage recorded yet. Click "Start Recording" to capture live 3D simulation video.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ── Interactive Multi-Satellite Telemetry Studio ─────────────────────────
+    let tsMetric = 'alt_km';
+    const tsSelectedNames = new Set();
+    let tsHoverX = null;
+
+    window.openTelemetryStudioModal = function() {
+        const modal = document.getElementById('telemetry-studio-modal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        const sats = window.activeSatellites || [];
+        if (tsSelectedNames.size === 0) {
+            sats.slice(0, 6).forEach(s => tsSelectedNames.add(s.name));
+        }
+        renderTelemetrySatChips();
+        renderTelemetryStudioPlot();
+    };
+
+    window.closeTelemetryStudioModal = function() {
+        const modal = document.getElementById('telemetry-studio-modal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    window.setTelemetryStudioMetric = function(metric, btnEl) {
+        tsMetric = metric;
+        document.querySelectorAll('.ts-metric-btn').forEach(b => {
+            const act = (b.getAttribute('data-metric') === metric);
+            b.style.borderColor = act ? '#38bdf8' : 'rgba(148,163,184,0.3)';
+            b.style.background = act ? 'rgba(56,189,248,0.2)' : 'transparent';
+            b.style.color = act ? '#ffffff' : '#cbd5e1';
+        });
+        renderTelemetryStudioPlot();
+    };
+
+    function renderTelemetrySatChips() {
+        const wrap = document.getElementById('ts-sat-chips');
+        if (!wrap) return;
+        const sats = window.activeSatellites || [];
+        if (sats.length === 0) {
+            wrap.innerHTML = '<span style="font-size:11px; color:#64748b;">No active satellites yet. Deploy a satellite or load a scenario first.</span>';
+            return;
+        }
+        wrap.innerHTML = sats.map((s) => {
+            const on = tsSelectedNames.has(s.name);
+            const col = s.color || '#38bdf8';
+            const tag = s.reentry ? ' [DEORBITED]' : '';
+            return `<label style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:11px; border:1px solid ${on ? col : 'rgba(148,163,184,0.25)'}; background:${on ? 'rgba(15,23,42,0.9)' : 'transparent'}; color:${on ? '#f8fafc' : '#94a3b8'};">
+                <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleTelemetrySat('${s.name.replace(/'/g, "\\'")}', this.checked)" style="accent-color:${col};">
+                <span style="width:7px; height:7px; border-radius:50%; background:${col}; display:inline-block;"></span>
+                <span>${s.name}${tag}</span>
+            </label>`;
+        }).join('');
+    }
+
+    window.toggleTelemetrySat = function(name, checked) {
+        if (checked) tsSelectedNames.add(name);
+        else tsSelectedNames.delete(name);
+        renderTelemetrySatChips();
+        renderTelemetryStudioPlot();
+    };
+
+    function extractMetricSeries(sat, metric) {
+        const b = sat.buf;
+        if (!b || !b.t || b.t.length === 0) return [];
+        const pts = [];
+        for (let i = 0; i < b.t.length; i++) {
+            const t = b.t[i];
+            let v = 0;
+            if (metric === 'alt_km') v = b.alt_km ? b.alt_km[i] : 0;
+            else if (metric === 'speed_kms') {
+                const vx = (b.vx && b.vx[i]) || 0, vy = (b.vy && b.vy[i]) || 0, vz = (b.vz && b.vz[i]) || 0;
+                v = Math.sqrt(vx*vx + vy*vy + vz*vz) / 1000.0;
+            } else if (metric === 'lat_deg') v = b.lat_deg ? b.lat_deg[i] : 0;
+            else if (metric === 'lon_deg') v = b.lon_deg ? b.lon_deg[i] : 0;
+            if (Number.isFinite(t) && Number.isFinite(v)) pts.push({ t, v });
+        }
+        return pts;
+    }
+
+    window.renderTelemetryStudioPlot = function() {
+        const canvas = document.getElementById('ts-plot-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(300, Math.round(rect.width || 780));
+        const H = Math.max(220, Math.round(rect.height || 340));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = { l: 58, r: 22, t: 20, b: 34 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        const sats = (window.activeSatellites || []).filter(s => tsSelectedNames.has(s.name));
+        const series = sats.map(s => ({ sat: s, pts: extractMetricSeries(s, tsMetric) })).filter(x => x.pts.length > 1);
+        if (series.length === 0) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '13px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Select one or more satellites above to plot multi-orbit telemetry', W / 2, H / 2);
+            return;
+        }
+
+        let tMin = Infinity, tMax = -Infinity, vMin = Infinity, vMax = -Infinity;
+        series.forEach(s => s.pts.forEach(p => {
+            if (p.t < tMin) tMin = p.t;
+            if (p.t > tMax) tMax = p.t;
+            if (p.v < vMin) vMin = p.v;
+            if (p.v > vMax) vMax = p.v;
+        }));
+        if (tMax <= tMin) tMax = tMin + 60;
+        const vSpan = Math.max(1e-3, vMax - vMin);
+        vMin -= vSpan * 0.08;
+        vMax += vSpan * 0.08;
+
+        const xOf = t => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+        const yOf = v => pad.t + ph - ((v - vMin) / (vMax - vMin)) * ph;
+
+        // Gridlines & axis labels
+        ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+        ctx.lineWidth = 1;
+        ctx.font = '10px monospace';
+        ctx.fillStyle = '#94a3b8';
+        for (let g = 0; g <= 5; g++) {
+            const y = pad.t + (ph * g) / 5;
+            const val = vMax - ((vMax - vMin) * g) / 5;
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.textAlign = 'right';
+            ctx.fillText(val.toFixed(1), pad.l - 6, y + 3);
+        }
+        for (let g = 0; g <= 5; g++) {
+            const x = pad.l + (pw * g) / 5;
+            const tVal = tMin + ((tMax - tMin) * g) / 5;
+            ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillText((tVal / 60).toFixed(0) + 'm', x, H - 10);
+        }
+
+        // Plot each satellite curve + de-orbit marker
+        series.forEach(({ sat, pts }) => {
+            ctx.strokeStyle = sat.color || '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            pts.forEach((p, idx) => {
+                const x = xOf(p.t), y = yOf(p.v);
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            if (sat.reentry && sat.deorbitEpoch !== null && sat.deorbitEpoch >= tMin && sat.deorbitEpoch <= tMax) {
+                const dx = xOf(sat.deorbitEpoch);
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#ef4444';
+                ctx.beginPath(); ctx.moveTo(dx, pad.t); ctx.lineTo(dx, pad.t + ph); ctx.stroke();
+                ctx.restore();
+            }
+        });
+
+        // Interactive hover crosshair
+        const readout = document.getElementById('ts-hover-readout');
+        if (tsHoverX !== null && tsHoverX >= pad.l && tsHoverX <= W - pad.r) {
+            const hoverT = tMin + ((tsHoverX - pad.l) / pw) * (tMax - tMin);
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(tsHoverX, pad.t); ctx.lineTo(tsHoverX, pad.t + ph); ctx.stroke();
+            ctx.setLineDash([]);
+
+            let html = `<div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">T+${(hoverT/60).toFixed(1)} min (${hoverT.toFixed(0)}s)</div>`;
+            series.forEach(({ sat, pts }) => {
+                let best = pts[0], bestD = Infinity;
+                for (let k = 0; k < pts.length; k++) {
+                    const d = Math.abs(pts[k].t - hoverT);
+                    if (d < bestD) { bestD = d; best = pts[k]; }
+                }
+                const cx = xOf(best.t), cy = yOf(best.v);
+                ctx.fillStyle = sat.color || '#38bdf8';
+                ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+                html += `<div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:${sat.color||'#38bdf8'};">${sat.name.slice(0,16)}</span><span>${best.v.toFixed(2)}</span></div>`;
+            });
+            if (readout) { readout.innerHTML = html; readout.style.display = 'block'; }
+        } else if (readout) {
+            readout.style.display = 'none';
+        }
+    };
+
+    const tsCanvas = document.getElementById('ts-plot-canvas');
+    if (tsCanvas) {
+        tsCanvas.addEventListener('mousemove', (e) => {
+            const r = tsCanvas.getBoundingClientRect();
+            tsHoverX = e.clientX - r.left;
+            renderTelemetryStudioPlot();
+        });
+        tsCanvas.addEventListener('mouseleave', () => {
+            tsHoverX = null;
+            renderTelemetryStudioPlot();
+        });
+    }
+
+    // ── Selective Satellite Flight Recorder & Footage Playback Studio ────────
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recTimerInterval = null;
+    let recStartMs = 0;
+    const recSelectedNames = new Set();
+    const savedClips = [];
+    let hiddenDuringRec = [];
+
+    window.openRecorderModal = function() {
+        const modal = document.getElementById('recorder-studio-modal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        const sats = (window.activeSatellites || []).filter(s => !s.purgedFromScene);
+        if (recSelectedNames.size === 0) sats.forEach(s => recSelectedNames.add(s.name));
+        renderRecorderSatList();
+    };
+
+    window.closeRecorderModal = function() {
+        const modal = document.getElementById('recorder-studio-modal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    function renderRecorderSatList() {
+        const wrap = document.getElementById('rec-sat-list');
+        if (!wrap) return;
+        const sats = (window.activeSatellites || []).filter(s => !s.purgedFromScene);
+        if (sats.length === 0) {
+            wrap.innerHTML = '<span style="font-size:11px; color:#64748b;">No active satellites in orbit yet.</span>';
+            return;
+        }
+        wrap.innerHTML = sats.map(s => {
+            const on = recSelectedNames.has(s.name);
+            const col = s.color || '#38bdf8';
+            return `<label style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:11px; border:1px solid ${on ? col : 'rgba(148,163,184,0.25)'}; color:${on ? '#f8fafc' : '#94a3b8'};">
+                <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleRecSat('${s.name.replace(/'/g, "\\'")}', this.checked)" style="accent-color:${col};">
+                <span>${s.name}</span>
+            </label>`;
+        }).join('');
+    }
+
+    window.toggleRecSat = function(name, checked) {
+        if (checked) recSelectedNames.add(name);
+        else recSelectedNames.delete(name);
+        renderRecorderSatList();
+    };
+
+    window.startSimulationRecording = function() {
+        const canvas = document.querySelector('body > canvas');
+        if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+            alert('Canvas recording (MediaRecorder) is not supported in this browser.');
+            return;
+        }
+        const isolate = document.getElementById('rec-isolate-toggle')?.checked;
+        hiddenDuringRec = [];
+        if (isolate && recSelectedNames.size > 0) {
+            (window.activeSatellites || []).forEach(s => {
+                if (!recSelectedNames.has(s.name) && !s.purgedFromScene) {
+                    if (s.mesh) s.mesh.visible = false;
+                    if (s.line) s.line.visible = false;
+                    hiddenDuringRec.push(s);
+                }
+            });
+        }
+
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+            hiddenDuringRec.forEach(s => {
+                if (!s.purgedFromScene) {
+                    if (s.mesh) s.mesh.visible = true;
+                    if (s.line) s.line.visible = true;
+                }
+            });
+            hiddenDuringRec = [];
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const durSec = Math.max(1, Math.round((Date.now() - recStartMs) / 1000));
+            const clip = {
+                id: savedClips.length + 1,
+                title: `Clip #${savedClips.length + 1} (${durSec}s • ${recSelectedNames.size || 'All'} sats)`,
+                url,
+                sizeKb: Math.round(blob.size / 1024)
+            };
+            savedClips.unshift(clip);
+            renderRecordedClips();
+            playRecordedClip(0);
+            openRecorderModal();
+        };
+
+        mediaRecorder.start(250);
+        recStartMs = Date.now();
+        document.getElementById('rec-start-btn').disabled = true;
+        const stopBtn = document.getElementById('rec-stop-btn');
+        stopBtn.disabled = false;
+        stopBtn.style.opacity = '1';
+        const topRecBtn = document.getElementById('top-recorder-btn');
+        recTimerInterval = setInterval(() => {
+            const s = Math.floor((Date.now() - recStartMs) / 1000);
+            const mm = String(Math.floor(s / 60)).padStart(2, '0');
+            const ss = String(s % 60).padStart(2, '0');
+            const lbl = document.getElementById('rec-status-label');
+            if (lbl) lbl.innerHTML = `<span style="color:#ef4444; font-weight:700;">● REC ${mm}:${ss}</span>`;
+            if (topRecBtn) topRecBtn.innerText = `● ${mm}:${ss}`;
+        }, 500);
+        closeRecorderModal();
+    };
+
+    window.stopSimulationRecording = function() {
+        if (recTimerInterval) { clearInterval(recTimerInterval); recTimerInterval = null; }
+        const topRecBtn = document.getElementById('top-recorder-btn');
+        if (topRecBtn) topRecBtn.innerText = '🎥 REC';
+        document.getElementById('rec-start-btn').disabled = false;
+        const stopBtn = document.getElementById('rec-stop-btn');
+        stopBtn.disabled = true;
+        stopBtn.style.opacity = '0.5';
+        const lbl = document.getElementById('rec-status-label');
+        if (lbl) lbl.innerText = 'SAVED CLIP';
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+        }
+    };
+
+    function renderRecordedClips() {
+        const list = document.getElementById('rec-clips-list');
+        if (!list) return;
+        list.innerHTML = savedClips.map((c, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:rgba(15,23,42,0.65); border-radius:8px; border:1px solid rgba(148,163,184,0.18); font-size:11px;">
+                <span style="color:#e2e8f0;">${c.title} <span style="color:#64748b;">(${c.sizeKb} KB)</span></span>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" onclick="playRecordedClip(${idx})" style="padding:3px 10px; border-radius:999px; border:none; background:#0284c7; color:#fff; font-size:10.5px; cursor:pointer;">▶ Replay</button>
+                    <a href="${c.url}" download="nanodynamics-clip-${c.id}.webm" style="padding:3px 10px; border-radius:999px; border:1px solid rgba(52,211,153,0.5); color:#6ee7b7; text-decoration:none; font-size:10.5px;">⬇ WebM</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.playRecordedClip = function(idx) {
+        const c = savedClips[idx];
+        if (!c) return;
+        const wrap = document.getElementById('rec-player-wrap');
+        const vid = document.getElementById('rec-video-player');
+        const title = document.getElementById('rec-clip-title');
+        const dl = document.getElementById('rec-download-link');
+        if (wrap) wrap.style.display = 'flex';
+        if (title) title.innerText = `▶ ${c.title}`;
+        if (dl) dl.href = c.url;
+        if (vid) { vid.src = c.url; vid.play().catch(() => {}); }
+    };
+})();
 </script>
 </body>
 </html>

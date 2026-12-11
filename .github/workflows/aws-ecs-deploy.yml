@@ -124,7 +124,7 @@ jobs:
             STATE=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE_NAME" --region "$AWS_REGION" --query 'services[0].deployments[?status==`PRIMARY`].rolloutState | [0]' --output text)
             NDEPS=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE_NAME" --region "$AWS_REGION" --query 'length(services[0].deployments)' --output text)
             ACTIVE_TG=$(aws elbv2 describe-rules --listener-arn "$LISTENER_ARN" --region "$AWS_REGION" \
-              --query "Rules[?Priority=='44990'].Actions[0].ForwardConfig.TargetGroups[?Weight==\`100\`].TargetGroupArn | [0]" --output text)
+              --query "Rules[?Priority=='44990'] | [0].Actions[0].ForwardConfig.TargetGroups[?Weight==\`100\`].TargetGroupArn | [0]" --output text)
             echo "[$i] rollout=$STATE deps=$NDEPS active_tg=$ACTIVE_TG"
             if [[ -n "$ACTIVE_TG" && "$ACTIVE_TG" != "None" ]]; then
               CURRENT_TG=$(aws elbv2 describe-rules --rule-arns "$CUSTOM_RULE_ARN" --region "$AWS_REGION" \

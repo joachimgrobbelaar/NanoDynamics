@@ -7,39 +7,39 @@
 
     const TOUR_STEPS = [
         {
-            badge: '01 / 07 // COMMAND DECK & TIME WARP',
+            badge: '01 / 07 // NAVIGATION & TIME WARP',
             selector: '#top-nav',
-            summary: 'Mission Elapsed Time (MET) clock, real-time vs time-acceleration warp selector (1× to 10,000×), and simulation pause/resume controls (`Space` key).'
+            summary: 'Drag left mouse to orbit, right mouse to pan, scroll to zoom, and press R to reset Earth view. Use the top bar to adjust simulation speed (1× to 100×) or press H for clean Zen Mode.'
         },
         {
-            badge: '02 / 07 // CAMERA FOCUS & RADIAL LOCKING',
-            selector: '#camera-focus-bar, #sidebar',
-            summary: 'Switch camera tracking between Earth, Moon, Cislunar System, and active Satellite Tracker, with radial nadir view locking for orbital plane inspection.'
+            badge: '02 / 07 // FLEET DRAWER & DE-ORBIT LOGS',
+            selector: '#sidebar, #sidebar-toggle-btn',
+            summary: 'Manage active satellites, inspect live ECI/Keplerian state vectors, and track de-orbited spacecraft tags (de-orbited objects are cleanly removed from 3D space while keeping their de-orbit timestamp).'
         },
         {
-            badge: '03 / 07 // TELEMETRY & AEROTHERMAL MONITORING',
-            selector: '#telemetry-panel',
-            summary: 'Live ECI/ECEF state vectors (r, v), osculating Keplerian elements (a, e, i, Ω, ω, ν), Hamiltonian energy balance (E_k vs E_target), and Sutton-Graves aero-thermal heating (T_aero).'
+            badge: '03 / 07 // BATCH DEBRIS & LIVE TLE TRACKER',
+            selector: '#top-all-sats-btn, #top-nav',
+            summary: 'Open File → Live Satellites & Debris to multi-select up to 25 debris objects or active satellites at once and click Propagate Selected to calculate all their orbital trajectories in parallel.'
         },
         {
-            badge: '04 / 07 // VNC THRUSTER BURN NODES',
-            selector: '#cmd-burn-btn, #maneuver-panel',
-            summary: 'Interactive 3D maneuver node placement along the orbit with Prograde (V), Normal (N), and Radial (C) Δv handles and real-time trajectory preview branching.'
+            badge: '04 / 07 // TARGET CITY POI FLYOVER ORBITS',
+            selector: '#poi-modal-btn, #top-nav',
+            summary: 'Open Edit → Target City POI Resonant Orbit to automatically solve Keplerian elements that fly directly over any major world city (Cape Town, Tokyo, New York, London, etc.) synced to Earth rotation.'
         },
         {
-            badge: '05 / 07 // ONBOARD OPTICAL PIP CAMERA',
-            selector: '#cmd-cam-btn, #sat-camera-pip',
-            summary: 'Resizable Picture-in-Picture optical viewport supporting Nadir Earth Observation, Velocity Horizon, and Zenith Star Tracker modes with PNG snapshot export.'
+            badge: '05 / 07 // MULTI-SATELLITE TELEMETRY GRAPHS',
+            selector: '#top-telemetry-studio-btn',
+            summary: 'Click 📈 GRAPHS anytime — even after multiple orbital periods — to overlay Altitude, Velocity, Latitude, or Longitude curves for multiple satellites on the same interactive plot with hover readouts.'
         },
         {
-            badge: '06 / 07 // ISL LASER COMMUNICATION MESH',
-            selector: '#cmd-isl-btn, #isl-routing-panel',
-            summary: 'Inter-Satellite Laser (ISL) optical mesh routing with Earth-limb line-of-sight occlusion checking and Dijkstra shortest-path telemetry relay.'
+            badge: '06 / 07 // SELECTIVE FOOTAGE RECORDER & REPLAY',
+            selector: '#top-recorder-btn',
+            summary: 'Click 🎥 REC to select specific satellites to isolate and record live 3D simulation footage, then replay clips directly in the built-in viewer or export as WebM video.'
         },
         {
-            badge: '07 / 07 // EDGE TINYML HARDWARE',
-            selector: '#cmd-config-btn, #hil-benchmark-panel',
-            summary: 'Dual-ESP32 FreeRTOS EdgeLink management (Node 1 Wi-Fi/OTA Gateway + Node 2 TFLM INT8 PINN & Symplectic Hamiltonian Manifold projection over ESP-NOW).'
+            badge: '07 / 07 // STARLINK & KESSLER SCENARIOS',
+            selector: '#mission-snap-dock',
+            summary: 'Open File → Preset Scenarios to launch presentation-ready Starlink Mega-Constellation (24 sats + ISL optical mesh) or Catastrophic Kessler Collision & Debris Cascade simulations.'
         }
     ];
 
