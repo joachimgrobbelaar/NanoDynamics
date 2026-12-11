@@ -110,6 +110,88 @@
             #analytics-toggle-btn { right: 230px !important; }
         }
 
+        /* Minimal Text-Only Left Sliding Carousel Splash UI */
+        #splash-screen {
+            position: fixed !important; inset: 0 !important;
+            background: linear-gradient(90deg, rgba(1,3,8,0.78) 0%, rgba(1,3,8,0.38) 38%, rgba(1,3,8,0.0) 68%) !important;
+            display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+            align-items: flex-start !important; padding: 40px 44px 32px 44px !important;
+            box-sizing: border-box !important; z-index: 5000 !important; pointer-events: none !important;
+        }
+        #splash-screen.hidden { display: none !important; }
+        #splash-minimal-shell {
+            width: 340px; max-width: calc(100vw - 48px); pointer-events: auto;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .sm-brand {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 26px; font-weight: 800; letter-spacing: 0.24em; color: #f8fafc;
+            margin: 0; text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+        }
+        .sm-sub {
+            font-size: 12px; color: rgba(203,213,225,0.78); letter-spacing: 0.03em;
+            line-height: 1.45; margin: 6px 0 0 0; text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+        }
+        .sm-carousel-nav {
+            display: flex; align-items: center; gap: 16px;
+            border-bottom: 1px solid rgba(148,163,184,0.22); padding-bottom: 8px;
+        }
+        .sm-tab {
+            background: none; border: none; padding: 2px 0; cursor: pointer;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+            letter-spacing: 0.14em; text-transform: uppercase; color: rgba(148,163,184,0.72);
+            transition: color 0.2s; position: relative;
+        }
+        .sm-tab:hover { color: #f8fafc; }
+        .sm-tab.active { color: #38bdf8; }
+        .sm-tab.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: -9px;
+            height: 1.5px; background: #38bdf8;
+        }
+        .sm-arrows { margin-left: auto; display: flex; gap: 8px; }
+        .sm-arrow-btn {
+            background: none; border: none; color: rgba(148,163,184,0.75); cursor: pointer;
+            font-size: 14px; padding: 0 4px; line-height: 1; transition: color 0.15s;
+        }
+        .sm-arrow-btn:hover { color: #ffffff; }
+        .sm-carousel-viewport { width: 100%; overflow: hidden; }
+        .sm-carousel-track {
+            display: flex; width: 300%;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sm-slide {
+            width: 33.3333%; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+            padding-right: 8px; box-sizing: border-box;
+        }
+        .sm-item {
+            background: none; border: none; text-align: left; cursor: pointer;
+            padding: 8px 0; color: rgba(241,245,249,0.88); text-decoration: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 15px; font-weight: 500; letter-spacing: 0.01em;
+            display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+            border-bottom: 1px solid rgba(148,163,184,0.10);
+            transition: color 0.18s, padding-left 0.18s, border-color 0.18s;
+            text-shadow: 0 1px 10px rgba(0,0,0,0.9);
+        }
+        .sm-item:hover { color: #ffffff; padding-left: 6px; border-bottom-color: rgba(56,189,248,0.45); }
+        .sm-item.active { color: #38bdf8; border-bottom-color: rgba(56,189,248,0.55); }
+        .sm-item-hint {
+            font-family: 'JetBrains Mono', monospace; font-size: 10px;
+            color: rgba(148,163,184,0.68); letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .sm-footer-links {
+            pointer-events: auto; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+            text-transform: uppercase; text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+        }
+        .sm-footer-links a, .sm-footer-links button {
+            background: none; border: none; padding: 0; cursor: pointer;
+            color: rgba(203,213,225,0.82); text-decoration: none; font: inherit;
+            transition: color 0.15s;
+        }
+        .sm-footer-links a:hover, .sm-footer-links button:hover { color: #38bdf8; }
+        .sm-footer-links .sm-enter-link { color: #38bdf8; font-weight: 700; }
+
         /* Zen / Presentation Mode (H key or ZEN button) */
         body.zen-mode #sidebar,
         body.zen-mode #sidebar-toggle-btn,
@@ -611,208 +693,98 @@
         </div>
     </div>
 
-    <!-- ITSUA Studio × EnduroSat Mission Configurator Splash Screen Overlay -->
+    <!-- Minimal Text-Only Left Sliding Carousel Splash Overlay -->
     <div id="splash-screen">
-        <!-- ITSUA 12-Column Architectural Vertical Drop Grid -->
-        <div id="splash-hero-lines" aria-hidden="true">
-            <div class="hero-line" style="--drop-delay: 0ms;"></div>
-            <div class="hero-line" style="--drop-delay: 120ms;"></div>
-            <div class="hero-line" style="--drop-delay: 240ms;"></div>
-            <div class="hero-line" style="--drop-delay: 360ms;"></div>
-            <div class="hero-line" style="--drop-delay: 480ms;"></div>
-            <div class="hero-line" style="--drop-delay: 600ms;"></div>
-            <div class="hero-line" style="--drop-delay: 720ms;"></div>
-            <div class="hero-line" style="--drop-delay: 840ms;"></div>
-            <div class="hero-line" style="--drop-delay: 960ms;"></div>
-            <div class="hero-line" style="--drop-delay: 1080ms;"></div>
-            <div class="hero-line" style="--drop-delay: 1200ms;"></div>
-            <div class="hero-line" style="--drop-delay: 1320ms;"></div>
-        </div>
-
-        <div class="splash-header">
-            <!-- ITSUA Studio Top Specification Header -->
-            <div class="itsua-spec-topbar">
-                <div class="spec-cell">
-                    <svg width="16" height="15" fill="#00a1ff" viewBox="0 0 156 144" style="flex-shrink:0;">
-                        <path d="M151.19 22.69 141.05 0 95.03 58.67l10.27 22.68z"></path>
-                        <path d="m97.83 122.18-77.33-6.59 9.72 21.55 77.18 6.59 48.07-59.86-10.32-22.45z"></path>
-                        <path d="m88.58 102.22-9.61-21.51-77.29-6.6 9.8 21.5z"></path>
-                    </svg>
-                    <span>§ 00 — ASTRODYNAMICS &amp; MISSION SPECIFICATION</span>
-                </div>
-                <div class="spec-cell"><span>WITS HONOURS // v3.0</span></div>
-                <div class="spec-cell"><span class="itsua-live-dot"></span><span>SIMULATION ENGINE NOMINAL</span></div>
-            </div>
-            <div class="itsua-hatch-strip"></div>
-
-            <div class="splash-body-inner">
-                <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                    <svg viewBox="0 0 460 70" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:320px; max-width:75vw; height:auto;">
-                        <path d="M 20,45 C 80,-10 360,-10 440,45 C 380,80 80,80 20,45 Z" stroke="url(#logo-mini-grad)" stroke-width="2.5" />
-                        <polygon points="440,45 455,41 450,53" fill="#00a1ff" />
-                        <text x="230" y="46" text-anchor="middle" fill="#FFFFFF" style="font-size:28px; font-weight:900; letter-spacing:0.28em; font-family:'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">NANODYNAMICS</text>
-                        <defs>
-                            <linearGradient id="logo-mini-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#00a1ff"/>
-                                <stop offset="50%" stop-color="#2f4cff"/>
-                                <stop offset="100%" stop-color="#34d399"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    <div class="splash-badge">ORBITAL DYNAMICS • ENDUROSAT × ITSUA</div>
-                </div>
-                <div class="splash-subtitle">Real-Scale 1-AU Heliocentric &amp; Cislunar Mechanics, Functional Aerodynamics, PINN Surrogate &amp; Live LEO Tracking</div>
-
-                <!-- ITSUA Architectural Metrics Strip -->
-                <div class="itsua-kpi-strip">
-                    <div class="itsua-kpi-cell">
-                        <span class="itsua-kpi-label">INTEGRATOR</span>
-                        <span class="itsua-kpi-val accent-blue">DOP853 8th</span>
-                    </div>
-                    <div class="itsua-kpi-cell">
-                        <span class="itsua-kpi-label">PERTURBATIONS</span>
-                        <span class="itsua-kpi-val">J₂–J₄ + SRP</span>
-                    </div>
-                    <div class="itsua-kpi-cell">
-                        <span class="itsua-kpi-label">3D FLEET</span>
-                        <span class="itsua-kpi-val accent-green">13 GLB ASSETS</span>
-                    </div>
-                    <div class="itsua-kpi-cell">
-                        <span class="itsua-kpi-label">EDGE HIL</span>
-                        <span class="itsua-kpi-val accent-orange">ESP32 PINN</span>
-                    </div>
-                </div>
-
-                <!-- Interactive 3D CubeSat Hero Viewport with ITSUA ReviewCard 3D Perspective Tilt -->
-                <div id="splash-cubesat-card" onmousemove="const r=this.getBoundingClientRect(); this.style.setProperty('--rx', (((event.clientY-r.top)/r.height-0.5)*-8).toFixed(2)+'deg'); this.style.setProperty('--ry', (((event.clientX-r.left)/r.width-0.5)*8).toFixed(2)+'deg');" onmouseleave="this.style.setProperty('--rx','0deg'); this.style.setProperty('--ry','0deg');">
-                    <div class="itsua-deck-head">
-                        <span class="deck-brand">§ 001 // 3D SPACECRAFT DECK</span>
-                        <span>INTERACTIVE WEBGL TELEMETRY PREVIEW</span>
-                    </div>
-                    <canvas id="splash-cubesat-canvas" style="width:100%; height:100%; display:block; cursor:grab;"></canvas>
-                    <div style="position:absolute; bottom:6px; left:10px; right:10px; display:flex; justify-content:space-between; font-size:9px; color:#00a1ff; font-family:'JetBrains Mono', 'SF Mono', Monaco, monospace; letter-spacing:0.10em; text-transform:uppercase; pointer-events:none; text-shadow:0 1px 4px rgba(0,0,0,0.9);">
-                        <span>🛰️ OVERVIEW 1 VR CUBESAT</span>
-                        <span style="color:#8b939b;">[ DRAG TO ROTATE ]</span>
-                    </div>
-                </div>
-
-                <!-- Live 3D Title-Screen Camera Snap Selector Strip (20 Views + Continuous Loop) -->
-                <div id="splash-snap-strip" style="background:#0d1117; border:1px solid #2b2e33; padding:8px 10px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:#8b939b;">
-                        <span style="color:#00a1ff; font-weight:700;">§ 002 // 20 LIVE 3D SNAP VIEWS &amp; CHOREOGRAPHY</span>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" id="splash-loop-toggle-btn" onclick="toggleSplashAutoCycle()" style="background:#0284c7; color:#fff; border:none; padding:2px 7px; border-radius:2px; font-size:9px; font-weight:700; cursor:pointer;">⟳ AUTO-LOOP ON</button>
-                            <span id="splash-active-snap-label" style="color:#34d399;">[ SNAP 01: SUNLIT EARTH ]</span>
-                        </div>
-                    </div>
-                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; max-height:190px; overflow-y:auto; padding-right:2px;">
-                        <button type="button" class="splash-snap-btn active" data-snap="earth_leo" onclick="setSplashSnapView('earth_leo', this, true)">🌍 01 Earth LEO</button>
-                        <button type="button" class="splash-snap-btn" data-snap="all_sats" onclick="setSplashSnapView('all_sats', this, true)">🛰️ 02 All Sats</button>
-                        <button type="button" class="splash-snap-btn" data-snap="cislunar" onclick="setSplashSnapView('cislunar', this, true)">🌕 03 Cislunar</button>
-                        <button type="button" class="splash-snap-btn" data-snap="sun_inner" onclick="setSplashSnapView('sun_inner', this, true)">☀️ 04 Sun &amp; Inner</button>
-                        <button type="button" class="splash-snap-btn" data-snap="saturn_jupiter" onclick="setSplashSnapView('saturn_jupiter', this, true)">🪐 05 Gas Giants</button>
-                        <button type="button" class="splash-snap-btn" data-snap="solar_full" onclick="setSplashSnapView('solar_full', this, true)">🌌 06 Full Solar</button>
-                        <!-- 14 Additional Specialized Snap Views -->
-                        <button type="button" class="splash-snap-btn" data-snap="iss_flyby" onclick="setSplashSnapView('iss_flyby', this, true)">🛸 07 ISS Flyby</button>
-                        <button type="button" class="splash-snap-btn" data-snap="hubble_pass" onclick="setSplashSnapView('hubble_pass', this, true)">🔭 08 Hubble Pass</button>
-                        <button type="button" class="splash-snap-btn" data-snap="shuttle_orbit" onclick="setSplashSnapView('shuttle_orbit', this, true)">🚀 09 Shuttle Close</button>
-                        <button type="button" class="splash-snap-btn" data-snap="landsat_scan" onclick="setSplashSnapView('landsat_scan', this, true)">📡 10 Landsat Topo</button>
-                        <button type="button" class="splash-snap-btn" data-snap="cubesat_swarm" onclick="setSplashSnapView('cubesat_swarm', this, true)">📦 11 CubeSat Cluster</button>
-                        <button type="button" class="splash-snap-btn" data-snap="collision_iridium" onclick="setSplashSnapView('collision_iridium', this, true)" style="border-color:#ef4444; color:#fca5a5;">💥 12 Iridium Collision</button>
-                        <button type="button" class="splash-snap-btn" data-snap="collision_debris" onclick="setSplashSnapView('collision_debris', this, true)" style="border-color:#f97316; color:#fed7aa;">💥 13 Debris Intercept</button>
-                        <button type="button" class="splash-snap-btn" data-snap="asteroid_vesta" onclick="setSplashSnapView('asteroid_vesta', this, true)">☄️ 14 Vesta Protoplanet</button>
-                        <button type="button" class="splash-snap-btn" data-snap="asteroid_bennu" onclick="setSplashSnapView('asteroid_bennu', this, true)">🪨 15 Bennu Close-Up</button>
-                        <button type="button" class="splash-snap-btn" data-snap="mars_approach" onclick="setSplashSnapView('mars_approach', this, true)">🔴 16 Mars Approach</button>
-                        <button type="button" class="splash-snap-btn" data-snap="jupiter_moons" onclick="setSplashSnapView('jupiter_moons', this, true)">🪐 17 Jovian Moons</button>
-                        <button type="button" class="splash-snap-btn" data-snap="halley_coma" onclick="setSplashSnapView('halley_coma', this, true)">☄️ 18 Halley Comet</button>
-                        <button type="button" class="splash-snap-btn" data-snap="thruster_burn" onclick="setSplashSnapView('thruster_burn', this, true)" style="border-color:#38bdf8; color:#7dd3fc;">⚡ 19 Thruster Burn</button>
-                        <button type="button" class="splash-snap-btn" data-snap="reentry_burnup" onclick="setSplashSnapView('reentry_burnup', this, true)" style="border-color:#ff5722; color:#ffab91;">🔥 20 Reentry Breakup</button>
-                    </div>
-                </div>
-
-                <div class="splash-menu">
-                    <button class="splash-btn primary" onclick="splashStartNewMission()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 01 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4.5c1.62-1.63 5-2 5-2"/><path d="M12 15v5s3.03-.55 4.5-2c1.63-1.62 2-5 2-5"/></svg>
-                            <div>
-                                <span class="splash-btn-title">Start New Mission</span>
-                                <span class="splash-btn-desc">Deploy LEO Satellite &amp; Propagate Orbit</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">→</span>
-                    </button>
-                    <button class="splash-btn" onclick="splashOpenAllSatellitesView()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 02 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/></svg>
-                            <div>
-                                <span class="splash-btn-title">All Satellites Fleet Overview</span>
-                                <span class="splash-btn-desc">Zoom Out, Highlight &amp; Label All Simulated Sats</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">🛰️</span>
-                    </button>
-                    <button class="splash-btn" onclick="splashOpenLoadModal()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 03 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-                            <div>
-                                <span class="splash-btn-title">Load Mission / Scenario</span>
-                                <span class="splash-btn-desc">Preset Collision Avoidance, GTO &amp; Deorbit</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">⇲</span>
-                    </button>
-                    <button class="splash-btn" onclick="splashOpenLiveTracking()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 04 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>
-                            <div>
-                                <span class="splash-btn-title">Live LEO Constellation Tracker</span>
-                                <span class="splash-btn-desc">Real-Time CelesTrak TLE Constellations</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">📡</span>
-                    </button>
-                    <button class="splash-btn" onclick="openSettingsModal()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 05 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                            <div>
-                                <span class="splash-btn-title">Project &amp; Simulation Settings</span>
-                                <span class="splash-btn-desc">J₂-J₄, SRP, US Standard Atmosphere</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">⚙</span>
-                    </button>
-                    <button class="splash-btn" onclick="splashOpenFullSolarSystem()">
-                        <div class="splash-btn-left">
-                            <span class="itsua-step-index">[ 06 ]</span>
-                            <svg class="splash-btn-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-                            <div>
-                                <span class="splash-btn-title">Explore Complete Solar System</span>
-                                <span class="splash-btn-desc">Sun, 8 Planets, Rings, Moons, Pluto &amp; Comets</span>
-                            </div>
-                        </div>
-                        <span class="splash-btn-icon">🪐</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="splash-footer">
+        <div id="splash-minimal-shell">
             <div>
-                <span>[ SPEC ] Created by <strong style="color:#00a1ff;">Joachim Grobbelaar</strong></span> •
-                <span>Physics: DOP853 8th-Order Integrator &amp; PyTorch PINN Surrogate</span> •
-                <span style="color:#34d399;">Central Body: Heliocentric 1-AU System (J₂–J₄)</span>
+                <h1 class="sm-brand">NANODYNAMICS</h1>
+                <p class="sm-sub">Real-Scale Astrodynamics &amp; PINN Orbital Simulation — Joachim Grobbelaar</p>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <a href="/download" id="splash-download-btn" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(0,161,255,0.14); border:1px solid rgba(0,161,255,0.55); color:#e2e8f0; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">⬇ Download Simulation</a>
-                <a href="/about" id="splash-about-btn" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(148,163,184,0.10); border:1px solid rgba(148,163,184,0.45); color:#e2e8f0; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">ℹ About</a>
-                <a href="/dissertation" id="splash-dissertation-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(52,211,153,0.14); border:1px solid rgba(52,211,153,0.55); color:#6ee7b7; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">📄 Honours Dissertation (PDF)</a>
-                <button onclick="enterMissionMode(true)">Skip to 3D Space &rarr;</button>
+
+            <div class="sm-carousel-nav" role="tablist" aria-label="Launchpad Menu">
+                <button type="button" class="sm-tab active" data-slide="0" onclick="setSplashSlide(0)">Launch</button>
+                <button type="button" class="sm-tab" data-slide="1" onclick="setSplashSlide(1)">Scenes</button>
+                <button type="button" class="sm-tab" data-slide="2" onclick="setSplashSlide(2)">Resources</button>
+                <div class="sm-arrows">
+                    <button type="button" class="sm-arrow-btn" onclick="stepSplashSlide(-1)" title="Previous menu" aria-label="Previous menu">←</button>
+                    <button type="button" class="sm-arrow-btn" onclick="stepSplashSlide(1)" title="Next menu" aria-label="Next menu">→</button>
+                </div>
             </div>
+
+            <div class="sm-carousel-viewport">
+                <div id="sm-carousel-track" class="sm-carousel-track">
+                    <!-- Slide 0: Launch -->
+                    <div class="sm-slide" data-slide="0">
+                        <button type="button" class="sm-item" onclick="enterMissionMode(true)">
+                            <span>Enter 3D Simulation</span>
+                            <span class="sm-item-hint">Launch →</span>
+                        </button>
+                        <button type="button" class="sm-item" onclick="splashStartNewMission()">
+                            <span>New Mission</span>
+                            <span class="sm-item-hint">Custom Orbit</span>
+                        </button>
+                        <button type="button" class="sm-item" onclick="splashOpenLoadModal()">
+                            <span>Scenarios</span>
+                            <span class="sm-item-hint">Kessler · Starlink</span>
+                        </button>
+                        <button type="button" class="sm-item" onclick="splashOpenLiveTracking()">
+                            <span>Live Satellites</span>
+                            <span class="sm-item-hint">CelesTrak TLE</span>
+                        </button>
+                    </div>
+
+                    <!-- Slide 1: 6 Curated Subtle Background Scenes (Manual Select Only) -->
+                    <div class="sm-slide" data-slide="1" id="splash-snap-strip">
+                        <button type="button" class="sm-item splash-snap-btn active" data-snap="earth_leo" onclick="setSplashSnapView('earth_leo', this, true)">
+                            <span>Earth &amp; LEO</span>
+                            <span class="sm-item-hint">01</span>
+                        </button>
+                        <button type="button" class="sm-item splash-snap-btn" data-snap="shuttle_orbit" onclick="setSplashSnapView('shuttle_orbit', this, true)">
+                            <span>Space Shuttle</span>
+                            <span class="sm-item-hint">02</span>
+                        </button>
+                        <button type="button" class="sm-item splash-snap-btn" data-snap="iss_flyby" onclick="setSplashSnapView('iss_flyby', this, true)">
+                            <span>ISS Flyby</span>
+                            <span class="sm-item-hint">03</span>
+                        </button>
+                        <button type="button" class="sm-item splash-snap-btn" data-snap="collision_iridium" onclick="setSplashSnapView('collision_iridium', this, true)">
+                            <span>Hypervelocity Collision</span>
+                            <span class="sm-item-hint">04</span>
+                        </button>
+                        <button type="button" class="sm-item splash-snap-btn" data-snap="cislunar" onclick="setSplashSnapView('cislunar', this, true)">
+                            <span>Cislunar System</span>
+                            <span class="sm-item-hint">05</span>
+                        </button>
+                        <button type="button" class="sm-item splash-snap-btn" data-snap="solar_full" onclick="setSplashSnapView('solar_full', this, true)">
+                            <span>Solar System</span>
+                            <span class="sm-item-hint">06</span>
+                        </button>
+                    </div>
+
+                    <!-- Slide 2: Resources -->
+                    <div class="sm-slide" data-slide="2">
+                        <a href="/download" class="sm-item" id="splash-download-btn">
+                            <span>Download Simulation</span>
+                            <span class="sm-item-hint">Files →</span>
+                        </a>
+                        <a href="/about" class="sm-item" id="splash-about-btn">
+                            <span>About NanoDynamics</span>
+                            <span class="sm-item-hint">Overview →</span>
+                        </a>
+                        <a href="/dissertation" target="_blank" rel="noopener" class="sm-item" id="splash-dissertation-btn">
+                            <span>Honours Dissertation</span>
+                            <span class="sm-item-hint">PDF ↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sm-footer-links">
+            <a href="/download">Download</a>
+            <a href="/about">About</a>
+            <a href="/dissertation" target="_blank" rel="noopener">Dissertation (PDF)</a>
+            <button type="button" class="sm-enter-link" onclick="enterMissionMode(true)">Skip to 3D Space →</button>
         </div>
     </div>
 
@@ -2435,11 +2407,11 @@
     const colSatBGroup = new THREE.Group();
     collisionSimGroup.add(colSatBGroup);
 
-    // Conjunction trajectory lines
-    const colLineGeoA = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-350, 0, 0), new THREE.Vector3(350, 0, 0)]);
-    const colLineGeoB = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -350), new THREE.Vector3(0, 0, 350)]);
-    const colLineA = new THREE.Line(colLineGeoA, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 }));
-    const colLineB = new THREE.Line(colLineGeoB, new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.6 }));
+    // Conjunction trajectory lines (extended so incoming paths are clearly visible well before impact)
+    const colLineGeoA = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-580, 0, 0), new THREE.Vector3(580, 0, 0)]);
+    const colLineGeoB = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -580), new THREE.Vector3(0, 0, 580)]);
+    const colLineA = new THREE.Line(colLineGeoA, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
+    const colLineB = new THREE.Line(colLineGeoB, new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.72 }));
     collisionSimGroup.add(colLineA);
     collisionSimGroup.add(colLineB);
 
@@ -4721,7 +4693,7 @@
     let hfCatalogData = { asteroids: [], space_debris: [], active_satellites: [], solar_bodies: [] };
     let hfCatalogFlat = [];
     let hfCurrentCategory = 'ALL';
-    let hfShow3DLabels = true;
+    let hfShow3DLabels = false;
     let hfLeoPointsMesh = null;
     let hfLeoPointsMeta = [];
     let hfHelioPointsMesh = null;
@@ -10577,31 +10549,31 @@
 
     window.splashSnapMode = 'earth_leo';
     window.showOrbitalCuesEnabled = true;
-    window.showSolarBeaconsEnabled = true;
-    window.splashAutoLoopEnabled = true;
+    window.showSolarBeaconsEnabled = false;
+    window.splashAutoLoopEnabled = false;
     let splashAutoCycleTimer = null;
+    let currentSplashSlide = 0;
 
+    window.setSplashSlide = function(idx) {
+        currentSplashSlide = ((idx % 3) + 3) % 3;
+        const track = document.getElementById('sm-carousel-track');
+        if (track) track.style.transform = `translateX(-${currentSplashSlide * 33.3333}%)`;
+        document.querySelectorAll('.sm-tab').forEach(t => {
+            t.classList.toggle('active', Number(t.getAttribute('data-slide')) === currentSplashSlide);
+        });
+    };
+    window.stepSplashSlide = function(delta) {
+        window.setSplashSlide(currentSplashSlide + delta);
+    };
+
+    // Curated 6 subtle background scenes (glitched Hubble pass & redundant views removed; manual selection only)
     const SPLASH_SNAP_SEQUENCE = [
-        { id: 'earth_leo', label: 'SNAP 01: SUNLIT EARTH LEO' },
-        { id: 'all_sats', label: 'SNAP 02: ALL SATS FLEET VIEW' },
-        { id: 'cislunar', label: 'SNAP 03: CISLUNAR MOON REGIME' },
-        { id: 'sun_inner', label: 'SNAP 04: SUN & INNER PLANETS' },
-        { id: 'saturn_jupiter', label: 'SNAP 05: SATURN & CASSINI RINGS' },
-        { id: 'solar_full', label: 'SNAP 06: FULL SOLAR SYSTEM' },
-        { id: 'iss_flyby', label: 'SNAP 07: ISS ULTRA-CLOSE FLYBY' },
-        { id: 'hubble_pass', label: 'SNAP 08: HUBBLE SPACE TELESCOPE' },
-        { id: 'shuttle_orbit', label: 'SNAP 09: SPACE SHUTTLE ORBIT' },
-        { id: 'landsat_scan', label: 'SNAP 10: LANDSAT-8 EARTH OBS' },
-        { id: 'cubesat_swarm', label: 'SNAP 11: CUBESAT FORMATION' },
-        { id: 'collision_iridium', label: 'SNAP 12: IRIDIUM-COSMOS COLLISION' },
-        { id: 'collision_debris', label: 'SNAP 13: HYPERVELOCITY DEBRIS IMPACT' },
-        { id: 'asteroid_vesta', label: 'SNAP 14: 4 VESTA PROTOPLANET' },
-        { id: 'asteroid_bennu', label: 'SNAP 15: 101955 BENNU ASTEROID' },
-        { id: 'mars_approach', label: 'SNAP 16: MARS APPROACH & OLYMPUS' },
-        { id: 'jupiter_moons', label: 'SNAP 17: JUPITER & GALILEAN MOONS' },
-        { id: 'halley_coma', label: 'SNAP 18: COMET 1P/HALLEY ION TAIL' },
-        { id: 'thruster_burn', label: 'SNAP 19: ION THRUSTER MANEUVER' },
-        { id: 'reentry_burnup', label: 'SNAP 20: HYPERSONIC RE-ENTRY BREAKUP' }
+        { id: 'earth_leo', label: 'EARTH & LEO' },
+        { id: 'shuttle_orbit', label: 'SPACE SHUTTLE' },
+        { id: 'iss_flyby', label: 'ISS FLYBY' },
+        { id: 'collision_iridium', label: 'HYPERVELOCITY COLLISION' },
+        { id: 'cislunar', label: 'CISLUNAR SYSTEM' },
+        { id: 'solar_full', label: 'SOLAR SYSTEM' }
     ];
 
     window.toggleSplashAutoCycle = function() {
@@ -11440,9 +11412,9 @@
             }
         }
 
-        // Update 3D Solar System Planet Callout Beacons (Scale with Camera Distance)
+        // Update 3D Solar System Planet Callout Beacons (Strictly hidden in splash UI & off by default)
         if (typeof solarPlanetBeacons !== 'undefined') {
-            const showBeacons = (window.showSolarBeaconsEnabled !== false);
+            const showBeacons = !inSplashMode && (window.showSolarBeaconsEnabled === true);
             solarPlanetBeacons.forEach(b => {
                 b.sprite.visible = showBeacons;
                 if (!showBeacons) return;
@@ -11808,9 +11780,9 @@
             const pulseTime = simTime * 3.5;
             earthCityObjects.forEach(c => {
                 const isFacingCamera = c.normal ? (c.normal.dot(localCam) > 0.08) : true;
-                c.group.visible = isFacingCamera;
-                c.sprite.visible = showLabels && isFacingCamera;
-                if (!isFacingCamera) return;
+                c.group.visible = !inSplashMode && isFacingCamera;
+                c.sprite.visible = !inSplashMode && showLabels && isFacingCamera;
+                if (inSplashMode || !isFacingCamera) return;
 
                 c.sprite.scale.set(320 * scaleFactor, 80 * scaleFactor, 1);
                 const isOverhead = (overheadCityName === c.data.name);
@@ -11887,13 +11859,13 @@
                     if (typeof colTrajectoryLinesGroup !== 'undefined') {
                         colTrajectoryLinesGroup.position.copy(earth.position);
                     }
-                    // 5-second collision loop cycle
-                    const colCycle = (window.__testColCycle !== undefined) ? window.__testColCycle : (((nowMs * 0.001) % 5.0) / 5.0); // 0 to 1
-                    if (colCycle < 0.40) {
-                        // Pre-impact approach
-                        const tApp = (colCycle / 0.40); // 0 -> 1
-                        const distA = (1.0 - tApp) * 240.0;
-                        const distB = (1.0 - tApp) * 240.0;
+                    // Subtle 16-second collision cycle: 8s visible approach, 1.3s soft impact, 6.7s slow trajectory propagation
+                    const colCycle = (window.__testColCycle !== undefined) ? window.__testColCycle : (((nowMs * 0.001) % 16.0) / 16.0);
+                    if (colCycle < 0.50) {
+                        // Calm, extended pre-impact approach so both trajectories & approaching spacecraft are clearly visible
+                        const tApp = (colCycle / 0.50); // 0 -> 1
+                        const distA = (1.0 - tApp) * 520.0;
+                        const distB = (1.0 - tApp) * 520.0;
                         colSatAGroup.position.set(-distA, 0, 0);
                         colSatBGroup.position.set(0, 0, -distB);
                         colSatAGroup.visible = true;
@@ -11906,28 +11878,28 @@
                             f.callout.visible = false;
                             f.orbitLine.visible = false;
                         });
-                    } else if (colCycle < 0.50) {
-                        // Impact flash & explosive fireball
-                        const tFlash = (colCycle - 0.40) / 0.10;
+                    } else if (colCycle < 0.58) {
+                        // Subtle kinetic impact flash & soft expanding wave
+                        const tFlash = (colCycle - 0.50) / 0.08;
                         colSatAGroup.position.set(0, 0, 0);
                         colSatBGroup.position.set(0, 0, 0);
                         colSatAGroup.visible = false;
                         colSatBGroup.visible = false;
-                        const fScale = 1.0 + tFlash * 5.0;
+                        const fScale = 1.0 + tFlash * 3.2;
                         colFlashMesh.scale.set(fScale, fScale, fScale);
-                        colFlashMesh.material.opacity = Math.max(0, 1.0 - tFlash);
-                        const sScale = 1.0 + tFlash * 9.0;
+                        colFlashMesh.material.opacity = Math.max(0, 0.65 * (1.0 - tFlash));
+                        const sScale = 1.0 + tFlash * 6.5;
                         colShockwaveMesh.scale.set(sScale, sScale, sScale);
-                        colShockwaveMesh.material.opacity = Math.max(0, 1.0 - tFlash * 0.85);
-                        debrisMat.opacity = 0.95;
+                        colShockwaveMesh.material.opacity = Math.max(0, 0.55 * (1.0 - tFlash * 0.85));
+                        debrisMat.opacity = 0.72;
                         colFragments.forEach(f => {
                             f.mesh.visible = false;
                             f.callout.visible = false;
                             f.orbitLine.visible = false;
                         });
                     } else {
-                        // Satellite Fragmentation & Propagated Keplerian Trajectories
-                        const tExp = (colCycle - 0.50) / 0.50; // 0 -> 1
+                        // Slow, graceful fragmentation & propagating Keplerian trajectories (zero text callout labels)
+                        const tExp = (colCycle - 0.58) / 0.42; // 0 -> 1
                         colSatAGroup.visible = false;
                         colSatBGroup.visible = false;
                         colFlashMesh.material.opacity = 0.0;
@@ -11935,23 +11907,21 @@
                         const posArr = debrisGeo.attributes.position.array;
                         for (let d = 0; d < DEBRIS_COUNT; d++) {
                             const v = debrisVel[d];
-                            posArr[d * 3] = v.x * tExp * 2.8;
-                            posArr[d * 3 + 1] = v.y * tExp * 2.8;
-                            posArr[d * 3 + 2] = v.z * tExp * 2.8;
+                            posArr[d * 3] = v.x * tExp * 3.4;
+                            posArr[d * 3 + 1] = v.y * tExp * 3.4;
+                            posArr[d * 3 + 2] = v.z * tExp * 3.4;
                         }
                         debrisGeo.attributes.position.needsUpdate = true;
-                        debrisMat.opacity = Math.max(0, 1.0 - tExp);
+                        debrisMat.opacity = Math.max(0, 0.78 * (1.0 - tExp * 0.85));
 
-                        // Update 12 3D fragments and propagate their orbits around Earth
                         colFragments.forEach(f => {
                             f.mesh.visible = true;
-                            f.callout.visible = true;
+                            f.callout.visible = false;
                             f.orbitLine.visible = true;
-                            f.orbitLine.material.opacity = Math.min(0.92, tExp * 2.8);
+                            f.orbitLine.material.opacity = Math.min(0.75, tExp * 2.2);
 
-                            // Disperse fragment meshes radially from kinetic impact center
-                            f.mesh.position.set(f.dv.x * tExp * 450.0, f.dv.y * tExp * 450.0, f.dv.z * tExp * 450.0);
-                            f.callout.position.copy(f.mesh.position).add(new THREE.Vector3(0, 14, 0));
+                            // Disperse fragment meshes smoothly along their propagating trajectories
+                            f.mesh.position.set(f.dv.x * tExp * 520.0, f.dv.y * tExp * 520.0, f.dv.z * tExp * 520.0);
 
                             f.mesh.rotation.x += f.rotSpeed.x * wallDt;
                             f.mesh.rotation.y += f.rotSpeed.y * wallDt;
@@ -12019,11 +11989,11 @@
                 if (controls) controls.target.copy(cs.position);
             } else if (snapMode === 'collision_iridium' || snapMode === 'collision_debris') {
                 const cPos = collisionSimGroup.position;
-                const colCycle = (window.__testColCycle !== undefined) ? window.__testColCycle : (((nowMs * 0.001) % 5.0) / 5.0);
-                const tExp = colCycle >= 0.50 ? (colCycle - 0.50) / 0.50 : 0.0;
-                camera.position.set(cPos.x + 160 + tExp * 80, cPos.y + 90 + tExp * 45, cPos.z + 160 + tExp * 80);
-                camera.lookAt(cPos.x + tExp * 25, cPos.y, cPos.z + tExp * 25);
-                if (controls) controls.target.set(cPos.x + tExp * 25, cPos.y, cPos.z + tExp * 25);
+                const colCycle = (window.__testColCycle !== undefined) ? window.__testColCycle : (((nowMs * 0.001) % 16.0) / 16.0);
+                const tExp = colCycle >= 0.58 ? (colCycle - 0.58) / 0.42 : 0.0;
+                camera.position.set(cPos.x + 280 + tExp * 110, cPos.y + 150 + tExp * 60, cPos.z + 280 + tExp * 110);
+                camera.lookAt(cPos.x + tExp * 20, cPos.y, cPos.z + tExp * 20);
+                if (controls) controls.target.set(cPos.x + tExp * 20, cPos.y, cPos.z + tExp * 20);
             } else if (snapMode === 'thruster_burn') {
                 if (typeof thrusterShowcaseGroup !== 'undefined') {
                     const orbitR = R_EARTH_KM + 550.0;
