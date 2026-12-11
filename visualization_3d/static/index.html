@@ -4,6 +4,7 @@
     <title>Solar System & Earth-Moon Orbital Dynamics Simulator</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23020617'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2300a1ff'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='5' fill='none' stroke='%2338bdf8' stroke-width='1.5' transform='rotate(-22 16 16)'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/static/css/spacex_tokens.css">
     <link rel="stylesheet" href="/static/css/endurosat_space_service.css">
     <link rel="stylesheet" href="/static/css/itsua_enduro_splash_menu.css">
@@ -90,71 +91,89 @@
         }
         #creator-attribution span.name { color: #38bdf8; font-weight: 700; }
 
-        @media (max-width: 1400px) {
-            #top-nav { padding: 3px 6px; gap: 3px; }
-            #top-nav button { padding: 2.5px 5px; font-size: 10px; }
+        @media (max-width: 1440px) {
+            #top-nav { padding: 2px 6px; gap: 3px; }
+            #top-nav button { padding: 2px 5px; font-size: 9.5px; }
             #time-speed-ctrl { padding: 1px 3px !important; }
-            #time-speed-slider { width: 50px !important; }
+            #time-speed-slider { width: 42px !important; }
+            #sidebar { width: 232px !important; }
+            #sidebar-toggle-btn { left: 232px !important; }
+            #analytics-panel { width: 244px !important; }
+            #analytics-toggle-btn { right: 244px !important; }
         }
-        @media (max-width: 1100px) {
-            .nav-sep { display: none; }
-            #save-name { width: 75px !important; }
-            #sidebar { width: 240px !important; }
-            #sidebar-toggle-btn { left: 240px !important; }
-            #analytics-panel { width: 250px !important; }
-            #analytics-toggle-btn { right: 250px !important; }
+        @media (max-width: 1180px) {
+            .nav-sep, #nav-engine-pill, #nav-isl-pill { display: none !important; }
+            #save-name { width: 70px !important; }
+            #sidebar { width: 218px !important; }
+            #sidebar-toggle-btn { left: 218px !important; }
+            #analytics-panel { width: 230px !important; }
+            #analytics-toggle-btn { right: 230px !important; }
+        }
+
+        /* Zen / Presentation Mode (H key or ZEN button) */
+        body.zen-mode #sidebar,
+        body.zen-mode #sidebar-toggle-btn,
+        body.zen-mode #analytics-panel,
+        body.zen-mode #analytics-toggle-btn,
+        body.zen-mode #virtual-cam-hud,
+        body.zen-mode #creator-attribution,
+        body.zen-mode #mission-snap-dock,
+        body.zen-mode #legend-panel {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            visibility: hidden !important;
         }
 
         /* Sidebar & Collapse Toggle */
         #sidebar {
-            position: absolute; top: 38px; left: 0; width: 280px; height: calc(100% - 38px);
-            background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
-            color: #f8fafc; border-right: 1px solid #334155;
-            padding: 12px; box-sizing: border-box; overflow-y: auto; z-index: 90;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute; top: 38px; left: 0; width: 248px; height: calc(100% - 38px);
+            background: rgba(7, 10, 18, 0.80); backdrop-filter: blur(12px);
+            color: #f8fafc; border-right: 1px solid rgba(51, 65, 85, 0.75);
+            padding: 10px; box-sizing: border-box; overflow-y: auto; z-index: 90;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
         }
         #sidebar.collapsed {
             transform: translateX(-100%);
         }
         #sidebar-toggle-btn {
-            position: absolute; top: 44px; left: 280px; z-index: 95;
-            background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-left: none;
-            color: #38bdf8; width: 22px; height: 38px; border-radius: 0 6px 6px 0;
+            position: absolute; top: 44px; left: 248px; z-index: 95;
+            background: rgba(7, 10, 18, 0.84); border: 1px solid rgba(51, 65, 85, 0.8); border-left: none;
+            color: #38bdf8; width: 20px; height: 34px; border-radius: 0 5px 5px 0;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-            font-size: 11px; font-weight: bold; transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s;
+            font-size: 10px; font-weight: bold; transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s;
             backdrop-filter: blur(8px); box-shadow: 2px 2px 8px rgba(0,0,0,0.4);
         }
         #sidebar-toggle-btn:hover {
             background: #2563eb; color: white; border-color: #3b82f6;
         }
         #sidebar.collapsed + #sidebar-toggle-btn {
-            left: 0px;
+            left: 0px !important;
         }
 
         /* Analytics Side Panel & Collapse Toggle (Right) */
         #analytics-panel {
-            position: absolute; top: 38px; right: 0; width: 290px; height: calc(100% - 38px);
-            background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
-            color: #f8fafc; border-left: 1px solid #334155;
-            padding: 12px; box-sizing: border-box; overflow-y: auto; z-index: 90;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute; top: 38px; right: 0; width: 256px; height: calc(100% - 38px);
+            background: rgba(7, 10, 18, 0.80); backdrop-filter: blur(12px);
+            color: #f8fafc; border-left: 1px solid rgba(51, 65, 85, 0.75);
+            padding: 10px; box-sizing: border-box; overflow-y: auto; z-index: 90;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
         }
         #analytics-panel.collapsed {
             transform: translateX(100%);
         }
         #analytics-toggle-btn {
-            position: absolute; top: 44px; right: 290px; z-index: 95;
-            background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-right: none;
-            color: #38bdf8; width: 22px; height: 38px; border-radius: 6px 0 0 6px;
+            position: absolute; top: 44px; right: 256px; z-index: 95;
+            background: rgba(7, 10, 18, 0.84); border: 1px solid rgba(51, 65, 85, 0.8); border-right: none;
+            color: #38bdf8; width: 20px; height: 34px; border-radius: 5px 0 0 5px;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-            font-size: 11px; font-weight: bold; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s;
+            font-size: 10px; font-weight: bold; transition: right 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s;
             backdrop-filter: blur(8px); box-shadow: -2px 2px 8px rgba(0,0,0,0.4);
         }
         #analytics-toggle-btn:hover {
             background: #2563eb; color: white; border-color: #3b82f6;
         }
         #analytics-panel.collapsed + #analytics-toggle-btn {
-            right: 0px;
+            right: 0px !important;
         }
 
         #sidebar h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; border-bottom: 1px solid #334155; padding-bottom: 6px; }
@@ -788,7 +807,10 @@
                 <span>Physics: DOP853 8th-Order Integrator &amp; PyTorch PINN Surrogate</span> •
                 <span style="color:#34d399;">Central Body: Heliocentric 1-AU System (J₂–J₄)</span>
             </div>
-            <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <a href="/download" id="splash-download-btn" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(0,161,255,0.14); border:1px solid rgba(0,161,255,0.55); color:#e2e8f0; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">⬇ Download Simulation</a>
+                <a href="/about" id="splash-about-btn" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(148,163,184,0.10); border:1px solid rgba(148,163,184,0.45); color:#e2e8f0; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">ℹ About</a>
+                <a href="/dissertation" id="splash-dissertation-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; padding:7px 12px; background:rgba(52,211,153,0.14); border:1px solid rgba(52,211,153,0.55); color:#6ee7b7; text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px;">📄 Honours Dissertation (PDF)</a>
                 <button onclick="enterMissionMode(true)">Skip to 3D Space &rarr;</button>
             </div>
         </div>
@@ -925,6 +947,7 @@
             <div id="camera-focus-bar" style="display:none;"></div>
             <span id="nav-engine-pill" class="sx-status-pill" style="font-size:9.5px; padding:2px 6px;">[RK45: DOP853]</span>
             <span id="nav-isl-pill" class="sx-status-pill orbit-green" style="font-size:9.5px; padding:2px 6px;">ISL: ACTIVE</span>
+            <button id="cmd-zen-btn" onclick="toggleZenMode()" class="sx-btn" style="font-size:9.5px; padding:2px 7px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.4); color:#cbd5e1; border-radius:3px; cursor:pointer;" title="Toggle Clean Presentation / Zen Mode (Shortcut: H)">👁️ ZEN</button>
             <button id="cmd-guide-btn" onclick="window.MissionGuide && window.MissionGuide.start(0)" class="sx-btn" style="font-size:9.5px; padding:2px 7px; background:rgba(6,182,212,0.15); border:1px solid #00E5FF; color:#00E5FF; border-radius:3px; cursor:pointer;" title="Spotlight Tour">? GUIDE</button>
             <!-- Preserved compatibility elements -->
             <button id="camera-feed-btn" onclick="toggleVirtualCameraFeed()" style="display:none;"></button>
@@ -2095,10 +2118,10 @@
                     <div class="enduro-slider-block">
                         <div class="enduro-slider-head">
                             <span class="enduro-slider-label">ACES Tone-Mapping Exposure</span>
-                            <span class="enduro-slider-val" id="val-earth-exposure">1.08</span>
+                            <span class="enduro-slider-val" id="val-earth-exposure">0.78</span>
                         </div>
-                        <input type="range" id="cfg-earth-exposure" class="enduro-range" min="0.50" max="1.80" step="0.02" value="1.08" oninput="updateEarthPhotometryFromUI()">
-                        <div style="font-size:9.5px; color:#8b939b;">Controls solar highlight compression &amp; day-side luminance</div>
+                        <input type="range" id="cfg-earth-exposure" class="enduro-range" min="0.40" max="1.60" step="0.02" value="0.78" oninput="updateEarthPhotometryFromUI()">
+                        <div style="font-size:9.5px; color:#8b939b;">Controls space darkness, solar highlight compression &amp; contrast</div>
                     </div>
 
                     <div class="enduro-slider-block">
@@ -2366,15 +2389,15 @@
         throw new Error('Three.js library unavailable');
     }
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x020617);
+    scene.background = new THREE.Color(0x010308);
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.0001, 25000000000);
     let renderer, controls;
     try {
         renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-        renderer.setClearColor(0x020617, 1.0);
+        renderer.setClearColor(0x010308, 1.0);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.02;
+        renderer.toneMappingExposure = 0.78;
         if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
         if (renderer.outputColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -2382,7 +2405,12 @@
         if (typeof THREE.OrbitControls === 'function') {
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
+            controls.dampingFactor = 0.085;
+            controls.rotateSpeed = 0.65;
+            controls.zoomSpeed = 1.30;
+            controls.panSpeed = 0.90;
+            controls.screenSpacePanning = true;
+            controls.enablePan = true;
             controls.minDistance = 6388.0; // Dynamic: set to 0.001 for satellites, 6388 for Earth, 705000 for Sun
             controls.maxDistance = 14000000000;
         }
@@ -3040,17 +3068,62 @@
         };
     }
 
+    // Sanitize GLTF/GLB spacecraft meshes to prevent Z-fighting, inside-out alpha blend, and black metalness
+    function sanitizeSpacecraftGLTF(root, modelKey) {
+        const forceOpaqueModels = new Set(['satellite', 'simple_satellite', 'cubesat_vr', 'cubesat_club', 'hubble', 'landsat_8', 'space_station', 'vega']);
+        root.traverse((node) => {
+            if (!node.isMesh || !node.material) return;
+            node.castShadow = false;
+            node.receiveShadow = false;
+            node.frustumCulled = false;
+            const mats = Array.isArray(node.material) ? node.material : [node.material];
+            const cleaned = mats.map((origMat) => {
+                const mat = origMat.clone();
+                if (forceOpaqueModels.has(modelKey)) {
+                    mat.transparent = false;
+                    mat.opacity = 1.0;
+                    mat.depthWrite = true;
+                    mat.alphaTest = 0.0;
+                    mat.side = THREE.FrontSide;
+                } else {
+                    // For models with genuine translucent plumes/cockpits (e.g. space_shuttle, tie_fighter)
+                    if (mat.transparent && mat.opacity >= 0.98 && !mat.alphaMap) {
+                        mat.transparent = false;
+                        mat.depthWrite = true;
+                        mat.side = THREE.FrontSide;
+                    } else if (mat.transparent) {
+                        mat.depthWrite = false;
+                        mat.side = THREE.DoubleSide;
+                    } else {
+                        mat.depthWrite = true;
+                        mat.side = THREE.FrontSide;
+                    }
+                }
+                if (typeof mat.metalness === 'number' && mat.metalness > 0.45) {
+                    mat.metalness = 0.45;
+                }
+                if (typeof mat.roughness === 'number' && mat.roughness < 0.35) {
+                    mat.roughness = 0.35;
+                }
+                mat.needsUpdate = true;
+                return mat;
+            });
+            node.material = Array.isArray(node.material) ? cleaned : cleaned[0];
+        });
+    }
+
     // Up-Close Dedicated Flyby Models for ISS, Hubble, Shuttle, Landsat, CubeSat
     const flybyModels = {};
     (function initFlybyModels() {
         if (typeof THREE.GLTFLoader === 'undefined') return;
         const ldr = new THREE.GLTFLoader();
         const catalog = [
-            { id: 'iss', file: '/static/models/space_station.glb', scale: 8.5 },
-            { id: 'hubble', file: '/static/models/hubble.glb', scale: 6.0 },
-            { id: 'shuttle', file: '/static/models/space_shuttle.glb', scale: 7.0 },
-            { id: 'landsat', file: '/static/models/landsat_8.glb', scale: 5.5 },
-            { id: 'cubesat', file: '/static/models/cubesat_vr.glb', scale: 8.0 }
+            { id: 'iss', modelKey: 'space_station', file: '/static/models/space_station.glb', scale: 8.5, rotY: 0 },
+            { id: 'hubble', modelKey: 'hubble', file: '/static/models/hubble.glb', scale: 6.0, rotY: 0 },
+            // space_shuttle.glb nose is along -Z; flyby lookAt() points +Z forward, so rotate Y by PI
+            { id: 'shuttle', modelKey: 'space_shuttle', file: '/static/models/space_shuttle.glb', scale: 7.0, rotY: Math.PI },
+            { id: 'landsat', modelKey: 'landsat_8', file: '/static/models/landsat_8.glb', scale: 5.5, rotY: 0 },
+            { id: 'cubesat', modelKey: 'cubesat_vr', file: '/static/models/cubesat_vr.glb', scale: 8.0, rotY: 0 }
         ];
         catalog.forEach(item => {
             const grp = new THREE.Group();
@@ -3059,14 +3132,19 @@
             flybyModels[item.id] = grp;
             ldr.load(item.file, (gltf) => {
                 const root = gltf.scene;
+                sanitizeSpacecraftGLTF(root, item.modelKey);
+                root.updateMatrixWorld(true);
                 const bbox = new THREE.Box3().setFromObject(root);
                 const center = bbox.getCenter(new THREE.Vector3());
-                root.position.sub(center);
                 const size = bbox.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
                 const s = (item.scale * 10.0) / maxDim;
-                root.scale.set(s, s, s);
-                grp.add(root);
+                const pivot = new THREE.Group();
+                root.position.sub(center);
+                pivot.add(root);
+                pivot.scale.set(s, s, s);
+                if (item.rotY) pivot.rotation.y = item.rotY;
+                grp.add(pivot);
             }, undefined, () => {
                 // Fallback procedural placeholder
                 grp.add(new THREE.Mesh(new THREE.BoxGeometry(15, 15, 15), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })));
@@ -3223,26 +3301,25 @@
         const loader = new THREE.GLTFLoader();
         loader.load(def.file, (gltf) => {
             const root = gltf.scene;
+            sanitizeSpacecraftGLTF(root, modelKey);
+            root.updateMatrixWorld(true);
             const bbox = new THREE.Box3().setFromObject(root);
             const center = bbox.getCenter(new THREE.Vector3());
-            root.position.sub(center);
             const size = bbox.getSize(new THREE.Vector3());
             const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
             const normScale = (def.scale || 50.0) / maxDim;
-            root.scale.set(normScale, normScale, normScale);
 
-            root.traverse((node) => {
-                if (node.isMesh) {
-                    node.castShadow = true;
-                    node.receiveShadow = true;
-                    if (node.material) {
-                        node.material.side = THREE.DoubleSide;
-                    }
-                }
-            });
+            // Wrap in centered, normalized pivot so scale NEVER amplifies center offset
+            const wrapper = new THREE.Group();
+            root.position.sub(center);
+            wrapper.add(root);
+            wrapper.scale.set(normScale, normScale, normScale);
+            if (def.rotOffset && Array.isArray(def.rotOffset)) {
+                wrapper.rotation.set(def.rotOffset[0] || 0, def.rotOffset[1] || 0, def.rotOffset[2] || 0);
+            }
 
-            gltfModelCache[modelKey] = root;
-            const cloned = root.clone(true);
+            gltfModelCache[modelKey] = wrapper;
+            const cloned = wrapper.clone(true);
             onLoaded(cloned, def);
         }, undefined, (err) => {
             console.warn(`Could not load GLTF model ${def.file}:`, err);
@@ -3263,17 +3340,17 @@
         c.height = 1024;
         const ctx = c.getContext('2d');
 
-        // 1. Deep pitch-black cosmic background with subtle galactic plane gradient
+        // 1. Deep pitch-black cosmic background with very subtle galactic plane gradient
         const bgGrad = ctx.createLinearGradient(0, 0, 0, c.height);
-        bgGrad.addColorStop(0.0, '#010308');
-        bgGrad.addColorStop(0.35, '#020612');
-        bgGrad.addColorStop(0.50, '#050b1c');
-        bgGrad.addColorStop(0.65, '#020612');
-        bgGrad.addColorStop(1.0, '#010308');
+        bgGrad.addColorStop(0.0, '#000103');
+        bgGrad.addColorStop(0.35, '#010207');
+        bgGrad.addColorStop(0.50, '#02050d');
+        bgGrad.addColorStop(0.65, '#010207');
+        bgGrad.addColorStop(1.0, '#000103');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, c.width, c.height);
 
-        // 2. Subtle Milky Way Galactic Band & Dark Dust Riff (low luminance so foreground planets pop)
+        // 2. Subtle Milky Way Galactic Band (dark calibrated so foreground planets/satellites pop)
         ctx.save();
         for (let i = 0; i < 65; i++) {
             const x = (i / 65) * c.width + (Math.sin(i * 1.7) * 45);
@@ -3281,14 +3358,14 @@
             const r = 70 + (i % 5) * 32;
             const g = ctx.createRadialGradient(x, y, 4, x, y, r);
             if (i % 3 === 0) {
-                g.addColorStop(0, 'rgba(18, 38, 74, 0.11)');
-                g.addColorStop(0.5, 'rgba(10, 22, 46, 0.05)');
+                g.addColorStop(0, 'rgba(12, 24, 48, 0.045)');
+                g.addColorStop(0.5, 'rgba(6, 14, 30, 0.02)');
             } else if (i % 3 === 1) {
-                g.addColorStop(0, 'rgba(34, 24, 62, 0.09)');
-                g.addColorStop(0.5, 'rgba(16, 12, 36, 0.04)');
+                g.addColorStop(0, 'rgba(20, 14, 40, 0.038)');
+                g.addColorStop(0.5, 'rgba(10, 8, 22, 0.015)');
             } else {
-                g.addColorStop(0, 'rgba(12, 42, 68, 0.08)');
-                g.addColorStop(0.5, 'rgba(6, 20, 38, 0.03)');
+                g.addColorStop(0, 'rgba(8, 26, 44, 0.035)');
+                g.addColorStop(0.5, 'rgba(4, 12, 24, 0.015)');
             }
             g.addColorStop(1, 'rgba(0, 0, 0, 0)');
             ctx.fillStyle = g;
@@ -3298,23 +3375,23 @@
         }
         ctx.restore();
 
-        // 3. 4,500 crisp pinpoint astrometric background stars across the celestial sphere
+        // 3. 3,800 crisp pinpoint astrometric background stars with realistic low luminance
         let seed = 133742;
         const rand = () => {
             seed = (seed * 1664525 + 1013904223) % 4294967296;
             return seed / 4294967296;
         };
-        const starCols = ['#ffffff', '#dbeafe', '#bae6fd', '#fef08a', '#fed7aa', '#e0e7ff'];
-        for (let s = 0; s < 4500; s++) {
+        const starCols = ['#e2e8f0', '#cbd5e1', '#bae6fd', '#fef08a', '#fed7aa', '#c7d2fe'];
+        for (let s = 0; s < 3800; s++) {
             const sx = rand() * c.width;
             // Concentrate 40% of stars near the Milky Way band
-            const inBand = (s < 1800);
+            const inBand = (s < 1520);
             const sy = inBand
                 ? (c.height * 0.5 + Math.sin((sx / c.width) * Math.PI * 2.0) * 115 + (rand() - 0.5) * 190)
                 : (rand() * c.height);
             const mag = rand();
-            const radius = mag > 0.992 ? 1.55 : (mag > 0.94 ? 1.05 : 0.65);
-            const alpha = mag > 0.95 ? 0.92 : (0.28 + mag * 0.52);
+            const radius = mag > 0.994 ? 1.35 : (mag > 0.95 ? 0.90 : 0.55);
+            const alpha = mag > 0.96 ? 0.68 : (0.14 + mag * 0.34);
             ctx.fillStyle = starCols[s % starCols.length];
             ctx.globalAlpha = alpha;
             ctx.beginPath();
@@ -3385,7 +3462,7 @@
                         node.material.depthWrite = false;
                         node.material.depthTest = true;
                         if (node.material.color) {
-                            node.material.color.setHex(currentSkyboxMode === 'constellation' ? 0x1e293b : 0x283548);
+                            node.material.color.setHex(currentSkyboxMode === 'constellation' ? 0x0f172a : 0x111827);
                         }
                         node.renderOrder = -1000;
                     }
@@ -3608,16 +3685,16 @@
     scene.add(plutoOrbitLine);
     scene.add(halleyOrbitLine);
 
-    // ── Heliocentric Sun Directional Illumination (Calibrated for Earth Gamma & Contrast) ──
-    const sunLight = new THREE.DirectionalLight(0xfffdf8, 2.20);
+    // ── Heliocentric Sun Directional Illumination (Calibrated for Deep Space Gamma & Contrast) ──
+    const sunLight = new THREE.DirectionalLight(0xfffdf8, 1.85);
     sunLight.position.set(0, 0, 0);
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    // Ambient & fill illumination calibrated for deep space black night side & zero continental wash-out
-    const ambientLight = new THREE.AmbientLight(0x0f172a, 0.14);
+    // Ambient & fill illumination calibrated for deep space black night side & zero wash-out
+    const ambientLight = new THREE.AmbientLight(0x0b1220, 0.08);
     scene.add(ambientLight);
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x050811, 0.16);
+    const hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x02040a, 0.09);
     scene.add(hemiLight);
 
     // ── Infinite-Resolution GLSL 3D FBM Solar Photosphere & Volumetric Corona ──
@@ -6071,8 +6148,9 @@
         }
     }
 
-    earth.rotation.y = 2.65;
-    if (typeof weatherCloudsMesh !== 'undefined' && weatherCloudsMesh) weatherCloudsMesh.rotation.y = 2.65;
+    // Lock Earth sidereal rotation to GMST = OMEGA_EARTH * simTime (0 at t=0) for exact ECI<->ECEF & POI city parity
+    earth.rotation.y = 0.0;
+    if (typeof weatherCloudsMesh !== 'undefined' && weatherCloudsMesh) weatherCloudsMesh.rotation.y = 0.0;
     camera.position.set(R_EARTH_ORBIT_AU_KM - 15500, 4500, 13500);
     if (controls) controls.target.set(R_EARTH_ORBIT_AU_KM, 0, 0);
 
@@ -8032,11 +8110,19 @@
             });
             const streamData = await streamRes.json();
             if (streamRes.ok && streamData) {
+                if (inSplashMode) enterMissionMode(false);
                 addSatelliteToScene(streamData);
                 closePOIModal();
                 selectedSatIndex = activeSatellites.length - 1;
+                if (typeof updateSatList === 'function') updateSatList();
                 renderSidebar();
+                // Sync Earth rotation deterministically and focus directly on the POI flyover satellite
+                earth.rotation.y = (simTime * 7.292115e-5) % (Math.PI * 2.0);
+                earth.updateMatrixWorld(true);
                 handleFocusChange(name);
+                if (typeof showToast === 'function') {
+                    showToast(`🎯 Deployed ${name} directly over (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`, 'success');
+                }
                 vcamOpen = true;
                 setVirtualCamMode('nadir');
                 const hud = document.getElementById('virtual-cam-hud');
@@ -8281,10 +8367,12 @@
         if (inSplashMode) enterMissionMode(false);
         clearSatellites();
         simTime = 0.0;
-        showCollisionBanner(`🚀 Loading Scenario: <strong>${preset.name}</strong>...`, 4000);
+        earth.rotation.y = 0.0;
+        if (typeof weatherCloudsMesh !== 'undefined' && weatherCloudsMesh) weatherCloudsMesh.rotation.y = 0.0;
+        showCollisionBanner(`🚀 Loading Scenario: <strong>${preset.name}</strong> (${preset.satellites.length} spacecraft)...`, 4000);
 
-        for (let i = 0; i < preset.satellites.length; i++) {
-            const satSpec = preset.satellites[i];
+        // Fetch all scenario spacecraft in parallel for fast presentation loading (24-sat Starlink shell in ~1-2s)
+        const results = await Promise.all(preset.satellites.map(async (satSpec) => {
             const payload = {
                 name: satSpec.name,
                 parent_body: satSpec.parent_body || 'Earth',
@@ -8310,21 +8398,56 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (res.ok && data) {
-                    addSatelliteToScene(data);
-                } else {
-                    console.error('Error loading preset sat:', data);
-                }
+                return (res.ok && data) ? data : null;
             } catch (err) {
                 console.error('Preset sat load error:', err);
+                return null;
             }
-        }
+        }));
+
+        results.forEach(data => { if (data) addSatelliteToScene(data); });
 
         if (activeSatellites.length > 0) {
-            focusSatellite(0);
-            focusView('Earth');
-            simSettings.playbackSpeed = 1.0;
+            selectedSatIndex = 0;
+            if (typeof updateSatList === 'function') updateSatList();
+            renderSidebar();
+
+            const pres = preset.presentation || {};
+            // Configure ISL optical mesh for Starlink / constellation scenarios
+            if (typeof pres.enable_isl === 'boolean' && typeof showInterSatLineGlobal !== 'undefined') {
+                showInterSatLineGlobal = pres.enable_isl;
+                const islPill = document.getElementById('nav-isl-pill');
+                if (islPill) islPill.innerText = pres.enable_isl ? 'ISL: ACTIVE' : 'ISL: STANDBY';
+            }
+            // Apply scenario-calibrated collision radius if specified
+            const colRadInput = document.getElementById('col-radius');
+            if (colRadInput && typeof pres.collision_radius_km === 'number') {
+                colRadInput.value = String(pres.collision_radius_km);
+            }
+            // Apply presentation playback speed
+            const targetSpeed = pres.recommended_speed || 10;
+            if (typeof setTimeSpeed === 'function') {
+                setTimeSpeed(targetSpeed);
+            } else {
+                simSettings.playbackSpeed = targetSpeed;
+            }
+            simSettings.paused = false;
             updatePlayPauseButton();
+
+            // Apply optimal presentation camera framing
+            if (pres.focus_mode === 'all_sats' && typeof focusAllSatellitesView === 'function') {
+                focusAllSatellitesView();
+            } else if (pres.focus_mode === 'sat_1' && activeSatellites.length > 1) {
+                selectedSatIndex = 1;
+                focusSatellite(1);
+            } else if (pres.focus_mode === 'sat_0') {
+                focusSatellite(0);
+            } else {
+                focusView('Earth');
+            }
+            if (pres.banner) {
+                showCollisionBanner(pres.banner, 7000);
+            }
         }
     };
 
@@ -8471,8 +8594,15 @@
 
     window.focusCurrentCity3D = function() {
         if (!selectedCityPOI) return;
-        const targetPos = earth.position.clone().add(selectedCityPOI.basePos);
-        const camPos = earth.position.clone().add(selectedCityPOI.normal.clone().multiplyScalar(R_EARTH_KM + 2200.0));
+        earth.updateMatrixWorld(true);
+        const targetPos = new THREE.Vector3();
+        if (selectedCityPOI.group) {
+            selectedCityPOI.group.getWorldPosition(targetPos);
+        } else {
+            targetPos.copy(selectedCityPOI.basePos).applyAxisAngle(new THREE.Vector3(0, 1, 0), earth.rotation.y).add(earth.position);
+        }
+        const worldNormal = targetPos.clone().sub(earth.position).normalize();
+        const camPos = earth.position.clone().add(worldNormal.multiplyScalar(R_EARTH_KM + 2200.0));
         if (controls) {
             controls.target.copy(targetPos);
             camera.position.copy(camPos);
@@ -8533,8 +8663,22 @@
     const mouse = new THREE.Vector2();
     if (raycaster.params.Line) raycaster.params.Line.threshold = 400;
 
+    let _rightDownPos = null;
+    if (renderer && renderer.domElement) {
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            if (e.button === 2) _rightDownPos = { x: e.clientX, y: e.clientY };
+        });
+    }
+
     function onRightClickScene(event) {
         event.preventDefault();
+        // If user dragged with right mouse button to pan OrbitControls, do not trigger maneuver placement
+        if (_rightDownPos) {
+            const dx = event.clientX - _rightDownPos.x;
+            const dy = event.clientY - _rightDownPos.y;
+            _rightDownPos = null;
+            if ((dx * dx + dy * dy) > 25) return;
+        }
         if (activeSatellites.length === 0) return;
 
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -9827,8 +9971,8 @@
         const interpB = interpAt(satB.buf, simTime);
         const iA = typeof interpA === 'number' ? interpA : interpA.lo;
         const iB = typeof interpB === 'number' ? interpB : interpB.lo;
-        let velA = new THREE.Vector3((satA.buf.vx[iA]||0)/1000, (satA.buf.vy[iA]||0)/1000, (satA.buf.vz[iA]||0)/1000);
-        let velB = new THREE.Vector3((satB.buf.vx[iB]||0)/1000, (satB.buf.vy[iB]||0)/1000, (satB.buf.vz[iB]||0)/1000);
+        let velA = new THREE.Vector3((satA.buf.vx[iA]||0)/1000, (satA.buf.vz[iA]||0)/1000, -(satA.buf.vy[iA]||0)/1000);
+        let velB = new THREE.Vector3((satB.buf.vx[iB]||0)/1000, (satB.buf.vz[iB]||0)/1000, -(satB.buf.vy[iB]||0)/1000);
 
         if (satA.parentBody === 'Moon') {
             const vMoon = (2 * Math.PI * R_MOON_ORBIT_KM) / T_MOON_ORBIT_S;
@@ -9952,13 +10096,17 @@
                 const posB = satB.mesh.position;
                 const distKm = posA.distanceTo(posB);
 
-                const velA = new THREE.Vector3((bA.vx[iA]||0)/1000, (bA.vy[iA]||0)/1000, (bA.vz[iA]||0)/1000);
-                const velB = new THREE.Vector3((bB.vx[iB]||0)/1000, (bB.vy[iB]||0)/1000, (bB.vz[iB]||0)/1000);
+                // Match Three.js world frame (vx, vz, -vy) so rangeRate <= 0 closing check is exact
+                const velA = new THREE.Vector3((bA.vx[iA]||0)/1000, (bA.vz[iA]||0)/1000, -(bA.vy[iA]||0)/1000);
+                const velB = new THREE.Vector3((bB.vx[iB]||0)/1000, (bB.vz[iB]||0)/1000, -(bB.vy[iB]||0)/1000);
                 const relV = velA.clone().sub(velB);
                 const dVec = posA.clone().sub(posB);
                 const rangeRate = distKm > 1e-4 ? dVec.dot(relV) / distKm : 0.0;
+                // Anti-tunneling swept-step threshold for hypervelocity intercepts at high playback speeds
+                const simStepS = Math.max(0.5, (simSettings.playbackSpeed || 1) * 0.15);
+                const effectiveColRadiusKm = Math.max(colRadiusKm, Math.min(40.0, relV.length() * simStepS * 1.25));
 
-                if (distKm <= colRadiusKm && rangeRate <= 0.0) {
+                if (distKm <= effectiveColRadiusKm && rangeRate <= 0.0) {
                     collisionCooldowns.set(pairKey, currentSimTime);
                     collisionCooldowns.set(`${satB.name}:${satA.name}`, currentSimTime);
 
@@ -10375,6 +10523,19 @@
         }
         if (spawnDemo && activeSatellites.length === 0) {
             spawnDefaultDemoSatellite();
+        }
+        // Keep panels unobtrusive on standard laptop & desktop viewports
+        const analyticsEl = document.getElementById('analytics-panel');
+        const analyticsBtn = document.getElementById('analytics-toggle-btn');
+        if (analyticsEl && window.innerWidth < 1680) {
+            analyticsEl.classList.add('collapsed');
+            if (analyticsBtn) analyticsBtn.innerText = '◀';
+        }
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarBtn = document.getElementById('sidebar-toggle-btn');
+        if (sidebarEl && window.innerWidth < 1080) {
+            sidebarEl.classList.add('collapsed');
+            if (sidebarBtn) sidebarBtn.innerText = '▶';
         }
         updateBodyAxes();
         focusView('Earth');
@@ -11158,9 +11319,10 @@
         // 1. Dynamic Sun & Celestial Ephemeris (Earth & Moon propagate around Sun at 1 AU)
         const earthWorldPos = getEarthSunPosition(simTime);
         earth.position.copy(earthWorldPos);
-        if (effectiveDt > 0) {
-            earth.rotation.y += 7.2921e-5 * effectiveDt;
-            if (typeof weatherCloudsMesh !== 'undefined' && weatherCloudsMesh) weatherCloudsMesh.rotation.y += 7.5e-5 * effectiveDt;
+        // Deterministic sidereal rotation synced with backend ECI<->ECEF (OMEGA_EARTH = 7.292115e-5 rad/s)
+        earth.rotation.y = (simTime * 7.292115e-5) % (Math.PI * 2.0);
+        if (typeof weatherCloudsMesh !== 'undefined' && weatherCloudsMesh) {
+            weatherCloudsMesh.rotation.y = (simTime * 7.5e-5) % (Math.PI * 2.0);
         }
 
         // Celestial Sidereal Drift of Constellation Sky Dome & Solar Photosphere Shader Time
@@ -11425,18 +11587,22 @@
                 sat.inEclipse = false;
             }
 
-            // Orient 3D satellite mesh along orbital velocity vector (prograde / nadir)
+            // Orient 3D satellite mesh along orbital velocity vector (right-handed LVLH: -Z = prograde nose, +Y = zenith top, +X = starboard)
             if (buf.vx && buf.vx.length > 0) {
                 const i = (typeof idx === 'number') ? idx : (idx ? idx.lo : 0);
                 const vx = buf.vx[i] || 0, vy = buf.vy[i] || 0, vz = buf.vz[i] || 0;
                 const vLenSq = vx * vx + vy * vy + vz * vz;
                 if (vLenSq > 1e-4) {
                     const forward = new THREE.Vector3(vx, vz, -vy).normalize();
-                    const nadir = localPos.clone().negate().normalize();
-                    const normal = new THREE.Vector3().crossVectors(forward, nadir).normalize();
-                    const up = new THREE.Vector3().crossVectors(normal, forward).normalize();
-                    const mat = new THREE.Matrix4().makeBasis(normal, up, forward.negate());
-                    sat.mesh.quaternion.setFromRotationMatrix(mat);
+                    const zenith = localPos.clone().normalize();
+                    const starboard = new THREE.Vector3().crossVectors(forward, zenith);
+                    if (starboard.lengthSq() > 1e-6) {
+                        starboard.normalize();
+                        const orthoUp = new THREE.Vector3().crossVectors(forward, starboard).normalize();
+                        const zBack = forward.clone().negate();
+                        const mat = new THREE.Matrix4().makeBasis(starboard, orthoUp, zBack);
+                        sat.mesh.quaternion.setFromRotationMatrix(mat);
+                    }
                 }
             }
 
@@ -12472,11 +12638,41 @@
         }
     }
 
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        if (renderer) renderer.setSize(window.innerWidth, window.innerHeight);
+    window.toggleZenMode = function() {
+        const isZen = document.body.classList.toggle('zen-mode');
+        const btn = document.getElementById('cmd-zen-btn');
+        if (btn) {
+            btn.style.borderColor = isZen ? '#00f0ff' : 'rgba(148,163,184,0.4)';
+            btn.style.color = isZen ? '#00f0ff' : '#cbd5e1';
+            btn.innerText = isZen ? '👁️ SHOW UI' : '👁️ ZEN';
+        }
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+        if (e.key === 'h' || e.key === 'H') {
+            window.toggleZenMode();
+        } else if (e.key === 'r' || e.key === 'R') {
+            if (typeof focusView === 'function') focusView('Earth');
+        }
     });
+
+    function syncViewportResolution() {
+        const w = (window.visualViewport && window.visualViewport.width) ? Math.round(window.visualViewport.width) : (document.documentElement.clientWidth || window.innerWidth);
+        const h = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : (document.documentElement.clientHeight || window.innerHeight);
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        if (renderer) {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, true);
+        }
+    }
+    window.addEventListener('resize', syncViewportResolution);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportResolution);
+    }
+    syncViewportResolution();
 
     initHeroSplashSatellite();
     populateSaves();

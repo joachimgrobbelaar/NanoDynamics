@@ -535,19 +535,27 @@ def _format_chunk(res, prop: OrbitPropagator, radius_m: float, include_forces: b
 
 
 @app.get("/")
-def read_root():
-    return FileResponse(
-        os.path.join(BASE_DIR, "static", "landing.html"),
-        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
-    )
-
-
 @app.get("/simulator")
 @app.get("/sim")
 def read_simulator():
     return FileResponse(
         os.path.join(BASE_DIR, "static", "index.html"),
         headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+    )
+
+
+@app.get("/dissertation")
+def read_dissertation():
+    pdf_path = os.path.join(BASE_DIR, "static", "docs", "2141922-Joachim-Nanodynamics-Honours-Project-FINAL.pdf")
+    if not os.path.exists(pdf_path):
+        raise HTTPException(status_code=404, detail="Honours dissertation PDF not found")
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'inline; filename="Joachim-Grobbelaar-Nanodynamics-Honours-Dissertation.pdf"',
+            "Cache-Control": "public, max-age=3600",
+        },
     )
 
 
@@ -1722,7 +1730,13 @@ def get_scenario_presets():
             {
                 "id": "conjunction_pinn_isl",
                 "name": "PINN Autonomous Conjunction Avoidance (ESP32)",
-                "description": "Two opposing satellites running PINN propagation on ESP32 Node 1 & 2. Range sensor triggers autonomous evasive burn when distance < 5 km.",
+                "description": "Two counter-inclined satellites converging at their shared ascending node (~14 km/s). Range sensor triggers autonomous evasive burn on approach.",
+                "presentation": {
+                    "recommended_speed": 10,
+                    "enable_isl": True,
+                    "focus_mode": "sat_0",
+                    "banner": "⚠️ CONJUNCTION APPROACH: PINN-ALPHA × PINN-BETA converging at shared ascending node (T-140s)"
+                },
                 "satellites": [
                     {
                         "name": "PINN-ALPHA (Node 1)",
@@ -1733,7 +1747,7 @@ def get_scenario_presets():
                         "inclination_deg": 51.6,
                         "raan_deg": 0.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 0.0,
+                        "true_anomaly_deg": 351.0,
                         "mass": 12.0,
                         "drag_area": 0.04,
                         "cd": 2.2,
@@ -1747,12 +1761,12 @@ def get_scenario_presets():
                         "name": "PINN-BETA (Node 2)",
                         "parent_body": "Earth",
                         "propagation_mode": "pinn_esp32",
-                        "altitude_km": 490.05,
+                        "altitude_km": 490.02,
                         "eccentricity": 0.0005,
-                        "inclination_deg": 51.65,
-                        "raan_deg": 0.12,
+                        "inclination_deg": 128.4,
+                        "raan_deg": 0.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 180.0,
+                        "true_anomaly_deg": 351.0,
                         "mass": 14.0,
                         "drag_area": 0.05,
                         "cd": 2.2,
@@ -1768,6 +1782,11 @@ def get_scenario_presets():
                 "id": "dense_atmosphere_deorbit",
                 "name": "Atmospheric Reentry & Impact Footprint Analysis",
                 "description": "Low-altitude satellite encountering exponential atmospheric decay with predicted landing crater and dispersion ellipse.",
+                "presentation": {
+                    "recommended_speed": 20,
+                    "enable_isl": False,
+                    "focus_mode": "sat_0"
+                },
                 "satellites": [
                     {
                         "name": "DEORBIT-PROBE-01",
@@ -1789,31 +1808,42 @@ def get_scenario_presets():
             },
             {
                 "id": "starlink_dense_train",
-                "name": "Starlink LEO Constellation Train (6 Sats)",
-                "description": "Orbital plane injection train with inter-satellite laser links (ISL) active.",
+                "name": "Starlink LEO Constellation Train (10 Sats)",
+                "description": "Tightly spaced 550 km orbital plane injection train with live inter-satellite optical laser links (ISL) active.",
+                "presentation": {
+                    "recommended_speed": 15,
+                    "enable_isl": True,
+                    "focus_mode": "all_sats",
+                    "banner": "🛰️ STARLINK V2 DEPLOYMENT TRAIN: 10 spacecraft in 53.2° plane with optical ISL mesh active"
+                },
                 "satellites": [
                     {
-                        "name": f"STARLINK-V2-{i+1}",
+                        "name": f"STARLINK-V2-{i+1:02d}",
                         "parent_body": "Earth",
                         "propagation_mode": "rk45",
                         "altitude_km": 550.0,
                         "eccentricity": 0.0002,
                         "inclination_deg": 53.2,
-                        "raan_deg": 40.0,
+                        "raan_deg": 35.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": float(i * 1.5),
+                        "true_anomaly_deg": float(i * 1.4),
                         "mass": 260.0,
                         "drag_area": 2.2,
                         "cd": 2.2,
                         "color": "#38bdf8",
                     }
-                    for i in range(6)
+                    for i in range(10)
                 ]
             },
             {
                 "id": "geo_stationkeeping",
                 "name": "Geostationary High-Throughput Satellite (GEO Commsat)",
                 "description": "Equatorial 35,786 km geostationary orbit with triaxial lunar perturbations.",
+                "presentation": {
+                    "recommended_speed": 40,
+                    "enable_isl": False,
+                    "focus_mode": "Earth"
+                },
                 "satellites": [
                     {
                         "name": "ASTRA-GEO-HTS",
@@ -1835,7 +1865,13 @@ def get_scenario_presets():
             {
                 "id": "starlink_mega_shell",
                 "name": "Starlink Mega-Constellation Shell (24 Sats, 3 Planes)",
-                "description": "Walker Delta 24/3/1 constellation shell at 550 km altitude, 53° inclination, with inter-satellite optical laser routing mesh.",
+                "description": "Walker Delta 24/3/1 constellation shell at 550 km altitude, 53° inclination, with full inter-satellite optical laser routing mesh.",
+                "presentation": {
+                    "recommended_speed": 20,
+                    "enable_isl": True,
+                    "focus_mode": "all_sats",
+                    "banner": "🌐 STARLINK WALKER-DELTA 24/3/1 SHELL: 3 orbital planes @ 550 km, 53° inc — Optical ISL Mesh Online"
+                },
                 "satellites": [
                     {
                         "name": f"STARLINK-P{plane+1}-S{s+1}",
@@ -1858,19 +1894,26 @@ def get_scenario_presets():
             },
             {
                 "id": "kessler_catastrophic_collision",
-                "name": "Catastrophic LEO Kessler Collision Disaster (14.2 km/s)",
-                "description": "Counter-rotating orbits resulting in direct high-speed hypervelocity conjunction (Cosmos-Iridium scenario) triggering debris dispersal.",
+                "name": "Catastrophic LEO Kessler Collision & Cascade (14.4 km/s)",
+                "description": "Guaranteed hypervelocity intercept at shared ascending node (Cosmos-2251 × Iridium-33) surrounded by adjacent LEO shell spacecraft, triggering live debris fragmentation.",
+                "presentation": {
+                    "recommended_speed": 10,
+                    "enable_isl": False,
+                    "focus_mode": "sat_0",
+                    "collision_radius_km": 25.0,
+                    "banner": "💥 KESSLER CASCADE IMMINENT: Cosmos-2251 × Iridium-33 converging at 14.7 km/s (Impact ~T+145s)"
+                },
                 "satellites": [
                     {
                         "name": "COSMOS-2251-DERELICT",
                         "parent_body": "Earth",
                         "propagation_mode": "rk45",
                         "altitude_km": 776.0,
-                        "eccentricity": 0.0012,
+                        "eccentricity": 0.0,
                         "inclination_deg": 74.0,
-                        "raan_deg": 10.0,
+                        "raan_deg": 0.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 45.0,
+                        "true_anomaly_deg": 351.0,
                         "mass": 900.0,
                         "drag_area": 4.5,
                         "cd": 2.2,
@@ -1880,23 +1923,74 @@ def get_scenario_presets():
                         "name": "IRIDIUM-33-COMMERCIAL",
                         "parent_body": "Earth",
                         "propagation_mode": "rk45",
-                        "altitude_km": 776.05,
-                        "eccentricity": 0.0012,
+                        "altitude_km": 776.0,
+                        "eccentricity": 0.0,
                         "inclination_deg": 86.4,
-                        "raan_deg": 188.0,
+                        "raan_deg": 180.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 45.02,
+                        "true_anomaly_deg": 171.0,
                         "mass": 560.0,
                         "drag_area": 3.8,
                         "cd": 2.2,
                         "color": "#f59e0b",
-                    }
+                    },
+                    {
+                        "name": "LEO-SHELL-RELAY-A",
+                        "parent_body": "Earth",
+                        "propagation_mode": "rk45",
+                        "altitude_km": 778.0,
+                        "eccentricity": 0.0008,
+                        "inclination_deg": 82.0,
+                        "raan_deg": 12.0,
+                        "arg_pe_deg": 0.0,
+                        "true_anomaly_deg": 338.0,
+                        "mass": 320.0,
+                        "drag_area": 2.1,
+                        "cd": 2.2,
+                        "color": "#38bdf8",
+                    },
+                    {
+                        "name": "LEO-SHELL-RELAY-B",
+                        "parent_body": "Earth",
+                        "propagation_mode": "rk45",
+                        "altitude_km": 774.0,
+                        "eccentricity": 0.0008,
+                        "inclination_deg": 98.0,
+                        "raan_deg": 348.0,
+                        "arg_pe_deg": 0.0,
+                        "true_anomaly_deg": 334.0,
+                        "mass": 280.0,
+                        "drag_area": 1.9,
+                        "cd": 2.2,
+                        "color": "#00ffcc",
+                    },
+                    {
+                        "name": "LEO-OBS-SENTINEL",
+                        "parent_body": "Earth",
+                        "propagation_mode": "rk45",
+                        "altitude_km": 782.0,
+                        "eccentricity": 0.001,
+                        "inclination_deg": 78.0,
+                        "raan_deg": 6.0,
+                        "arg_pe_deg": 0.0,
+                        "true_anomaly_deg": 18.0,
+                        "mass": 410.0,
+                        "drag_area": 2.8,
+                        "cd": 2.2,
+                        "color": "#a855f7",
+                    },
                 ]
             },
             {
                 "id": "pinn_autonomous_evasion_burn",
                 "name": "PINN Real-Time Autonomous Boot Burn Avoidance",
-                "description": "Onboard PINN detects conjunction in <2ms and fires an emergency +15 m/s impulsive boot burn raising periapsis to avert disaster.",
+                "description": "Onboard PINN detects counter-plane conjunction in <2ms and fires an emergency +15 m/s impulsive burn to avert collision.",
+                "presentation": {
+                    "recommended_speed": 10,
+                    "enable_isl": False,
+                    "focus_mode": "sat_1",
+                    "banner": "🛡️ AUTONOMOUS EVASION: NANODYNAMICS-PINN-GNC converging with orbital debris at 500 km"
+                },
                 "satellites": [
                     {
                         "name": "TARGET-DEBRIS-PIECE",
@@ -1907,7 +2001,7 @@ def get_scenario_presets():
                         "inclination_deg": 51.6,
                         "raan_deg": 0.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 0.0,
+                        "true_anomaly_deg": 351.5,
                         "mass": 150.0,
                         "drag_area": 1.2,
                         "cd": 2.2,
@@ -1917,12 +2011,12 @@ def get_scenario_presets():
                         "name": "NANODYNAMICS-PINN-GNC",
                         "parent_body": "Earth",
                         "propagation_mode": "pinn_local",
-                        "altitude_km": 500.02,
+                        "altitude_km": 500.01,
                         "eccentricity": 0.0005,
-                        "inclination_deg": 51.62,
-                        "raan_deg": 0.05,
+                        "inclination_deg": 128.4,
+                        "raan_deg": 0.0,
                         "arg_pe_deg": 0.0,
-                        "true_anomaly_deg": 179.98,
+                        "true_anomaly_deg": 351.5,
                         "mass": 25.0,
                         "drag_area": 0.15,
                         "cd": 2.2,
