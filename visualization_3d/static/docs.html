@@ -559,7 +559,14 @@
         }
         .figure-card { background: #030712; border: 1px solid var(--border); overflow: hidden; margin: 18px 0; }
         .two-col .figure-card { margin: 0; }
-        .figure-card img, .figure-card video { width: 100%; height: auto; display: block; background: #02040a; }
+        .figure-card img, .figure-card video {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            object-fit: contain;
+            display: block;
+            background: #02040a;
+        }
         .figure-caption {
             padding: 11px 16px;
             font-family: var(--font-mono);
@@ -822,6 +829,14 @@
                         </ul>
                     </div>
                 </div>
+
+                <figure class="figure-card">
+                    <img src="/images/docs/clip_kessler.gif" alt="LEO Congestion & Kessler Syndrome Constellation Loop" class="zoomable-img">
+                    <figcaption class="figure-caption">
+                        <span>LEO Congestion &amp; High-Density Constellation Propagation (Live Capture)</span>
+                        <span class="tag-pill">AUTOPLAY GIF</span>
+                    </figcaption>
+                </figure>
 
                 <div class="figure-card">
                     <canvas id="constellation500Canvas" width="960" height="420" style="width:100%;height:auto;display:block;background:#02050b;"></canvas>
@@ -1408,15 +1423,24 @@
                 <div class="page-eyebrow">Slide 08 &bull; Real-World Spaceflight Correlation</div>
                 <h1>Empirical Spaceflight Validation: ISS TLE &amp; Cosmos&ndash;Iridium</h1>
 
-                <figure class="figure-card">
-                    <video autoplay loop muted playsinline poster="/images/docs/03_cosmos_iridium_collision_poster.png">
-                        <source src="/videos/docs/03_cosmos_iridium_collision.mp4" type="video/mp4">
-                    </video>
-                    <figcaption class="figure-caption">
-                        <span>2009 Cosmos 2251 &ndash; Iridium 33 Conjunction &amp; Debris Cascade Replay (7-Day ISS TLE Match: 1.15 &plusmn; 0.5 km)</span>
-                        <span class="tag-pill">AUTOPLAY VIDEO</span>
-                    </figcaption>
-                </figure>
+                <div class="two-col">
+                    <figure class="figure-card">
+                        <img src="/images/docs/clip_collision.gif" alt="Cosmos-Iridium Conjunction & Debris Capture" class="zoomable-img">
+                        <figcaption class="figure-caption">
+                            <span>Cosmos 2251 &ndash; Iridium 33 Conjunction &amp; Debris Breakup Capture</span>
+                            <span class="tag-pill">AUTOPLAY GIF</span>
+                        </figcaption>
+                    </figure>
+                    <figure class="figure-card">
+                        <video autoplay loop muted playsinline poster="/images/docs/03_cosmos_iridium_collision_poster.png">
+                            <source src="/videos/docs/03_cosmos_iridium_collision.mp4" type="video/mp4">
+                        </video>
+                        <figcaption class="figure-caption">
+                            <span>2009 Cosmos 2251 &ndash; Iridium 33 Replay (7-Day ISS TLE Match: 1.15 &plusmn; 0.5 km)</span>
+                            <span class="tag-pill">AUTOPLAY VIDEO</span>
+                        </figcaption>
+                    </figure>
+                </div>
             </article>
 
             <!-- 09: DUAL-ESP32 HIL & AUTONOMOUS EVASION -->
@@ -1439,12 +1463,10 @@
                         </figcaption>
                     </div>
                     <figure class="figure-card" style="margin:0;">
-                        <video autoplay loop muted playsinline poster="/images/docs/04_hil_collision_evasion_poster.png">
-                            <source src="/videos/docs/04_hil_collision_evasion.mp4" type="video/mp4">
-                        </video>
+                        <img src="/images/docs/clip_evasion.gif" alt="Autonomous Collision Avoidance Capture" class="zoomable-img">
                         <figcaption class="figure-caption">
-                            <span>Onboard Conjunction Screening &amp; Impulsive Boot-Burn Evasion Demo</span>
-                            <span class="tag-pill">AUTOPLAY VIDEO</span>
+                            <span>Onboard Conjunction Screening &amp; Autonomous Collision Avoidance Capture</span>
+                            <span class="tag-pill">AUTOPLAY GIF</span>
                         </figcaption>
                     </figure>
                 </div>

@@ -10646,10 +10646,10 @@
             setTimeout(() => {
                 if (overlay) {
                     overlay.style.opacity = '0';
-                    setTimeout(() => { overlay.style.display = 'none'; }, 400);
+                    setTimeout(() => { overlay.style.display = 'none'; }, 500);
                 }
-            }, 450);
-        }, 850);
+            }, 565);
+        }, 1065);
     };
 
     window.splashSnapMode = 'earth_leo';
@@ -14271,7 +14271,7 @@
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
             g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.022, now + dur * 0.35);
+            g.gain.linearRampToValueAtTime(0.065, now + dur * 0.35);
             g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
             osc.connect(g);
             g.connect(master);
@@ -14286,7 +14286,7 @@
             if (!ctx) {
               ctx = new AC();
               master = ctx.createGain();
-              master.gain.value = 0.85;
+              master.gain.value = 1.4;
               master.connect(ctx.destination);
             }
             if (ctx.state === 'suspended') ctx.resume();
