@@ -23,8 +23,8 @@
             --emerald: #10b981;
             --amber: #f59e0b;
             --rose: #f43f5e;
-            --text: #e2e8f0;
-            --muted: #8ca0b8;
+            --text: #f1f5f9;
+            --muted: #cbd5e1;
             --font-mono: 'JetBrains Mono', Consolas, monospace;
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-display: 'Space Grotesk', sans-serif;
@@ -40,8 +40,8 @@
             background-size: 40px 40px;
             color: var(--text);
             font-family: var(--font-sans);
-            font-size: 15px;
-            line-height: 1.7;
+            font-size: 16.5px;
+            line-height: 1.72;
             display: flex;
             min-height: 100vh;
             overflow-x: hidden;
@@ -51,11 +51,109 @@
             content: '';
             position: fixed;
             inset: 0;
-            background:
+            background-image:
+                radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,255,255,0.75), transparent),
+                radial-gradient(1px 1px at 32% 68%, rgba(0,229,255,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 58% 18%, rgba(255,255,255,0.65), transparent),
+                radial-gradient(1px 1px at 76% 42%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1.5px 1.5px at 88% 78%, rgba(0,229,255,0.65), transparent),
+                radial-gradient(1px 1px at 24% 86%, rgba(255,255,255,0.55), transparent),
+                radial-gradient(1.2px 1.2px at 45% 52%, rgba(255,255,255,0.5), transparent),
+                radial-gradient(1px 1px at 92% 14%, rgba(255,255,255,0.7), transparent),
                 radial-gradient(circle at 12% 10%, rgba(0, 229, 255, 0.08), transparent 38%),
                 radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.07), transparent 42%);
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* Corner NanoDynamics Logo Watermark */
+        .nd-corner-logo {
+            position: fixed;
+            bottom: 16px;
+            right: 20px;
+            z-index: 40;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(2, 5, 11, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            pointer-events: none;
+        }
+
+        /* Fixed Bottom Presentation Progress Bar */
+        /* 3D Flip FAQ Flashcard Deck */
+        .flashcard-scene {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 860px;
+            margin: 10px auto;
+            min-height: 340px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            min-height: 340px;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-scene.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            background: rgba(6, 12, 24, 0.94);
+            border: 1px solid var(--border-bright);
+            border-radius: 6px;
+            padding: 32px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: left;
+            box-shadow: 0 12px 36px rgba(0, 229, 255, 0.08);
+        }
+        .flashcard-front {
+            align-items: center;
+            text-align: center;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+            border-color: var(--emerald);
+            overflow-y: auto;
+        }
+        .flip-hint {
+            margin-top: 22px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .bottom-progress-shell {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 50;
+        }
+        .bottom-progress-fill {
+            height: 100%;
+            width: 7%;
+            background: linear-gradient(90deg, var(--cyan), var(--emerald));
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.75);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         aside.docs-sidebar {
@@ -252,11 +350,11 @@
 
         h1 {
             font-family: var(--font-display);
-            font-size: clamp(2rem, 3.6vw, 2.85rem);
+            font-size: clamp(2.35rem, 4.2vw, 3.35rem);
             font-weight: 700;
             color: #f8fafc;
-            margin-bottom: 14px;
-            line-height: 1.15;
+            margin-bottom: 16px;
+            line-height: 1.12;
             letter-spacing: -0.02em;
         }
         .gradient-text {
@@ -266,14 +364,14 @@
             text-transform: uppercase;
             letter-spacing: 0.02em;
         }
-        .lead { font-size: 1.05rem; color: #cbd5e1; max-width: 860px; margin-bottom: 22px; }
+        .lead { font-size: 1.08rem; color: #cbd5e1; max-width: 860px; margin-bottom: 22px; }
         h2 {
             font-family: var(--font-mono);
-            font-size: 1.05rem;
+            font-size: 1.2rem;
             text-transform: uppercase;
             letter-spacing: 0.1em;
             color: var(--cyan);
-            margin-top: 30px;
+            margin-top: 32px;
             margin-bottom: 14px;
             padding-bottom: 8px;
             border-bottom: 1px solid var(--border);
@@ -610,17 +708,20 @@
             <li><a href="#validation" data-page="validation"><span class="chap-num">08</span> ISS &amp; Cosmos-Iridium</a></li>
             <li><a href="#hil" data-page="hil"><span class="chap-num">09</span> Dual-ESP32 HIL &amp; Evasion</a></li>
             <li><a href="#notation" data-page="notation"><span class="chap-num">10</span> Abbreviations &amp; Notation</a></li>
-            <li><a href="#future" data-page="future"><span class="chap-num">11</span> Conclusions &amp; Future Plans</a></li>
-            <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">12</span> Honours Dissertation (PDF)</a></li>
+            <li><a href="#conclusions" data-page="conclusions"><span class="chap-num">11</span> Conclusions &amp; Verification</a></li>
+            <li><a href="#future" data-page="future"><span class="chap-num">12</span> Future Plans &amp; Roadmap</a></li>
+            <li><a href="#orbitguard" data-page="orbitguard"><span class="chap-num">13</span> OrbitGuard AI</a></li>
+            <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">14</span> Honours Dissertation (PDF)</a></li>
+            <li><a href="#faqs" data-page="faqs"><span class="chap-num">15</span> Anticipated Defence FAQs</a></li>
         </ul>
 
         <div class="sidebar-actions">
             <a href="/simulator" class="sidebar-btn primary">Launch Live 3D Simulator &rarr;</a>
             <a href="/edge-console" class="sidebar-btn">TinyML PINN Dashboard</a>
             <a href="/about" class="sidebar-btn">About &amp; Physics</a>
-            <div style="font-size:10px; color:#64748b; font-family:var(--font-mono); padding-top:4px;">
+            <div style="font-size:10px; color:#94a3b8; font-family:var(--font-mono); padding-top:4px; line-height:1.5;">
                 <div>Joachim Grobbelaar (2141922)</div>
-                <div>Honours Defence &bull; 2026</div>
+                <div>A project by <a href="https://super-intelligence-solutions.co.za" target="_blank" rel="noopener" style="color:var(--cyan); text-decoration:none;">Super Intelligence Solutions</a></div>
             </div>
         </div>
     </aside>
@@ -1405,21 +1506,14 @@
                 </div>
 
                 <div class="two-col">
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--cyan);">Embedded Footprint</h3>
-                        <ul>
-                            <li><strong>Node 1 (Gateway):</strong> Wi-Fi / WebSocket + $921{,}600\,\text{baud}$ UART HIL bridge streaming $42\,\text{B}$ ESP-NOW packets.</li>
-                            <li><strong>Node 2 Core 1 (RF Off):</strong> INT8 TFLM <code>Invoke()</code> &mdash; $1{,}408$ MACs in <strong>$0.390\,\text{ms}$</strong>.</li>
-                            <li><strong>Node 2 Core 0:</strong> Manifold Projection $\mathcal{M}(E_{\text{target}})$ in <strong>$0.028\,\text{ms}$</strong> ($0.418\,\text{ms}$ total).</li>
-                            <li><strong>Memory:</strong> $8{,}836\,\text{B}$ Flash ($1{,}728\,\text{B}$ tensors), $32\,\text{KiB}$ SRAM arena.</li>
-                        </ul>
-                        <h3 style="color:var(--emerald);">Autonomous GNC Boot-Burn Evasion</h3>
-                        <p style="margin-bottom:0;">
-                            A <strong>$+3.2\,\text{m/s}$</strong> impulsive boot-burn shifts closest approach from $0.180\,\text{km}$
-                            to <strong>$6.671\,\text{km}$</strong> (safely outside the $5.0\,\text{km}$ keep-out sphere).
-                        </p>
+                    <div class="figure-card" style="margin:0;">
+                        <canvas id="evasionZoneCanvas" width="520" height="330" style="width:100%;height:auto;display:block;background:#02050b;"></canvas>
+                        <figcaption class="figure-caption">
+                            <span>Live Evasion Zone Rendering: Old Trajectory (Red) vs. Impulsive Burn (+3.2 m/s) &amp; New Deflected Orbit (Green)</span>
+                            <span class="tag-pill">LIVE EVASION</span>
+                        </figcaption>
                     </div>
-                    <figure class="figure-card">
+                    <figure class="figure-card" style="margin:0;">
                         <video autoplay loop muted playsinline poster="/images/docs/04_hil_collision_evasion_poster.png">
                             <source src="/videos/docs/04_hil_collision_evasion.mp4" type="video/mp4">
                         </video>
@@ -1428,6 +1522,29 @@
                             <span class="tag-pill">AUTOPLAY VIDEO</span>
                         </figcaption>
                     </figure>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-title">
+                        <span>EQ. 9.1 &mdash; Conjunction Detection &amp; Impulsive Evasion Burn Calculation</span>
+                        <span>HOVER VARIABLES FOR DEFINITIONS</span>
+                    </div>
+                    <div class="formula-math">
+                        $$d_{\text{min}} = \min_{t \in [t_0,\, t_0 + T_h]} \|\mathbf{r}_{\text{sat}}(t) - \mathbf{r}_{\text{deb}}(t)\|_2 < R_{\text{KOZ}}, \qquad \Delta v_T \approx \frac{\Delta s_{\text{req}}}{3\,\Delta t_{\text{lead}}}$$
+                    </div>
+                    <div class="formula-explain">
+                        <ul>
+                            <li><strong>Mutual Detection:</strong> Node 1 (Gateway) streams $42\,\text{B}$ ESP-NOW state packets to Node 2, where Core 1 runs INT8 TFLM <code>Invoke()</code> ($0.390\,\text{ms}$) and Core 0 applies Hamiltonian Manifold Projection ($0.028\,\text{ms}$). Both host and intruder trajectories are propagated forward over horizon $T_h$; when predicted closest approach $d_{\text{min}}$ breaches $R_{\text{KOZ}} = 5.0\,\text{km}$ ($0.180\,\text{km}$ here), autonomous evasion triggers.</li>
+                            <li><strong>Impulsive Burn &amp; Trajectory Adjustment:</strong> A prograde impulse $\Delta v_T = +3.2\,\text{m/s}$ at lead time $\Delta t_{\text{lead}}$ slightly raises semi-major axis $a$ and lowers mean motion $n$, phasing the satellite safely behind the debris to shift closest approach from <strong>$0.180\,\text{km}$</strong> to <strong>$6.671\,\text{km}$</strong>.</li>
+                        </ul>
+                        <div class="var-legend">
+                            <span class="var-chip" data-tip="Predicted minimum Euclidean miss distance at Time of Closest Approach (TCA) [km]">$d_{\text{min}}$</span>
+                            <span class="var-chip" data-tip="Safety Keep-Out Zone radius around the conjunction target: 5.0 km">$R_{\text{KOZ}}$</span>
+                            <span class="var-chip" data-tip="Required prograde (along-track) impulsive delta-v burn: +3.2 m/s">$\Delta v_T$</span>
+                            <span class="var-chip" data-tip="Required along-track separation shift to clear the 5.0 km keep-out sphere [m]">$\Delta s_{\text{req}}$</span>
+                            <span class="var-chip" data-tip="Lead time between executing the impulsive burn and Time of Closest Approach [s]">$\Delta t_{\text{lead}}$</span>
+                        </div>
+                    </div>
                 </div>
             </article>
 
@@ -1477,41 +1594,242 @@
                 </div>
             </article>
 
-            <!-- 11: CONCLUSIONS & FUTURE PLANS -->
-            <article class="doc-page" id="page-future" data-title="Conclusions & Future Plans">
-                <div class="page-eyebrow">Slide 11 &bull; Flight Readiness &amp; Roadmap</div>
-                <h1>Conclusions &amp; Future Plans</h1>
+            <!-- 11: CONCLUSIONS & HYPOTHESIS VERIFICATION -->
+            <article class="doc-page" id="page-conclusions" data-title="Conclusions & Verification">
+                <div class="page-eyebrow">Slide 11 &bull; Hypothesis Verification &amp; Baseline Comparison</div>
+                <h1>Conclusions &amp; Why the Hypothesis Is Verified</h1>
+
                 <div class="two-col">
                     <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--emerald);">Hypothesis Verified</h3>
-                        <ul style="margin-bottom:0;">
-                            <li><strong>Symplectic Conservation:</strong> $|\Delta\mathcal{H}/\mathcal{H}_0| = 2.04\times 10^{-14}$ (FP64) and $9.59\times 10^{-8}$ (INT8/FP32) over 100 orbits &mdash; beating the $10^{-6}$ target.</li>
-                            <li><strong>Trajectory Stability:</strong> $10.62\,\text{km}$ 24h error vs. $12{,}568.9\,\text{km}$ MLP runaway ($&gt;1{,}180\times$ improvement).</li>
-                            <li><strong>Empirical Fidelity:</strong> $1.15\,\text{km}$ 7-day ISS TLE match and $\pm 0.4\,\text{s}$ Cosmos&ndash;Iridium reconstruction.</li>
-                            <li><strong>Ultra-Compact Edge Core:</strong> $1{,}478$ params, $8{,}836\,\text{B}$ Flash, $32\,\text{KiB}$ SRAM, $0.418\,\text{ms}$ Dual-ESP32 cycle.</li>
-                        </ul>
+                        <h3 style="margin-top:0; color:var(--emerald);">1. Symplectic Energy Conservation (Verified)</h3>
+                        <p style="margin-bottom:0;">
+                            <strong>Result:</strong> $|\Delta\mathcal{H}/\mathcal{H}_0| = 2.04\times 10^{-14}$ (FP64) and $9.59\times 10^{-8}$ (ESP32 INT8/FP32) over 100 orbits &mdash; beating the $10^{-6}$ target.<br>
+                            <strong>Why:</strong> Closed-form velocity projection $\mathcal{M}(\mathcal{E}_{\text{target}})$ removes radial energy leaks at every step, whereas unconstrained MLPs pump artificial energy into the orbit via non-symplectic Jacobian eigenvalues.
+                        </p>
                     </div>
                     <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--cyan);">Future Plans &amp; Next-Gen Roadmap</h3>
-                        <ul style="margin-bottom:0;">
-                            <li><strong>Radiation-Tolerant MCU Port:</strong> Port the INT8 TFLM Symplectic PINN to flight-qualified STM32H7 and radiation-hardened RISC-V OBCs.</li>
-                            <li><strong>Closed-Loop CubeSat Flight Demo:</strong> Integrate with 3U CubeSat ADCS/propulsion for live in-orbit autonomous conjunction avoidance.</li>
-                            <li><strong>Constellation-Scale Coordination:</strong> Extend to multi-agent inter-satellite link (ISL) cooperative collision avoidance.</li>
-                            <li><strong>Dynamic Space Weather Coupling:</strong> Live $F_{10.7}$ / $K_p$ solar flux ingestion for adaptive atmospheric drag prediction.</li>
+                        <h3 style="margin-top:0; color:var(--cyan);">2. Long-Horizon Trajectory Stability (Verified)</h3>
+                        <p style="margin-bottom:0;">
+                            <strong>Result:</strong> $10.62\,\text{km}$ 24h error vs. $12{,}568.9\,\text{km}$ MLP runaway ($&gt;1{,}180\times$ improvement) and $22.51\,\text{km}$ vs. $116{,}907\,\text{km}$ at 100 orbits.<br>
+                            <strong>Why:</strong> Because along-track phase drift scales as $\Delta s_T \propto (\Delta\mathcal{H}/\mathcal{H}_0)\, t$, eliminating energy drift severs quadratic phase runaway.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--amber);">3. Empirical Spaceflight Fidelity (Verified)</h3>
+                        <p style="margin-bottom:0;">
+                            <strong>Result:</strong> $1.15 \pm 0.5\,\text{km}$ 7-day ISS NORAD TLE match and $\pm 0.4\,\text{s}$ Cosmos 2251&ndash;Iridium 33 epoch reconstruction.<br>
+                            <strong>Why:</strong> Including $J_2\text{--}J_4$ harmonics, thermospheric drag, SRP shadow occultation, and third-body gravity captures real-world LEO orbital perturbations accurately.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--blue);">4. Ultra-Compact Edge Flight Readiness (Verified)</h3>
+                        <p style="margin-bottom:0;">
+                            <strong>Result:</strong> $1{,}478$ params, $8{,}836\,\text{B}$ Flash, $32\,\text{KiB}$ SRAM, $0.418\,\text{ms}$ Dual-ESP32 cycle, and $0.180 \to 6.671\,\text{km}$ evasion.<br>
+                            <strong>Why:</strong> Canonical scaling + Taylor residual structure lets a tiny INT8 network achieve flight-grade accuracy without needing a desktop CPU.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-title">
+                        <span>EQ. 11.1 &mdash; Baseline External Models Compared Against Symplectic PINN</span>
+                        <span>DOP853 NUMERICAL SOLVER &amp; STANDARD MLP</span>
+                    </div>
+                    <div class="formula-math">
+                        $$\mathbf{y}_{n+1}^{\text{DOP853}} = \mathbf{y}_n + h \sum_{i=1}^{12} b_i \mathbf{k}_i, \qquad \mathcal{L}_{\text{MLP}} = \frac{1}{N}\sum_{k=1}^{N} \left\|\hat{\mathbf{s}}_{k+1}^{\text{MLP}} - \mathbf{s}_{k+1}^{\text{true}}\right\|_2^2$$
+                    </div>
+                    <div class="formula-explain">
+                        <ul>
+                            <li><strong><code>DOP853</code> Baseline:</strong> 12-stage, 8th-order Dormand&ndash;Prince Runge&ndash;Kutta solver with adaptive step $h$ ($\text{rtol}=\text{atol}=10^{-12}$). Serves as exact ground truth ($0.00\,\text{m}$ reference), but requires heavy floating-point evaluations infeasible on CubeSat MCUs.</li>
+                            <li><strong>Standard MLP Baseline:</strong> Minimizes pure Euclidean MSE $\mathcal{L}_{\text{MLP}}$ without Hamiltonian constraints, explaining why its 100-orbit energy explodes to $2.79\times 10^2$ and position diverges by $116{,}907\,\text{km}$.</li>
                         </ul>
                     </div>
                 </div>
             </article>
 
-            <!-- 12: EMBEDDED DISSERTATION PDF -->
+            <!-- 12: FUTURE PLANS & NEXT-GEN ROADMAP (SEPARATE PAGE) -->
+            <article class="doc-page" id="page-future" data-title="Future Plans & Roadmap">
+                <div class="page-eyebrow">Slide 12 &bull; Compute, Hardware &amp; Next-Gen Architecture</div>
+                <h1>Future Plans &amp; Next-Generation Roadmap</h1>
+                <div class="two-col">
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--amber);">1. Full Port to Rust &amp; WebAssembly (WASM)</h3>
+                        <p style="margin-bottom:0;">
+                            Port the entire NanoDynamics orbital engine, multi-physics propagator, and Symplectic PINN from Python to <strong>Rust</strong>.
+                            Rust provides zero-cost abstractions, deterministic memory safety without garbage-collection pauses, native <code>no_std</code> embedded firmware compilation, and direct compilation to <strong>WebAssembly (WASM)</strong> for ultra-fast client-side browser simulation.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--cyan);">2. Compute &amp; Flight Hardware Scaling</h3>
+                        <p style="margin-bottom:0;">
+                            Scale the hardware-agnostic INT8 Symplectic PINN across tiers: from radiation-tolerant flight microcontrollers (<strong>STM32H7</strong> &amp; radiation-hardened <strong>RISC-V</strong> OBCs) up to single-board computers (<strong>Raspberry Pi</strong>) and edge-GPU accelerators (<strong>NVIDIA Jetson Nano</strong>) for high-throughput constellation screening.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--emerald);">3. Closed-Loop 3U CubeSat Flight Demo</h3>
+                        <p style="margin-bottom:0;">
+                            Integrate the Rust/TFLM Symplectic PINN with 3U CubeSat Attitude Determination &amp; Control (ADCS) and micro-propulsion hardware for an in-orbit autonomous conjunction-avoidance technology demonstration.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--blue);">4. Constellation ISL, X-Tracker / ExoVision &amp; Space Weather</h3>
+                        <p style="margin-bottom:0;">
+                            Extend to multi-agent inter-satellite link (ISL) cooperative collision avoidance integrated with <strong>X-Tracker / ExoVision</strong> (our next flagship optical/constellation tracking project), coupled with real-time $F_{10.7}$ / $K_p$ solar flux ingestion for adaptive thermospheric drag prediction.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13: ORBITGUARD AI -->
+            <article class="doc-page" id="page-orbitguard" data-title="OrbitGuard AI">
+                <div class="page-eyebrow">Slide 13 &bull; Autonomous Mission Copilot</div>
+                <h1 class="gradient-text">What Is OrbitGuard AI?</h1>
+                <p class="lead">
+                    <strong>OrbitGuard AI</strong> is the autonomous astrodynamics copilot and mission-operations intelligence layer built directly on top of the NanoDynamics orbital engine &mdash; turning raw 6-DOF telemetry and conjunction alerts into instant, verified flight decisions.
+                </p>
+
+                <div class="two-col">
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--cyan);">Automated Conjunction Triage</h3>
+                        <p style="margin-bottom:0;">
+                            Continuously ingests NORAD TLEs, Conjunction Data Messages (CDMs), and live Symplectic PINN rollouts to rank collision probabilities across entire constellations and flag keep-out zone breaches before ground operators even see them.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--emerald);">Optimal Maneuver Synthesis</h3>
+                        <p style="margin-bottom:0;">
+                            Computes minimum-fuel impulsive $\Delta v$ evasion burns (like our $+3.2\,\text{m/s}$ boot-burn) while enforcing propellant budgets, mission pointing constraints, and secondary conjunction checks.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--amber);">Natural-Language Mission Control</h3>
+                        <p style="margin-bottom:0;">
+                            Lets flight operators query orbital health, schedule maneuvers, and run &ldquo;what-if&rdquo; debris cascade scenarios in plain English &mdash; backed by deterministic physics verification rather than hallucinated estimates.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-top:0; color:var(--blue);">Edge-to-Cloud Autonomy</h3>
+                        <p style="margin-bottom:0;">
+                            Pairs cloud-scale fleet orchestration with the ultra-compact INT8 Symplectic PINN running onboard each spacecraft, ensuring seamless autonomous safety during ground-station blackouts.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 14: EMBEDDED DISSERTATION PDF -->
             <article class="doc-page" id="page-dissertation" data-title="Honours Dissertation (PDF)">
-                <div class="page-eyebrow">Slide 12 &bull; Complete Manuscript</div>
+                <div class="page-eyebrow">Slide 14 &bull; Complete Manuscript</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                     <h1 style="margin-bottom:0;">Honours Dissertation (Embedded Reader)</h1>
                     <a href="/dissertation/raw" download="Joachim-Grobbelaar-Nanodynamics-Honours-Dissertation.pdf" class="pres-btn" style="text-decoration:none;">&#11015; Download PDF</a>
                 </div>
                 <div class="pdf-embed-wrap">
                     <iframe src="/dissertation/raw#view=FitH" title="Joachim Grobbelaar Honours Dissertation PDF"></iframe>
+                </div>
+            </article>
+
+            <!-- 15: ANTICIPATED DEFENCE FAQS (INTERACTIVE 3D FLASHCARD DECK) -->
+            <article class="doc-page" id="page-faqs" data-title="Anticipated Defence FAQs">
+                <div class="page-eyebrow">Slide 15 &bull; Examiner Q&amp;A Flashcard Deck</div>
+                <h1 class="gradient-text">Anticipated Defence FAQs</h1>
+                <p class="lead">
+                    Click any question card to flip it and reveal the physics-backed answer. Use Previous / Next to step through all anticipated examiner questions.
+                </p>
+
+                <div class="gallery-shell" data-gallery="faqdeck">
+                    <div class="gallery-header">
+                        <span>INTERACTIVE Q&amp;A DECK &mdash; CLICK CARD TO FLIP</span>
+                        <span class="gallery-counter">1 / 4</span>
+                    </div>
+                    <div class="gallery-viewport" style="min-height: 390px;">
+                        <div class="gallery-slide active">
+                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard-inner">
+                                    <div class="flashcard-face flashcard-front">
+                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 01 &bull; PHYSICS &amp; TRAINING</span>
+                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">How do you physically link orbital mechanics to the PINN, and how is it trained?</h2>
+                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
+                                    </div>
+                                    <div class="flashcard-face flashcard-back">
+                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 01</span>
+                                        <p style="margin-bottom:8px;">
+                                            We export ground-truth 6-DOF trajectories $(\mathbf{r}_k, \mathbf{v}_k, \mathcal{H}_k)$ from <code>DOP853</code> / <code>RK45</code> ($\text{rtol}=\text{atol}=10^{-12}$) to CSV, normalize them into canonical units ($R_E, v_c$), and train on Google Cloud A100 using a composite physics-informed loss:
+                                        </p>
+                                        <div style="font-size:1.08rem; margin:8px 0;">
+                                            $$\mathcal{L}_{\text{PINN}} = \mathcal{L}_{\text{data}} + \lambda_{\text{ODE}}\left\|\frac{d\hat{\mathbf{s}}}{dt} - \mathbf{f}_{\text{phys}}\right\|_2^2 + \lambda_{\mathcal{H}}\left\|\mathcal{H}(\hat{\mathbf{r}}, \hat{\mathbf{v}}) - \mathcal{H}_{\text{target}}\right\|_2^2$$
+                                        </div>
+                                        <p style="margin-bottom:0;">
+                                            At inference, closed-form velocity projection clamps $\mathbf{v}_{\text{nn}}$ onto the exact Hamiltonian manifold $\mathcal{M}(\mathcal{E}_{\text{target}})$ in $0.028\,\text{ms}$.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gallery-slide">
+                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard-inner">
+                                    <div class="flashcard-face flashcard-front">
+                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 02 &bull; ATMOSPHERIC DRAG</span>
+                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">How does Hamiltonian conservation handle non-conservative atmospheric drag?</h2>
+                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
+                                    </div>
+                                    <div class="flashcard-face flashcard-back">
+                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 02</span>
+                                        <p style="margin-bottom:0;">
+                                            We do <em>not</em> freeze energy at a naive constant $\mathcal{H}_0$ in drag regimes. Instead, the manifold target $\mathcal{E}_{\text{target}}$ tracks the analytical secular work done by aerodynamic drag ($\Delta\mathcal{E}_{\text{drag}} = \mathbf{a}_{\text{drag}} \cdot \mathbf{v}\,\Delta t$), ensuring the PINN captures real orbital decay while eliminating artificial numerical energy pumping.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gallery-slide">
+                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard-inner">
+                                    <div class="flashcard-face flashcard-front">
+                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 03 &bull; INT8 QUANTIZATION</span>
+                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">Does INT8 quantization break orbital accuracy or energy conservation?</h2>
+                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
+                                    </div>
+                                    <div class="flashcard-face flashcard-back">
+                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 03</span>
+                                        <p style="margin-bottom:0;">
+                                            No. Because closed-form manifold velocity projection executes immediately after INT8 TFLM <code>Invoke()</code> on ESP32 Core 0, the INT8 model preserves the exact same Hamiltonian floor ($3.12\times 10^{-14}$ FP64 / $9.59\times 10^{-8}$ ESP32 FP32) while compressing weights to $1{,}728\,\text{B}$ ($8{,}836\,\text{B}$ FlatBuffer) in $0.418\,\text{ms}$.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gallery-slide">
+                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard-inner">
+                                    <div class="flashcard-face flashcard-front">
+                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 04 &bull; FLIGHT HARDWARE SCALING</span>
+                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">Why test on ESP32, and how does this scale to flight hardware?</h2>
+                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
+                                    </div>
+                                    <div class="flashcard-face flashcard-back">
+                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 04</span>
+                                        <p style="margin-bottom:0;">
+                                            The ESP32 (~$5, 512 KB SRAM) is a worst-case compute constraint: proving sub-millisecond inference there guarantees headroom on flight-qualified <strong>STM32H7</strong> / radiation-hardened <strong>RISC-V</strong> OBCs, and scales directly to <strong>Raspberry Pi</strong>, <strong>NVIDIA Jetson Nano</strong>, and our upcoming <strong>Rust / WASM</strong> engine.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gallery-controls">
+                        <button type="button" class="pres-btn gallery-prev">&larr; Previous Question</button>
+                        <div class="gallery-dots">
+                            <button type="button" class="gallery-dot active" data-idx="0"></button>
+                            <button type="button" class="gallery-dot" data-idx="1"></button>
+                            <button type="button" class="gallery-dot" data-idx="2"></button>
+                            <button type="button" class="gallery-dot" data-idx="3"></button>
+                        </div>
+                        <button type="button" class="pres-btn gallery-next">Next Question &rarr;</button>
+                    </div>
                 </div>
             </article>
 
@@ -1533,6 +1851,17 @@
             </footer>
         </div>
     </main>
+
+    <div class="nd-corner-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/>
+        </svg>
+        <span>NANODYNAMICS</span>
+    </div>
+    <div class="bottom-progress-shell" aria-hidden="true">
+        <div class="bottom-progress-fill" id="bottomProgressFill"></div>
+    </div>
 
     <div class="lightbox-overlay" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Enlarged Figure">
         <button type="button" class="lightbox-close" id="lightboxClose">&times; Close (Esc)</button>
@@ -1572,6 +1901,8 @@
                 if (slideCounter) slideCounter.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}`;
                 if (currentChapterTitle) currentChapterTitle.textContent = title;
                 if (progressTrack) progressTrack.style.width = `${((currentIdx + 1) / order.length) * 100}%`;
+                const bottomFill = document.getElementById('bottomProgressFill');
+                if (bottomFill) bottomFill.style.width = `${((currentIdx + 1) / order.length) * 100}%`;
 
                 prevBtns.forEach(b => { if (b) b.disabled = currentIdx === 0; });
                 nextBtns.forEach(b => { if (b) b.disabled = currentIdx === order.length - 1; });
@@ -1875,6 +2206,90 @@
                     ctx.fillStyle = '#f43f5e';
                     ctx.fillText(`CONJUNCTION SCREENING ALERTS: ${alerts + 14} ACTIVE CROSSINGS`, 18, 46);
                     frame++;
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            })();
+
+            // Live Evasion Zone Rendering (Old Trajectory, Impulsive Burn, New Trajectory & 5 km Keep-Out Zone)
+            (function initEvasionZoneCanvas() {
+                const c = document.getElementById('evasionZoneCanvas');
+                if (!c) return;
+                const ctx = c.getContext('2d');
+                let p = 0;
+                function draw() {
+                    const w = c.width, h = c.height;
+                    ctx.fillStyle = '#02050b';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.strokeStyle = 'rgba(0,229,255,0.06)';
+                    ctx.lineWidth = 1;
+                    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+                    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+                    const kozX = 365, kozY = 175, kozR = 54;
+                    ctx.beginPath();
+                    ctx.arc(kozX, kozY, kozR, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(244,63,94,0.14)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.beginPath();
+                    ctx.arc(kozX, kozY, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fill();
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.font = '10px JetBrains Mono, monospace';
+                    ctx.fillText('DEBRIS (5.0 km KOZ)', kozX - 58, kozY + kozR + 16);
+
+                    ctx.beginPath();
+                    ctx.moveTo(36, 240);
+                    ctx.quadraticCurveTo(210, 200, 488, 154);
+                    ctx.strokeStyle = 'rgba(244,63,94,0.75)';
+                    ctx.setLineDash([6, 5]);
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const bx = 148, by = 216;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('IMPULSIVE BURN (+3.2 m/s)', bx - 54, by + 22);
+
+                    ctx.beginPath();
+                    ctx.moveTo(36, 240);
+                    ctx.quadraticCurveTo(100, 226, bx, by);
+                    ctx.bezierCurveTo(240, 175, 310, 86, 488, 66);
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 2.6;
+                    ctx.stroke();
+
+                    const u = (p % 1);
+                    let sx, sy;
+                    if (u < 0.28) {
+                        const k = u / 0.28;
+                        sx = 36 + (bx - 36) * k;
+                        sy = 240 + (by - 240) * k;
+                    } else {
+                        const k = (u - 0.28) / 0.72;
+                        const t1 = 1 - k;
+                        sx = t1*t1*t1*bx + 3*t1*t1*k*240 + 3*t1*k*k*310 + k*k*k*488;
+                        sy = t1*t1*t1*by + 3*t1*t1*k*175 + 3*t1*k*k*86 + k*k*k*66;
+                    }
+                    ctx.fillStyle = '#00E5FF';
+                    ctx.fillRect(sx - 5, sy - 5, 10, 10);
+
+                    ctx.fillStyle = '#00E5FF';
+                    ctx.font = '11px JetBrains Mono, monospace';
+                    ctx.fillText('OLD MISS: 0.180 km (COLLISION)  ->  NEW MISS: 6.671 km (SAFE)', 16, 24);
+                    p += 0.0045;
                     requestAnimationFrame(draw);
                 }
                 draw();
