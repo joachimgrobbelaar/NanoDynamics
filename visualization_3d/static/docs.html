@@ -412,7 +412,7 @@
             border-radius: 4px;
             padding: 20px 24px;
             margin: 20px 0;
-            overflow-x: auto;
+            overflow: visible;
         }
         .formula-title {
             font-family: var(--font-mono);
@@ -430,6 +430,7 @@
         .formula-math {
             font-size: 1.24rem;
             padding: 8px 0;
+            overflow-x: auto;
         }
         .formula-explain {
             margin-top: 12px;
@@ -467,29 +468,50 @@
         .var-chip::after {
             content: attr(data-tip);
             position: absolute;
-            left: 50%;
-            bottom: calc(100% + 8px);
-            transform: translateX(-50%) translateY(4px);
+            left: 0;
+            bottom: calc(100% + 10px);
+            transform: translateY(4px);
             background: #020617;
             color: #f8fafc;
             border: 1px solid var(--cyan);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
-            padding: 8px 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.88);
+            padding: 9px 13px;
             border-radius: 4px;
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 12.5px;
             line-height: 1.45;
             white-space: normal;
-            width: 240px;
+            width: 260px;
             text-align: left;
             opacity: 0;
             pointer-events: none;
-            z-index: 60;
+            z-index: 999;
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
         .var-chip:hover::after {
             opacity: 1;
-            transform: translateX(-50%) translateY(0);
+            transform: translateY(0);
+        }
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 12px;
+            padding: 14px 18px;
+        }
+        .faq-item summary {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--cyan);
+            cursor: pointer;
+            list-style: none;
+        }
+        .faq-item p {
+            margin-top: 10px;
+            margin-bottom: 0;
+            font-size: 14px;
+            color: #cbd5e1;
         }
 
         .graph-analysis {
@@ -718,7 +740,8 @@
             <li><a href="#conclusions" data-page="conclusions"><span class="chap-num">11</span> Conclusions &amp; Verification</a></li>
             <li><a href="#future" data-page="future"><span class="chap-num">12</span> Future Plans &amp; Roadmap</a></li>
             <li><a href="#orbitguard" data-page="orbitguard"><span class="chap-num">13</span> OrbitGuard AI</a></li>
-            <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">14</span> Honours Dissertation (PDF)</a></li>
+            <li><a href="#faqs" data-page="faqs"><span class="chap-num">14</span> FAQs</a></li>
+            <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">15</span> Honours Dissertation (PDF)</a></li>
             <li><a href="#faqs" data-page="faqs"><span class="chap-num">15</span> Anticipated Defence FAQs</a></li>
         </ul>
 
@@ -1039,11 +1062,13 @@
                             <li>Integrated in the Earth-Centered Inertial (GCRF/J2000) frame using <code>DOP853</code> ($\text{rtol}=\text{atol}=10^{-12}$) to generate ground-truth training CSVs.</li>
                         </ul>
                         <div class="var-legend">
+                            <span class="var-chip" data-tip="Total inertial acceleration vector acting on the spacecraft [m/s^2]">$\mathbf{a}_{\text{total}}$</span>
                             <span class="var-chip" data-tip="Earth standard gravitational parameter: 3.986004418 x 10^14 m^3/s^2">$\mu$</span>
                             <span class="var-chip" data-tip="Satellite inertial position vector in ECI/GCRF coordinates [m]">$\mathbf{r}$</span>
                             <span class="var-chip" data-tip="Zonal geopotential harmonic perturbations: J2 (equatorial bulge), J3 (pear asymmetry), J4">$\mathbf{a}_{J_2\text{--}J_4}$</span>
                             <span class="var-chip" data-tip="Non-conservative aerodynamic drag deceleration from upper thermosphere [m/s^2]">$\mathbf{a}_{\text{drag}}$</span>
                             <span class="var-chip" data-tip="Solar Radiation Pressure acceleration with cylindrical Earth shadow occultation [m/s^2]">$\mathbf{a}_{\text{SRP}}$</span>
+                            <span class="var-chip" data-tip="Third-body gravitational perturbations from the Moon and Sun [m/s^2]">$\mathbf{a}_{\text{3-body}}$</span>
                         </div>
                     </div>
                 </div>
@@ -1066,8 +1091,10 @@
                             <span class="var-chip" data-tip="Mean orbital angular motion n = sqrt(mu / a^3) [rad/s]">$n$</span>
                             <span class="var-chip" data-tip="Earth second zonal harmonic oblateness coefficient: 1.08262668 x 10^-3">$J_2$</span>
                             <span class="var-chip" data-tip="Semi-latus rectum p = a(1 - e^2) [m] and Earth equatorial radius R_E = 6378.137 km">$R_E, p$</span>
+                            <span class="var-chip" data-tip="Orbital inclination angle relative to Earth's equatorial plane [rad]">$i$</span>
                             <span class="var-chip" data-tip="Atmospheric mass density at altitude h [kg/m^3] (US-76 / NRLMSISE-00)">$\rho(h)$</span>
                             <span class="var-chip" data-tip="Drag coefficient (~2.2) times effective cross-sectional area-to-mass ratio [m^2/kg]">$C_D A_{\text{eff}}/m$</span>
+                            <span class="var-chip" data-tip="Spacecraft velocity vector relative to the co-rotating atmosphere [m/s]">$\mathbf{v}_{\text{rel}}$</span>
                         </div>
                     </div>
                 </div>
@@ -1279,6 +1306,9 @@
                         </ul>
                         <div class="var-legend">
                             <span class="var-chip" data-tip="Total specific orbital Hamiltonian (kinetic + central + zonal potential) [m^2/s^2]">$\mathcal{H}(\mathbf{q},\mathbf{p})$</span>
+                            <span class="var-chip" data-tip="Canonical position q = r and momentum p = v phase-space coordinates">$\mathbf{q}, \mathbf{p}$</span>
+                            <span class="var-chip" data-tip="Earth zonal geopotential harmonic potential energy (J2 through J4) [m^2/s^2]">$U_{J_2\text{--}J_4}(\mathbf{r})$</span>
+                            <span class="var-chip" data-tip="Predicted next-step position vector from the Symplectic PINN [m]">$\mathbf{r}_{\text{next}}$</span>
                             <span class="var-chip" data-tip="Raw velocity vector predicted by the quantized INT8/FP32 neural network [m/s]">$\mathbf{v}_{\text{nn}}$</span>
                             <span class="var-chip" data-tip="Manifold-projected velocity vector strictly conserving target orbital energy [m/s]">$\mathbf{v}_{\text{proj}}$</span>
                             <span class="var-chip" data-tip="Target specific orbital energy at step k+1 (accounting for secular drag loss) [m^2/s^2]">$\mathcal{E}_{\text{target}}$</span>
@@ -1664,6 +1694,48 @@
             </article>
 
             <!-- 14: EMBEDDED DISSERTATION PDF -->
+            <!-- FAQS -->
+            <article class="doc-page" id="page-faqs" data-title="FAQs">
+                <div class="page-eyebrow">FAQs &bull; Anticipated Defence Questions</div>
+                <h1>Frequently Asked Questions (FAQs)</h1>
+                <details class="faq-item" open>
+                    <summary>1. Why use a Symplectic PINN instead of running DOP853 or RK45 directly on the ESP32?</summary>
+                    <p>High-order adaptive solvers like DOP853 require double-precision (FP64) multi-stage evaluations and dynamic step-size memory buffers that are computationally infeasible on low-power CubeSat microcontrollers. The quantized INT8 Symplectic PINN fits in <strong>8,836 B</strong> of Flash and executes a 60-second step in <strong>0.390 ms</strong> ($0.418\,\text{ms}$ with manifold projection).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>2. How does closed-form Hamiltonian manifold projection handle non-conservative atmospheric drag?</summary>
+                    <p>Rather than clamping energy to a rigid constant $\mathcal{H}_0$, the projection clamps velocity to the instantaneous target energy $\mathcal{E}_{\text{target}} = \mathcal{H}_k + \Delta\mathcal{E}_{\text{drag}}$, preserving conservative Hamiltonian structure while accurately tracking secular orbital decay.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>3. Why does INT8 quantization not destroy orbital energy conservation?</summary>
+                    <p>Because the neural network only predicts the smooth residual update, while the closed-form velocity projection runs in FP32 on ESP32 Core 0 ($0.028\,\text{ms}$), eliminating quantization-induced secular energy drift and holding $|\Delta\mathcal{H}/\mathcal{H}_0|$ at $9.59 \times 10^{-8}$ over 100 orbits.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>4. How was the training dataset generated and validated against overfitting?</summary>
+                    <p>Early NanoDynamics versions exported monotonic 6-DOF CSV state tables from RK45 and DOP853 ($\text{rtol}=\text{atol}=10^{-12}$) across diverse LEO altitudes and inclinations, trained on Google Cloud A100, and evaluated on $N = 8$ completely unseen initial conditions over 100 orbits ($159.42\,\text{h}$).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>5. How can examiners verify the TinyML PINN is genuinely running on the physical ESP32?</summary>
+                    <p>The TinyML PINN dashboard enforces strict engine gating (refusing to propagate when set to OFF or when the ESP32 is unplugged), displays hardware-signed telemetry (MAC address, live Wi-Fi RSSI, free SRAM heap, microsecond hardware timer), and physically blinks the onboard GPIO 2 LED on demand and on every inference step.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>6. How accurate is the propagator against real historical spaceflight data?</summary>
+                    <p>Against 7-day ISS NORAD TLE ephemerides, the multi-physics baseline matches within <strong>$1.15 \pm 0.5\,\text{km}$</strong> along-track, and reconstructs the 2009 Cosmos 2251&ndash;Iridium 33 collision epoch within <strong>$\pm 0.4\,\text{s}$</strong> at $11.55\,\text{km/s}$ closing velocity.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>7. Is this limited to ESP32 microcontrollers?</summary>
+                    <p>No. The ESP32 demonstrates feasibility on extreme ~$5 hardware constraints, but the exact same ONNX/TFLM/PyTorch pipeline deploys seamlessly to <strong>Raspberry Pi</strong>, <strong>NVIDIA Jetson Nano</strong>, or radiation-tolerant <strong>STM32H7 / RISC-V</strong> flight computers.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>8. Can multiple supervisors run live 3D simulations simultaneously during the defence?</summary>
+                    <p>Yes. The production platform on AWS ECS (<code>af-south-1</code>, Cape Town) was load-tested with 4 simultaneous full-trajectory <code>/simulate</code> requests (783 KB each), returning HTTP 200 in ~10.3 s with zero timeouts.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>9. What are the immediate next steps toward flight readiness?</summary>
+                    <p>Porting the INT8 TFLM core to a radiation-tolerant STM32H7/RISC-V OBC, coupling live $F_{10.7}/K_p$ space weather indices for adaptive drag, and executing a closed-loop 3U CubeSat ADCS/propulsion flight demonstration.</p>
+                </details>
+            </article>
+
             <article class="doc-page" id="page-dissertation" data-title="Honours Dissertation (PDF)">
                 <div class="page-eyebrow">Slide 14 &bull; Complete Manuscript</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
