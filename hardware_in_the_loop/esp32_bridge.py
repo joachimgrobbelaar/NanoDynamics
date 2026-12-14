@@ -1,16 +1,145 @@
 import json
 import os
 import struct
+import sys
 import threading
 import time
 import urllib.request
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 try:
     import serial
 except ImportError:
     serial = None
+
+
+_PORT_LOCKS: Dict[str, threading.RLock] = {}
+_PORT_LOCKS_GUARD = threading.Lock()
+_SHARED_HANDLES: Dict[str, Tuple[Any, int]] = {}
+
+
+def _normalize_port(port: str) -> str:
+    return os.path.abspath(port) if port.startswith("/") else port
+
+
+def is_production_env() -> bool:
+    return os.environ.get("ENVIRONMENT", "").strip().lower() == "production"
+
+
+def _get_serial_module():
+    if "serial" in sys.modules and sys.modules["serial"] is None:
+        return None
+    return serial
+
+
+def is_pyserial_installed() -> bool:
+    return _get_serial_module() is not None
+
+
+def get_port_lock(port: str = "/dev/ttyUSB0") -> threading.RLock:
+    """Return the shared per-port lock coordinating all serial bridge clients."""
+    key = _normalize_port(port)
+    with _PORT_LOCKS_GUARD:
+        lock = _PORT_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _PORT_LOCKS[key] = lock
+        return lock
+
+
+def close_shared_serial(port: str = "/dev/ttyUSB0") -> None:
+    """Close and clear any cached persistent serial handle for ``port``."""
+    key = _normalize_port(port)
+    lock = get_port_lock(port)
+    with lock:
+        entry = _SHARED_HANDLES.pop(key, None)
+        if entry is not None:
+            ser, _ = entry
+            try:
+                if ser is not None and getattr(ser, "is_open", False):
+                    ser.close()
+            except Exception:
+                pass
+
+
+def get_shared_serial(
+    port: str = "/dev/ttyUSB0",
+    baudrate: int = 115200,
+    timeout: float = 0.35,
+    reset_on_connect: bool = False,
+) -> Optional[Any]:
+    """Open or reuse a persistent non-resetting serial handle for ``port``.
+
+    Must be called under ``get_port_lock(port)`` (re-entrant lock acquired safely).
+    Returns ``None`` in production or when pyserial/device is unavailable.
+    Raises ``OSError`` / ``serial.SerialException`` if opening an existing port fails.
+    """
+    lock = get_port_lock(port)
+    with lock:
+        if is_production_env():
+            close_shared_serial(port)
+            return None
+
+        ser_mod = _get_serial_module()
+        if ser_mod is None or not os.path.exists(port):
+            close_shared_serial(port)
+            return None
+
+        key = _normalize_port(port)
+        cached = _SHARED_HANDLES.get(key)
+        if cached is not None:
+            ser, cached_baud = cached
+            healthy = False
+            if ser is not None and cached_baud == baudrate and getattr(ser, "is_open", False) and os.path.exists(port):
+                try:
+                    if hasattr(ser, "in_waiting"):
+                        _ = ser.in_waiting
+                    healthy = True
+                except AttributeError:
+                    healthy = True
+                except Exception:
+                    healthy = False
+            if healthy:
+                try:
+                    if getattr(ser, "timeout", None) != timeout:
+                        ser.timeout = timeout
+                except Exception:
+                    pass
+                return ser
+            close_shared_serial(port)
+
+        ser = ser_mod.Serial(
+            port,
+            baudrate,
+            timeout=timeout,
+            dsrdtr=False,
+            rtscts=False,
+        )
+        try:
+            ser.dtr = False
+            ser.rts = False
+        except Exception:
+            pass
+
+        if reset_on_connect:
+            try:
+                ser.dtr = False
+                ser.rts = False
+                time.sleep(0.08)
+                ser.dtr = True
+                ser.rts = True
+                time.sleep(1.2)
+            except Exception:
+                pass
+
+        try:
+            ser.reset_input_buffer()
+        except Exception:
+            pass
+
+        _SHARED_HANDLES[key] = (ser, baudrate)
+        return ser
 
 
 class ESP32HardwareAgent:
@@ -35,7 +164,7 @@ class ESP32HardwareAgent:
         self.baudrate = baudrate
         self.wifi_host = wifi_host
         self.ser = None
-        self.lock = threading.Lock()
+        self.lock = get_port_lock(self.port)
         self.last_t_infer_ms: float = 1.85
         self.last_rtt_ms: float = 4.20
         self.last_status: dict = {}
@@ -51,43 +180,60 @@ class ESP32HardwareAgent:
         key = f"{port}:{baudrate}:{wifi_host or ''}"
         with cls._pool_lock:
             agent = cls._pool.get(key)
-            if agent is None or (agent.ser is None and os.path.exists(port)):
+            if agent is None or (agent.ser is None and not is_production_env() and os.path.exists(port)):
                 agent = cls(port=port, baudrate=baudrate, wifi_host=wifi_host, reset_on_connect=False)
                 cls._pool[key] = agent
             return agent
 
     def _connect_serial(self, reset_on_connect: bool = False) -> bool:
-        if serial is None or not os.path.exists(self.port):
-            self.ser = None
-            return False
-        try:
-            self.ser = serial.Serial(self.port, self.baudrate, timeout=0.35)
-            if reset_on_connect:
-                self.ser.setDTR(False)
-                self.ser.setRTS(False)
-                time.sleep(0.08)
-                self.ser.setDTR(True)
-                self.ser.setRTS(True)
-                time.sleep(1.2)
-            self.ser.reset_input_buffer()
-            return True
-        except Exception:
-            self.ser = None
-            return False
+        with self.lock:
+            if is_production_env() or not is_pyserial_installed() or not os.path.exists(self.port):
+                self.ser = None
+                return False
+            try:
+                self.ser = get_shared_serial(
+                    self.port,
+                    baudrate=self.baudrate,
+                    timeout=0.35,
+                    reset_on_connect=reset_on_connect,
+                )
+                return self.ser is not None
+            except Exception:
+                close_shared_serial(self.port)
+                self.ser = None
+                return False
+
+    def _ensure_serial(self, timeout: float = 0.35) -> Optional[Any]:
+        with self.lock:
+            if is_production_env() or not is_pyserial_installed() or not os.path.exists(self.port):
+                close_shared_serial(self.port)
+                self.ser = None
+                return None
+            try:
+                self.ser = get_shared_serial(
+                    self.port,
+                    baudrate=self.baudrate,
+                    timeout=timeout,
+                    reset_on_connect=False,
+                )
+                return self.ser
+            except Exception:
+                close_shared_serial(self.port)
+                self.ser = None
+                return None
 
     def query_status(self) -> dict:
         """Query live hardware status over Serial (`STATUS?`) or Wi-Fi (`GET /status`)."""
         with self.lock:
-            if self.ser is None and os.path.exists(self.port):
-                self._connect_serial(reset_on_connect=False)
-            if self.ser is not None and self.ser.is_open:
+            ser = self._ensure_serial(timeout=0.35)
+            if ser is not None and getattr(ser, "is_open", False):
                 try:
-                    self.ser.reset_input_buffer()
-                    self.ser.write(b"STATUS?\n")
-                    self.ser.flush()
+                    ser.reset_input_buffer()
+                    ser.write(b"STATUS?\n")
+                    ser.flush()
                     deadline = time.perf_counter() + 0.35
                     while time.perf_counter() < deadline:
-                        line = self.ser.readline().decode("utf-8", errors="ignore").strip()
+                        line = ser.readline().decode("utf-8", errors="ignore").strip()
                         if line.startswith("{") and line.endswith("}"):
                             data = json.loads(line)
                             data["port"] = self.port
@@ -95,7 +241,8 @@ class ESP32HardwareAgent:
                             self.last_status = data
                             return data
                 except Exception:
-                    self._connect_serial(reset_on_connect=False)
+                    close_shared_serial(self.port)
+                    self.ser = None
 
         if self.wifi_host:
             try:
@@ -113,21 +260,22 @@ class ESP32HardwareAgent:
         """Provision Wi-Fi SSID, password, and simulator Host IP onto the ESP32 NVS."""
         cmd = f"WIFI_SET:{ssid}|{password}|{host_ip}\n"
         with self.lock:
-            if self.ser is None and os.path.exists(self.port):
-                self._connect_serial(reset_on_connect=False)
-            if self.ser is not None and self.ser.is_open:
+            ser = self._ensure_serial(timeout=0.5)
+            if ser is not None and getattr(ser, "is_open", False):
                 try:
-                    self.ser.reset_input_buffer()
-                    self.ser.write(cmd.encode("utf-8"))
-                    self.ser.flush()
+                    ser.reset_input_buffer()
+                    ser.write(cmd.encode("utf-8"))
+                    ser.flush()
                     deadline = time.perf_counter() + 8.5
                     while time.perf_counter() < deadline:
-                        line = self.ser.readline().decode("utf-8", errors="ignore").strip()
+                        line = ser.readline().decode("utf-8", errors="ignore").strip()
                         if line.startswith("{") and line.endswith("}"):
                             data = json.loads(line)
                             self.last_status = data
                             return {"status": "ok", "via": "usb_serial", "device": data}
                 except Exception as e:
+                    close_shared_serial(self.port)
+                    self.ser = None
                     return {"status": "error", "error": str(e)}
 
         target_host = self.wifi_host or "192.168.4.1"
@@ -158,21 +306,20 @@ class ESP32HardwareAgent:
         s = [float(x) for x in state_vector]
 
         with self.lock:
-            if self.ser is None and os.path.exists(self.port):
-                self._connect_serial(reset_on_connect=False)
-            if self.ser is not None and self.ser.is_open:
+            ser = self._ensure_serial(timeout=0.35)
+            if ser is not None and getattr(ser, "is_open", False):
                 try:
                     t0 = time.perf_counter()
                     cmd = (
                         f"INFER:{s[0]:.6f},{s[1]:.6f},{s[2]:.6f},"
                         f"{s[3]:.6f},{s[4]:.6f},{s[5]:.6f},{dt:.4f},{b_coeff:.5f}\n"
                     )
-                    self.ser.reset_input_buffer()
-                    self.ser.write(cmd.encode("utf-8"))
-                    self.ser.flush()
+                    ser.reset_input_buffer()
+                    ser.write(cmd.encode("utf-8"))
+                    ser.flush()
                     deadline = t0 + 0.65
                     while time.perf_counter() < deadline:
-                        line = self.ser.readline().decode("utf-8", errors="ignore").strip()
+                        line = ser.readline().decode("utf-8", errors="ignore").strip()
                         if line.startswith("RESULT:"):
                             parts = [float(v) for v in line[7:].split(",")]
                             if len(parts) >= 6:
@@ -187,7 +334,8 @@ class ESP32HardwareAgent:
                                     "esp32_serial_espnow",
                                 )
                 except Exception:
-                    self._connect_serial(reset_on_connect=False)
+                    close_shared_serial(self.port)
+                    self.ser = None
 
         if self.wifi_host:
             try:
@@ -235,8 +383,7 @@ class ESP32HardwareAgent:
 
     def close(self):
         with self.lock:
-            if self.ser is not None and self.ser.is_open:
-                self.ser.close()
+            close_shared_serial(self.port)
             self.ser = None
 
 

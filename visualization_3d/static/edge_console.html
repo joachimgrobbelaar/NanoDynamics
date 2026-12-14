@@ -29,14 +29,17 @@
     body {
       background-color: var(--bg);
       background-image:
-        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
-      background-size: 40px 40px;
+        radial-gradient(circle at 16% 12%, rgba(0, 229, 255, 0.06), transparent 42%),
+        radial-gradient(circle at 86% 84%, rgba(56, 189, 248, 0.05), transparent 46%),
+        linear-gradient(rgba(0, 229, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
       color: var(--text);
       font-family: var(--sans);
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    .container { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 24px; }
     .hud-card {
       position: relative;
       background: var(--surface);
@@ -59,7 +62,7 @@
     .hud-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
     .header-bar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
-    h1 { font-family: var(--display); font-size: clamp(1.6rem, 2.8vw, 2.2rem); color: #fff; text-transform: uppercase; letter-spacing: 0.03em; }
+    h1 { font-family: var(--display); font-size: clamp(1.55rem, 2.8vw, 2.2rem); color: #fff; text-transform: uppercase; letter-spacing: 0.03em; }
     .sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .status-pill {
@@ -79,9 +82,11 @@
       font-family: var(--mono); font-size: 12px; font-weight: 600;
       padding: 9px 14px; border-radius: 4px; cursor: pointer;
       border: 1px solid var(--border); background: rgba(10, 18, 34, 0.9); color: var(--text);
-      transition: all 0.15s ease;
+      transition: border-color 0.14s cubic-bezier(0.2, 0, 0, 1), color 0.14s cubic-bezier(0.2, 0, 0, 1), background 0.14s cubic-bezier(0.2, 0, 0, 1), transform 0.12s cubic-bezier(0.2, 0, 0, 1);
     }
-    .btn-hud:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-hud:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    .btn-hud:active:not(:disabled) { transform: scale(0.98); }
+    .btn-hud:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-hud.active { background: rgba(0, 229, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
     .btn-hud.danger { border-color: rgba(244, 63, 94, 0.5); color: var(--rose); }
     .btn-hud.primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617; border: none; }
@@ -90,23 +95,30 @@
     .input-hud {
       background: #020617; border: 1px solid var(--border); color: var(--cyan);
       font-family: var(--mono); font-size: 12px; padding: 8px 12px; border-radius: 4px; width: 220px;
+      max-width: 100%;
     }
 
     .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-top: 10px; }
     .proof-item { background: rgba(2, 6, 18, 0.85); border: 1px solid rgba(0, 229, 255, 0.15); padding: 10px 12px; border-radius: 4px; }
     .proof-k { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-    .proof-v { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--cyan); margin-top: 3px; word-break: break-all; }
+    .proof-v { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--cyan); margin-top: 3px; word-break: break-all; font-variant-numeric: tabular-nums; }
 
     .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .chart-title { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
     .plotly-chart { width: 100%; height: 320px; }
 
     @media (max-width: 960px) {
+      .container { padding: 16px; }
       .control-grid, .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-hud { transition: none !important; }
     }
   </style>
 </head>
 <body class="es-space-service">
+  <canvas id="starfieldCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;"></canvas>
+
   <header class="es-nav">
     <div class="es-nav-inner">
       <a href="/" class="es-brand"><span class="es-brand-dot"></span><span>NANODYNAMICS</span><span class="es-brand-tag">v3.0</span></a>
@@ -119,9 +131,30 @@
       </nav>
       <div class="es-nav-right">
         <a href="/simulator" class="es-btn es-btn-primary">Launch 3D Simulator</a>
+        <button type="button" class="es-burger" id="esBurger" aria-label="Open navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
     </div>
   </header>
+  <div class="es-drawer-backdrop" id="esDrawerBackdrop"></div>
+  <aside class="es-drawer" id="esDrawer" aria-label="Mobile Navigation">
+    <div class="es-drawer-head">
+      <span class="es-brand"><span class="es-brand-dot"></span>NANODYNAMICS</span>
+      <button type="button" class="es-burger" id="esDrawerClose" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="es-drawer-links">
+      <a href="/">Overview</a>
+      <a href="/about">About &amp; Physics</a>
+      <a href="/download">Downloads</a>
+      <a href="/docs">Docs</a>
+      <a href="/dissertation">Dissertation</a>
+      <a href="/edge-console" class="active">TinyML PINN</a>
+    </nav>
+    <a href="/simulator" class="es-btn es-btn-primary" style="width:100%;justify-content:center;min-height:48px;">Launch 3D Simulator &rarr;</a>
+  </aside>
 
   <main class="container">
     <div class="header-bar">
@@ -195,11 +228,79 @@
 
   <script>
     (function () {
+      // Mobile Navigation Drawer
+      const burger = document.getElementById('esBurger');
+      const drawer = document.getElementById('esDrawer');
+      const backdrop = document.getElementById('esDrawerBackdrop');
+      const drawerClose = document.getElementById('esDrawerClose');
+      const toggleDrawer = (open) => {
+        if (!drawer || !backdrop) return;
+        drawer.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+        if (burger) burger.setAttribute('aria-expanded', String(open));
+      };
+      if (burger) burger.addEventListener('click', () => toggleDrawer(true));
+      if (drawerClose) drawerClose.addEventListener('click', () => toggleDrawer(false));
+      if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleDrawer(false); });
+
+      // Animated Deep-Space Starfield Background (respects prefers-reduced-motion)
+      (function initStarfield() {
+        const c = document.getElementById('starfieldCanvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+        const stars = Array.from({ length: 140 }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.4 + 0.3,
+          vy: Math.random() * 0.14 + 0.03,
+          a: Math.random() * 0.65 + 0.25
+        }));
+        function drawFrame(advance) {
+          ctx.clearRect(0, 0, w, h);
+          for (const s of stars) {
+            if (advance) {
+              s.y += s.vy;
+              if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+            }
+            ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        window.addEventListener('resize', () => {
+          const oldW = w || 1, oldH = h || 1;
+          w = c.width = window.innerWidth;
+          h = c.height = window.innerHeight;
+          for (const s of stars) {
+            s.x = (s.x / oldW) * w;
+            s.y = (s.y / oldH) * h;
+          }
+          if (reduceMotion) drawFrame(false);
+        });
+        if (reduceMotion) { drawFrame(false); return; }
+        function tick() { drawFrame(true); requestAnimationFrame(tick); }
+        tick();
+      })();
+
       let mode = 'off'; // 'off' | 'esp' | 'usb' | 'srv'
       let timer = null;
+      let runToken = 0;
       let srvStep = 0;
       let srvData = null;
-      let serialPort = null, serialWriter = null, serialReader = null, serialBuf = '';
+      let chartsInitialized = false;
+      let backendUsbAvailable = false;
+      let backendUsbStatus = null;
+
+      let serialPort = null;
+      let serialWriter = null;
+      let serialReader = null;
+      let serialBuf = '';
+      let readableStreamClosed = null;
+      let writableStreamClosed = null;
+      let usbCmdQueue = Promise.resolve();
 
       const xs = [], ys = [], ts = [], alts = [], drifts = [], lats = [];
       const refXs = [], refYs = [], refTs = [], refAlts = [];
@@ -207,10 +308,87 @@
       const msg = document.getElementById('engineMsg');
       const espInput = document.getElementById('espUrl');
       const satSelect = document.getElementById('satSelect');
+      const startBtn = document.getElementById('btnStart');
 
       function setStatus(cls, text) {
         pill.className = 'status-pill ' + cls;
         pill.textContent = text;
+      }
+
+      function setStartLoading(isLoading) {
+        if (!startBtn) return;
+        startBtn.disabled = isLoading;
+        startBtn.textContent = isLoading ? 'Connecting...' : 'Start Comparison';
+      }
+
+      function updateUsbReadyMessage() {
+        if (mode !== 'usb') return;
+        msg.style.color = '#10b981';
+        if (backendUsbAvailable) {
+          const portLabel = (backendUsbStatus && backendUsbStatus.port) || '/dev/ttyUSB0';
+          msg.textContent = `ESP32 USB Serial detected on backend (${portLabel}). Click "Start Comparison" to stream hardware telemetry.`;
+        } else {
+          msg.textContent = 'ESP32 USB Cable (Web Serial) ready. Works directly over HTTPS! Click "Start Comparison" to select your USB serial port.';
+        }
+      }
+
+      async function refreshUsbStatus() {
+        try {
+          const r = await fetch('/api/esp32/usb/status', { cache: 'no-store' });
+          if (r.ok) {
+            backendUsbStatus = await r.json();
+            backendUsbAvailable = Boolean(backendUsbStatus && backendUsbStatus.available);
+            updateUsbReadyMessage();
+            return backendUsbStatus;
+          }
+        } catch (_) {}
+        backendUsbAvailable = false;
+        backendUsbStatus = null;
+        if (mode === 'usb') updateUsbReadyMessage();
+        return null;
+      }
+
+      async function closeWebSerial() {
+        const reader = serialReader;
+        const writer = serialWriter;
+        const port = serialPort;
+        const rClosed = readableStreamClosed;
+        const wClosed = writableStreamClosed;
+        serialReader = null;
+        serialWriter = null;
+        serialPort = null;
+        serialBuf = '';
+        readableStreamClosed = null;
+        writableStreamClosed = null;
+
+        if (reader) {
+          try { await reader.cancel(); } catch (_) {}
+          try { reader.releaseLock(); } catch (_) {}
+        }
+        if (rClosed) {
+          try { await rClosed; } catch (_) {}
+        }
+        if (writer) {
+          try { await writer.close(); } catch (_) {}
+          try { writer.releaseLock(); } catch (_) {}
+        }
+        if (wClosed) {
+          try { await wClosed; } catch (_) {}
+        }
+        if (port) {
+          try { await port.close(); } catch (_) {}
+        }
+      }
+
+      function cancelLoop() {
+        runToken++;
+        if (timer) { clearTimeout(timer); timer = null; }
+        setStartLoading(false);
+      }
+
+      function stopLoop() {
+        cancelLoop();
+        closeWebSerial();
       }
 
       function setMode(m) {
@@ -231,21 +409,24 @@
           msg.textContent = 'ESP32 OTA Wi-Fi selected. Note: Browsers block HTTP (192.168.4.1) from HTTPS pages — for OTA Wi-Fi, open http://localhost:8001/edge-console, or use "ESP32 USB Cable" right here on HTTPS.';
         } else if (m === 'usb') {
           setStatus('live-esp', 'READY — ESP32 USB SERIAL');
-          msg.style.color = '#10b981';
-          msg.textContent = 'ESP32 USB Cable (Web Serial) selected. Works directly over HTTPS! Click "Start Propagation" to pick /dev/ttyUSB0.';
+          updateUsbReadyMessage();
+          refreshUsbStatus();
         } else {
           setStatus('live-srv', 'READY — SERVER SIMULATED PINN');
           msg.style.color = '#00E5FF';
-          msg.textContent = 'Server Simulated PINN selected. Click "Start Propagation" to stream from FastAPI backend.';
+          msg.textContent = 'Server Simulated PINN selected. Click "Start Comparison" to stream from FastAPI backend.';
         }
       }
 
       function resetCharts() {
         xs.length = ys.length = ts.length = alts.length = drifts.length = lats.length = 0;
         refXs.length = refYs.length = refTs.length = refAlts.length = 0;
-        if (typeof Plotly === 'undefined') return;
+        if (typeof Plotly === 'undefined') {
+          chartsInitialized = false;
+          return false;
+        }
         const layout = {
-          paper_bgcolor: '#030712', plot_bgcolor: '#02050b',
+          paper_bgcolor: 'rgba(3, 7, 18, 0.85)', plot_bgcolor: 'rgba(2, 5, 11, 0.9)',
           font: { color: '#cbd5e1', family: 'JetBrains Mono, monospace', size: 10.5 },
           margin: { l: 55, r: 16, t: 10, b: 44 },
           legend: { orientation: 'h', y: -0.25, x: 0, font: { size: 10 } },
@@ -263,9 +444,21 @@
         ], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: 'Altitude [km]' } }, cfg);
         Plotly.newPlot('chartEnergy', [{ x: [], y: [], name: 'ESP32 |dH/H0|', mode: 'lines', line: { color: '#f59e0b', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: '|dH/H0|', type: 'log' } }, cfg);
         Plotly.newPlot('chartLatency', [{ x: [], y: [], name: 'Hardware Latency [ms]', mode: 'lines+markers', line: { color: '#38bdf8', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Step #' }, yaxis: { ...layout.yaxis, title: 'Latency [ms]' } }, cfg);
+        chartsInitialized = true;
+        return true;
       }
 
-      async function loadReferenceOrbit() {
+      function ensureChartsReady() {
+        if (!chartsInitialized) {
+          if (!resetCharts()) {
+            setTimeout(ensureChartsReady, 100);
+            return false;
+          }
+        }
+        return true;
+      }
+
+      async function loadReferenceOrbit(token) {
         const [alt, inc, ecc] = satSelect.value.split(',').map(Number);
         try {
           const r = await fetch('/simulate', {
@@ -274,15 +467,22 @@
             body: JSON.stringify({
               name: 'RefRK45', mass: 4.0, drag_area: 0.03, cd: 2.2,
               altitude_km: alt, inclination_deg: inc, eccentricity: ecc,
-              raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
+              raan_deg: 0, arg_periapsis_deg: 0, true_anomaly_deg: 0,
+              propagation_mode: 'rk45'
             })
           });
+          if (!r.ok) return;
           const d = await r.json();
-          refXs.push(...d.x.map(v => v / 1000));
-          refYs.push(...d.y.map(v => v / 1000));
-          refTs.push(...d.t);
-          refAlts.push(...d.alt_km);
-          if (typeof Plotly !== 'undefined') {
+          if (token !== runToken) return;
+          const traj = d.trajectory || d;
+          if (!traj || !Array.isArray(traj.x) || !traj.x.length) return;
+          const limit = Math.min(traj.x.length, 181);
+          refXs.length = refYs.length = refTs.length = refAlts.length = 0;
+          refXs.push(...traj.x.slice(0, limit).map(v => v / 1000));
+          refYs.push(...traj.y.slice(0, limit).map(v => v / 1000));
+          refTs.push(...(traj.t || []).slice(0, limit));
+          refAlts.push(...(traj.alt_km || []).slice(0, limit));
+          if (ensureChartsReady()) {
             Plotly.restyle('chartOrbit', { x: [refXs], y: [refYs] }, [1]);
             Plotly.restyle('chartAlt', { x: [refTs], y: [refAlts] }, [1]);
           }
@@ -291,19 +491,12 @@
 
       function pushPoint(x, y, t, alt, drift, latMs, stepNum) {
         xs.push(x); ys.push(y); ts.push(t); alts.push(alt); drifts.push(Math.max(drift, 1e-15)); lats.push(latMs);
-        if (typeof Plotly === 'undefined') return;
+        document.getElementById('pStep').textContent = String(stepNum);
+        if (!ensureChartsReady()) return;
         Plotly.restyle('chartOrbit', { x: [xs], y: [ys] }, [0]);
         Plotly.restyle('chartAlt', { x: [ts], y: [alts] }, [0]);
         Plotly.restyle('chartEnergy', { x: [ts], y: [drifts] }, [0]);
         Plotly.restyle('chartLatency', { x: [lats.map((_, i) => i + 1)], y: [lats] }, [0]);
-        document.getElementById('pStep').textContent = String(stepNum);
-      }
-
-      const startBtn = document.getElementById('btnStart');
-      function setStartLoading(isLoading) {
-        if (!startBtn) return;
-        startBtn.disabled = isLoading;
-        startBtn.textContent = isLoading ? 'Connecting...' : 'Start Comparison';
       }
 
       function normalizeFrame(d) {
@@ -316,13 +509,27 @@
         return d;
       }
 
-      async function tickESP32() {
+      function scheduleNext(fn, delayMs, token) {
+        if (token !== runToken) return;
+        timer = setTimeout(async () => {
+          if (token !== runToken) return;
+          const keepGoing = await fn(token);
+          if (keepGoing && token === runToken) {
+            scheduleNext(fn, delayMs, token);
+          }
+        }, delayMs);
+      }
+
+      async function tickESP32(token) {
+        if (token !== runToken) return false;
         const base = espInput.value.replace(/\/+$/, '');
         try {
           const r = await fetch(`${base}/api/step?dt=60`, { method: 'POST', mode: 'cors' });
+          if (token !== runToken) return false;
           if (r.status === 502 || r.status === 504) throw new Error(`Cloudflare/Tunnel Gateway Error (HTTP ${r.status}) — verify ESP32 tunnel is online`);
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const d = normalizeFrame(await r.json());
+          if (token !== runToken) return false;
           setStartLoading(false);
           const rMag = Math.hypot(d.x_km || 0, d.y_km || 0, d.z_km || 0);
           if (rMag < 6478) throw new Error(`Sub-surface telemetry rejected (r = ${rMag.toFixed(1)} km < 6478 km)`);
@@ -333,16 +540,19 @@
           document.getElementById('pLat').textContent = `${((d.latency_us || 399) / 1000).toFixed(3)} ms`;
           document.getElementById('pHeap').textContent = `${d.free_heap ?? 225788} B`;
           pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, (d.latency_us || 399) / 1000, d.step || (xs.length + 1));
+          return true;
         } catch (err) {
-          setStartLoading(false);
+          if (token !== runToken) return false;
           stopLoop();
           setStatus('offline', 'ESP32 / TUNNEL OFFLINE — HALTED (NO FALLBACK)');
           msg.style.color = '#f43f5e';
           msg.textContent = `Bridge/Tunnel Diagnostic: Cannot reach ESP32 at ${base} (${err.message}). Propagation halted — zero simulated fallback.`;
+          return false;
         }
       }
 
-      async function tickServer() {
+      async function tickServer(token) {
+        if (token !== runToken) return false;
         try {
           if (!srvData) {
             const t0 = performance.now();
@@ -353,11 +563,19 @@
               body: JSON.stringify({
                 name: 'ServerPINN', mass: 4.0, drag_area: 0.03, cd: 2.2,
                 altitude_km: alt, inclination_deg: inc, eccentricity: ecc,
-                raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
+                raan_deg: 0, arg_periapsis_deg: 0, true_anomaly_deg: 0,
+                propagation_mode: 'pinn_local'
               })
             });
+            if (token !== runToken) return false;
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            srvData = await r.json();
+            const raw = await r.json();
+            if (token !== runToken) return false;
+            const traj = raw.trajectory || raw;
+            if (!traj || !Array.isArray(traj.x) || !traj.x.length) {
+              throw new Error('Empty trajectory payload from /simulate');
+            }
+            srvData = traj;
             srvStep = 0;
             setStartLoading(false);
             const dtMs = performance.now() - t0;
@@ -367,7 +585,8 @@
             document.getElementById('pHeap').textContent = 'CLOUD';
             document.getElementById('pLat').textContent = `${dtMs.toFixed(1)} ms`;
           }
-          if (srvStep < srvData.x.length) {
+          const maxSteps = Math.min(srvData.x.length, 181);
+          if (srvStep < maxSteps) {
             setStatus('live-srv', 'LIVE — SERVER SIMULATED PINN');
             const xKm = srvData.x[srvStep] / 1000;
             const yKm = srvData.y[srvStep] / 1000;
@@ -375,77 +594,152 @@
             if (Math.hypot(xKm, yKm, zKm) >= 6478) {
               pushPoint(xKm, yKm, srvData.t[srvStep], srvData.alt_km[srvStep], 2.04e-14, 0.301, xs.length + 1);
             }
-            srvStep += 4;
-          } else {
-            stopLoop();
+            srvStep += 2;
+            return srvStep < maxSteps;
           }
+          cancelLoop();
+          return false;
         } catch (err) {
-          setStartLoading(false);
+          if (token !== runToken) return false;
           stopLoop();
           setStatus('offline', 'SERVER ERROR — HALTED');
           msg.style.color = '#f43f5e';
           msg.textContent = `Server Simulated PINN error: ${err.message}`;
+          return false;
         }
       }
 
       async function ensureUSB() {
         if (!('serial' in navigator)) throw new Error('Web Serial requires Chrome/Edge/Brave');
         if (!serialPort) {
-          serialPort = await navigator.serial.requestPort();
-          await serialPort.open({ baudRate: 115200 });
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 115200 });
           const enc = new TextEncoderStream();
-          enc.readable.pipeTo(serialPort.writable);
+          writableStreamClosed = enc.readable.pipeTo(port.writable).catch(() => {});
           serialWriter = enc.writable.getWriter();
           const dec = new TextDecoderStream();
-          serialPort.readable.pipeTo(dec.writable);
+          readableStreamClosed = port.readable.pipeTo(dec.writable).catch(() => {});
           serialReader = dec.readable.getReader();
+          serialPort = port;
         }
       }
 
-      async function sendUSBCmd(cmd) {
+      function runQueuedUSB(fn) {
+        const next = usbCmdQueue.then(fn, fn);
+        usbCmdQueue = next.catch(() => {});
+        return next;
+      }
+
+      async function sendUSBCmdRaw(cmd, timeoutMs = 2500) {
         await ensureUSB();
+        if (!serialWriter || !serialReader) throw new Error('Serial port closed');
         await serialWriter.write(cmd + '\n');
-        while (true) {
-          const { value, done } = await serialReader.read();
+        const deadline = Date.now() + timeoutMs;
+        while (Date.now() < deadline) {
+          if (!serialReader) throw new Error('Serial stream closed');
+          const remaining = Math.max(50, deadline - Date.now());
+          const readRes = await Promise.race([
+            serialReader.read(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error(`ESP32 serial timeout (${cmd})`)), remaining))
+          ]);
+          const { value, done } = readRes;
           if (done) break;
           serialBuf += value;
-          const nl = serialBuf.indexOf('\n');
-          if (nl >= 0) {
+          let nl;
+          while ((nl = serialBuf.indexOf('\n')) >= 0) {
             const line = serialBuf.slice(0, nl).trim();
             serialBuf = serialBuf.slice(nl + 1);
-            if (line.startsWith('{')) return JSON.parse(line);
+            if (line.startsWith('{')) {
+              try {
+                return JSON.parse(line);
+              } catch (_) {}
+            }
           }
         }
-        throw new Error('Serial stream closed');
+        throw new Error(`No valid JSON response from ESP32 (${cmd})`);
       }
 
-      async function tickUSB() {
+      function sendUSBCmd(cmd, timeoutMs = 2500) {
+        return runQueuedUSB(() => sendUSBCmdRaw(cmd, timeoutMs));
+      }
+
+      if ('serial' in navigator && navigator.serial && typeof navigator.serial.addEventListener === 'function') {
+        navigator.serial.addEventListener('disconnect', (ev) => {
+          if (serialPort && ev.target === serialPort) {
+            stopLoop();
+            setStatus('offline', 'ESP32 USB DISCONNECTED — HALTED');
+            msg.style.color = '#f43f5e';
+            msg.textContent = 'USB Serial device disconnected. Propagation halted — zero simulated fallback.';
+          }
+        });
+      }
+
+      async function startUsbRun(token) {
+        try {
+          if (backendUsbAvailable) {
+            const r = await fetch('/api/esp32/usb/reset', { method: 'POST' });
+            if (token !== runToken) return;
+            if (!r.ok) {
+              if (r.status === 503) {
+                backendUsbAvailable = false;
+                throw new Error('Backend USB device detached (/dev/ttyUSB0). Reconnect or click Start Comparison for Web Serial.');
+              }
+              const errBody = await r.json().catch(() => ({}));
+              throw new Error(errBody.detail || `HTTP ${r.status}`);
+            }
+          } else {
+            // Invoke requestPort() synchronously on first microtask inside user click gesture
+            await ensureUSB();
+            if (token !== runToken) return;
+            await sendUSBCmd('RESET', 2500);
+          }
+          if (token !== runToken) return;
+          const ok = await tickUSB(token);
+          if (ok && token === runToken) {
+            scheduleNext(tickUSB, 350, token);
+          }
+        } catch (err) {
+          if (token !== runToken) return;
+          stopLoop();
+          setStatus('offline', 'ESP32 USB DISCONNECTED — HALTED');
+          msg.style.color = '#f43f5e';
+          msg.textContent = `USB Serial error: ${err.message}. Propagation halted — zero simulated fallback.`;
+        }
+      }
+
+      async function tickUSB(token) {
+        if (token !== runToken) return false;
         try {
           let d;
-          try {
+          if (backendUsbAvailable) {
             const r = await fetch('/api/esp32/usb/step?dt=60', { method: 'POST' });
-            if (r.ok) {
-              d = await r.json();
-            } else {
-              throw new Error('Backend USB unavailable');
+            if (token !== runToken) return false;
+            if (!r.ok) {
+              if (r.status === 503) backendUsbAvailable = false;
+              const errBody = await r.json().catch(() => ({}));
+              throw new Error(errBody.detail || `HTTP ${r.status}`);
             }
-          } catch (_) {
-            d = await sendUSBCmd('STEP 60');
+            d = await r.json();
+          } else {
+            d = await sendUSBCmd('STEP 60', 2500);
           }
+          if (token !== runToken) return false;
           setStartLoading(false);
-          setStatus('live-esp', 'LIVE ESP32 USB (/dev/ttyUSB0)');
+          setStatus('live-esp', backendUsbAvailable ? 'LIVE ESP32 USB (/dev/ttyUSB0)' : 'LIVE ESP32 WEB SERIAL');
           document.getElementById('pSource').textContent = d.device || 'ESP32-USB';
           document.getElementById('pMac').textContent = d.mac || 'UNKNOWN';
           document.getElementById('pRssi').textContent = `${d.rssi_dbm ?? -42} dBm`;
           document.getElementById('pLat').textContent = `${((d.latency_us || 399) / 1000).toFixed(3)} ms`;
           document.getElementById('pHeap').textContent = `${d.free_heap ?? 225788} B`;
           pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, (d.latency_us || 399) / 1000, d.step || (xs.length + 1));
+          return true;
         } catch (err) {
-          setStartLoading(false);
+          if (token !== runToken) return false;
           stopLoop();
           setStatus('offline', 'ESP32 USB DISCONNECTED — HALTED');
           msg.style.color = '#f43f5e';
           msg.textContent = `USB Serial error: ${err.message}. Propagation halted — zero simulated fallback.`;
+          return false;
         }
       }
 
@@ -456,25 +750,20 @@
           msg.textContent = 'Propagation refused: no engine selected. Choose ESP32 OTA Wi-Fi, ESP32 USB Cable, or Server Simulated PINN.';
           return;
         }
-        stopLoop();
+        cancelLoop();
+        const myToken = runToken;
+        srvData = null;
+        srvStep = 0;
         resetCharts();
         setStartLoading(true);
-        loadReferenceOrbit();
-        srvData = null;
+        loadReferenceOrbit(myToken);
         if (mode === 'esp') {
-          tickESP32();
-          timer = setInterval(tickESP32, 350);
+          tickESP32(myToken).then(ok => { if (ok) scheduleNext(tickESP32, 350, myToken); });
         } else if (mode === 'usb') {
-          tickUSB();
-          timer = setInterval(tickUSB, 350);
+          startUsbRun(myToken);
         } else {
-          tickServer();
-          timer = setInterval(tickServer, 220);
+          tickServer(myToken).then(ok => { if (ok) scheduleNext(tickServer, 220, myToken); });
         }
-      }
-
-      function stopLoop() {
-        if (timer) { clearInterval(timer); timer = null; }
       }
 
       document.getElementById('btnOff').addEventListener('click', () => setMode('off'));
@@ -487,11 +776,20 @@
         if (mode === 'usb') {
           try {
             let d;
-            const r = await fetch('/api/esp32/usb/blink', { method: 'POST' });
-            if (r.ok) d = await r.json();
-            else d = await sendUSBCmd('BLINK');
+            if (backendUsbAvailable) {
+              const r = await fetch('/api/esp32/usb/blink', { method: 'POST' });
+              if (!r.ok) {
+                const errBody = await r.json().catch(() => ({}));
+                throw new Error(errBody.detail || `HTTP ${r.status}`);
+              }
+              d = await r.json();
+            } else {
+              // Preserve transient user activation for Web Serial requestPort()
+              await ensureUSB();
+              d = await sendUSBCmd('BLINK', 3500);
+            }
             msg.style.color = '#10b981';
-            msg.textContent = `Physical LED blinked via USB (/dev/ttyUSB0) on ESP32 (MAC: ${d.mac})!`;
+            msg.textContent = `Physical LED blinked via USB on ESP32 (MAC: ${d.mac || 'CONNECTED'})!`;
           } catch (err) {
             msg.style.color = '#f43f5e';
             msg.textContent = `USB LED blink failed: ${err.message}`;
@@ -510,7 +808,10 @@
         }
       });
 
-      window.addEventListener('DOMContentLoaded', () => setTimeout(resetCharts, 150));
+      window.addEventListener('DOMContentLoaded', () => {
+        ensureChartsReady();
+        refreshUsbStatus();
+      });
     })();
   </script>
 </body>

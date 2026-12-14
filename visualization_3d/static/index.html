@@ -2477,7 +2477,8 @@
     }
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x010308);
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.0001, 25000000000);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.0001, 80000000000);
+    camera.updateProjectionMatrix();
     let renderer, controls;
     try {
         renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
@@ -3725,10 +3726,12 @@
         return new THREE.Vector3(x, y, z);
     }
 
-    function createPlanetOrbitLine(radiusKm, incRad, colorHex, opacity = 0.35, ecc = 0.0) {
+    function createPlanetOrbitLine(radiusKm, incRad, colorHex, opacity = 0.35, ecc = 0.0, options = {}) {
         const pts = [];
         const p = radiusKm * (1.0 - ecc * ecc);
-        for (let a = 0; a <= Math.PI * 2; a += 0.005) {
+        const segments = Math.max(256, Number(options.segments) || 1280);
+        for (let k = 0; k < segments; k++) {
+            const a = (k / segments) * Math.PI * 2;
             const r = ecc > 0.001 ? (p / (1.0 + ecc * Math.cos(a))) : radiusKm;
             pts.push(new THREE.Vector3(
                 Math.cos(a) * r,
@@ -3736,9 +3739,16 @@
                 Math.sin(a) * r * Math.cos(incRad)
             ));
         }
+        const matParams = {
+            color: colorHex,
+            transparent: true,
+            opacity
+        };
+        if (options.blending !== undefined) matParams.blending = options.blending;
+        if (options.depthWrite !== undefined) matParams.depthWrite = options.depthWrite;
         return new THREE.LineLoop(
             new THREE.BufferGeometry().setFromPoints(pts),
-            new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity })
+            new THREE.LineBasicMaterial(matParams)
         );
     }
 
@@ -3759,7 +3769,11 @@
 
     const mercuryOrbitLine = createPlanetOrbitLine(R_MERCURY_ORBIT_KM, MERCURY_INC_RAD, 0x94a3b8, 0.75);
     const venusOrbitLine = createPlanetOrbitLine(R_VENUS_ORBIT_KM, VENUS_INC_RAD, 0xfacc15, 0.80);
-    const marsOrbitLine = createPlanetOrbitLine(R_MARS_ORBIT_KM, MARS_INC_RAD, 0xf87171, 0.85);
+    const marsOrbitLine = createPlanetOrbitLine(R_MARS_ORBIT_KM, MARS_INC_RAD, 0xf97316, 0.90, 0.0, {
+        segments: 4096,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+    });
     const ceresOrbitLine = createPlanetOrbitLine(R_CERES_ORBIT_KM, CERES_INC_RAD, 0xa8a29e, 0.55);
     const jupiterOrbitLine = createPlanetOrbitLine(R_JUPITER_ORBIT_KM, JUPITER_INC_RAD, 0xf59e0b, 0.82);
     const saturnOrbitLine = createPlanetOrbitLine(R_SATURN_ORBIT_KM, SATURN_INC_RAD, 0xfde047, 0.80);
@@ -3959,7 +3973,7 @@
         const starCount = 9000;
         const positions = new Float32Array(starCount * 3);
         const colors = new Float32Array(starCount * 3);
-        const rStar = 4.5e8; // Outside planetary orbits
+        const rStar = 1.5e10; // 100 AU — outside Kuiper Belt (Pluto aphelion ~49 AU)
 
         const spectralPalette = [
             new THREE.Color(0xffffff),
@@ -5775,21 +5789,67 @@
     );
     jupiterGroup.add(jupiter);
 
+    function createMoonDotTexture() {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+        g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+        g.addColorStop(0.28, 'rgba(255, 255, 255, 0.96)');
+        g.addColorStop(0.52, 'rgba(255, 255, 255, 0.45)');
+        g.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+    }
+    const moonDotTexture = createMoonDotTexture();
+
     const galileanMoons = [
-        { name: 'Io', rKm: 1821.6, orbitKm: 421700, periodS: 1.769 * 86400, color: 0xfacc15, phase: 0.2 },
-        { name: 'Europa', rKm: 1560.8, orbitKm: 670900, periodS: 3.551 * 86400, color: 0xe0f2fe, phase: 1.7 },
-        { name: 'Ganymede', rKm: 2634.1, orbitKm: 1070400, periodS: 7.155 * 86400, color: 0xd6d3d1, phase: 3.4 },
-        { name: 'Callisto', rKm: 2410.3, orbitKm: 1882700, periodS: 16.689 * 86400, color: 0xa8a29e, phase: 4.9 }
+        { name: 'Io', rKm: 1821.6, orbitKm: 421700, periodS: 1.769 * 86400, incRad: 0.01, color: 0xfacc15, phase: 0.2 },
+        { name: 'Europa', rKm: 1560.8, orbitKm: 670900, periodS: 3.551 * 86400, incRad: 0.01, color: 0xe0f2fe, phase: 1.7 },
+        { name: 'Ganymede', rKm: 2634.1, orbitKm: 1070400, periodS: 7.155 * 86400, incRad: 0.01, color: 0xd6d3d1, phase: 3.4 },
+        { name: 'Callisto', rKm: 2410.3, orbitKm: 1882700, periodS: 16.689 * 86400, incRad: 0.01, color: 0xa8a29e, phase: 4.9 }
     ];
     galileanMoons.forEach(gm => {
         const mMesh = new THREE.Mesh(
             new THREE.SphereGeometry(gm.rKm, 24, 24),
-            new THREE.MeshStandardMaterial({ color: gm.color, roughness: 0.8 })
+            new THREE.MeshStandardMaterial({
+                color: gm.color,
+                emissive: gm.color,
+                emissiveIntensity: 0.95,
+                roughness: 0.55
+            })
         );
-        const mOrbit = createPlanetOrbitLine(gm.orbitKm, 0.01, gm.color, 0.42);
+        const mOrbit = createPlanetOrbitLine(gm.orbitKm, gm.incRad, gm.color, 0.78, 0.0, {
+            segments: 512,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const dotSprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: moonDotTexture,
+                color: gm.color,
+                transparent: true,
+                opacity: 0.98,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            })
+        );
+        const initX = Math.cos(gm.phase) * gm.orbitKm;
+        const initY = Math.sin(gm.phase) * gm.orbitKm * Math.sin(gm.incRad);
+        const initZ = Math.sin(gm.phase) * gm.orbitKm * Math.cos(gm.incRad);
+        mMesh.position.set(initX, initY, initZ);
+        dotSprite.position.set(initX, initY, initZ);
+        dotSprite.scale.set(gm.rKm * 8.0, gm.rKm * 8.0, 1.0);
         jupiterGroup.add(mOrbit);
         jupiterGroup.add(mMesh);
+        jupiterGroup.add(dotSprite);
         gm.mesh = mMesh;
+        gm.dotSprite = dotSprite;
+        gm.orbitLine = mOrbit;
     });
     scene.add(jupiterGroup);
 
@@ -5832,17 +5892,47 @@
     saturnGroup.add(saturnRings);
 
     const saturnMoons = [
-        { name: 'Enceladus', rKm: 1250.0, orbitKm: 238000, periodS: 1.370 * 86400, color: 0xf0f9ff, phase: 0.8 },
-        { name: 'Titan', rKm: 2574.7, orbitKm: 1221870, periodS: 15.945 * 86400, color: 0xf59e0b, phase: 2.5 }
+        { name: 'Enceladus', rKm: 1250.0, orbitKm: 238000, periodS: 1.370 * 86400, incRad: 0.04, color: 0xf0f9ff, phase: 0.8 },
+        { name: 'Rhea', rKm: 1528.0, orbitKm: 527100, periodS: 4.518 * 86400, incRad: 0.04, color: 0xcbd5e1, phase: 1.9 },
+        { name: 'Titan', rKm: 2574.7, orbitKm: 1221870, periodS: 15.945 * 86400, incRad: 0.04, color: 0xf59e0b, phase: 2.5 }
     ];
     saturnMoons.forEach(sm => {
         const mMesh = new THREE.Mesh(
             new THREE.SphereGeometry(sm.rKm, 24, 24),
-            new THREE.MeshStandardMaterial({ color: sm.color, roughness: 0.7 })
+            new THREE.MeshStandardMaterial({
+                color: sm.color,
+                emissive: sm.color,
+                emissiveIntensity: 0.95,
+                roughness: 0.55
+            })
         );
-        saturnGroup.add(createPlanetOrbitLine(sm.orbitKm, 0.04, sm.color, 0.45));
+        const mOrbit = createPlanetOrbitLine(sm.orbitKm, sm.incRad, sm.color, 0.80, 0.0, {
+            segments: 512,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const dotSprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: moonDotTexture,
+                color: sm.color,
+                transparent: true,
+                opacity: 0.98,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            })
+        );
+        const initX = Math.cos(sm.phase) * sm.orbitKm;
+        const initY = Math.sin(sm.phase) * sm.orbitKm * Math.sin(sm.incRad);
+        const initZ = Math.sin(sm.phase) * sm.orbitKm * Math.cos(sm.incRad);
+        mMesh.position.set(initX, initY, initZ);
+        dotSprite.position.set(initX, initY, initZ);
+        dotSprite.scale.set(sm.rKm * 8.0, sm.rKm * 8.0, 1.0);
+        saturnGroup.add(mOrbit);
         saturnGroup.add(mMesh);
+        saturnGroup.add(dotSprite);
         sm.mesh = mMesh;
+        sm.dotSprite = dotSprite;
+        sm.orbitLine = mOrbit;
     });
     scene.add(saturnGroup);
 
@@ -6574,7 +6664,7 @@
                     controls.minDistance = R_JUPITER_KM * 1.15;
                     const jPos = jupiterGroup.position.clone();
                     controls.target.copy(jPos);
-                    camera.position.set(jPos.x - R_JUPITER_KM * 4.2, jPos.y + R_JUPITER_KM * 1.6, jPos.z + R_JUPITER_KM * 4.2);
+                    camera.position.set(jPos.x - 2600000, jPos.y + 1800000, jPos.z + 2600000);
                     showToast('🪐 Focused on Jupiter (5.20 AU) & Galilean Moons (Io, Europa, Ganymede, Callisto)', 'info');
                 }
             } else if (v === 'Saturn') {
@@ -6582,8 +6672,8 @@
                     controls.minDistance = R_SATURN_KM * 1.25;
                     const sPos = saturnGroup.position.clone();
                     controls.target.copy(sPos);
-                    camera.position.set(sPos.x - R_SATURN_KM * 4.6, sPos.y + R_SATURN_KM * 2.1, sPos.z + R_SATURN_KM * 4.6);
-                    showToast('🪐 Focused on Saturn (9.58 AU), Cassini Division Ring System, Titan & Enceladus', 'info');
+                    camera.position.set(sPos.x - 1750000, sPos.y + 1150000, sPos.z + 1750000);
+                    showToast('🪐 Focused on Saturn (9.58 AU), Cassini Division Ring System, Enceladus, Rhea & Titan', 'info');
                 }
             } else if (v === 'Uranus') {
                 if (controls && typeof uranusGroup !== 'undefined') {
@@ -11485,50 +11575,88 @@
         }
         if (typeof jupiterGroup !== 'undefined') {
             jupiterGroup.position.copy(getJupiterSunPosition(simTime));
-            if (effectiveDt > 0 && typeof jupiterMesh !== 'undefined') {
-                jupiterMesh.rotation.y += (2 * Math.PI / (0.4135 * 86400)) * effectiveDt;
+            if (effectiveDt > 0 && typeof jupiter !== 'undefined') {
+                jupiter.rotation.y += (2 * Math.PI / (0.4135 * 86400)) * effectiveDt;
             }
             if (typeof galileanMoons !== 'undefined') {
                 galileanMoons.forEach(gm => {
                     const ang = gm.phase + (2 * Math.PI * simTime) / gm.periodS;
-                    gm.mesh.position.set(Math.cos(ang) * gm.rKm, 0, Math.sin(ang) * gm.rKm);
+                    const inc = gm.incRad || 0.01;
+                    const mx = Math.cos(ang) * gm.orbitKm;
+                    const my = Math.sin(ang) * gm.orbitKm * Math.sin(inc);
+                    const mz = Math.sin(ang) * gm.orbitKm * Math.cos(inc);
+                    gm.mesh.position.set(mx, my, mz);
+                    if (gm.dotSprite) {
+                        gm.dotSprite.position.set(mx, my, mz);
+                        if (typeof camera !== 'undefined') {
+                            const worldMoonPos = jupiterGroup.position.clone().add(gm.mesh.position);
+                            const distCam = camera.position.distanceTo(worldMoonPos);
+                            const dotSize = Math.max(gm.rKm * 5.0, Math.min(distCam * 0.024, gm.orbitKm * 0.18));
+                            gm.dotSprite.scale.set(dotSize, dotSize, 1.0);
+                        }
+                    }
                 });
             }
         }
         if (typeof saturnGroup !== 'undefined') {
             saturnGroup.position.copy(getSaturnSunPosition(simTime));
-            if (effectiveDt > 0 && typeof saturnMesh !== 'undefined') {
-                saturnMesh.rotation.y += (2 * Math.PI / (0.444 * 86400)) * effectiveDt;
+            if (effectiveDt > 0 && typeof saturn !== 'undefined') {
+                saturn.rotation.y += (2 * Math.PI / (0.444 * 86400)) * effectiveDt;
             }
             if (typeof saturnMoons !== 'undefined') {
                 saturnMoons.forEach(sm => {
                     const ang = sm.phase + (2 * Math.PI * simTime) / sm.periodS;
-                    sm.mesh.position.set(Math.cos(ang) * sm.rKm, 0, Math.sin(ang) * sm.rKm);
+                    const inc = sm.incRad || 0.04;
+                    const mx = Math.cos(ang) * sm.orbitKm;
+                    const my = Math.sin(ang) * sm.orbitKm * Math.sin(inc);
+                    const mz = Math.sin(ang) * sm.orbitKm * Math.cos(inc);
+                    sm.mesh.position.set(mx, my, mz);
+                    if (sm.dotSprite) {
+                        sm.dotSprite.position.set(mx, my, mz);
+                        if (typeof camera !== 'undefined') {
+                            const worldMoonPos = saturnGroup.position.clone().add(sm.mesh.position);
+                            const distCam = camera.position.distanceTo(worldMoonPos);
+                            const dotSize = Math.max(sm.rKm * 5.0, Math.min(distCam * 0.024, sm.orbitKm * 0.18));
+                            sm.dotSprite.scale.set(dotSize, dotSize, 1.0);
+                        }
+                    }
                 });
             }
         }
         if (typeof uranusGroup !== 'undefined') {
             uranusGroup.position.copy(getUranusSunPosition(simTime));
-            if (effectiveDt > 0 && typeof uranusMesh !== 'undefined') {
-                uranusMesh.rotation.y -= (2 * Math.PI / (0.718 * 86400)) * effectiveDt;
+            if (effectiveDt > 0 && typeof uranus !== 'undefined') {
+                uranus.rotation.y -= (2 * Math.PI / (0.718 * 86400)) * effectiveDt;
             }
         }
         if (typeof neptuneGroup !== 'undefined') {
             neptuneGroup.position.copy(getNeptuneSunPosition(simTime));
-            if (effectiveDt > 0 && typeof neptuneMesh !== 'undefined') {
-                neptuneMesh.rotation.y += (2 * Math.PI / (0.671 * 86400)) * effectiveDt;
+            if (effectiveDt > 0 && typeof neptune !== 'undefined') {
+                neptune.rotation.y += (2 * Math.PI / (0.671 * 86400)) * effectiveDt;
             }
             if (typeof tritonMesh !== 'undefined') {
                 const tAng = 0.8 + (2 * Math.PI * simTime) / (5.877 * 86400);
-                tritonMesh.position.set(Math.cos(tAng) * 354759, Math.sin(tAng) * 65000, Math.sin(tAng) * 354759);
+                tritonMesh.position.set(
+                    Math.cos(tAng) * 354759,
+                    Math.sin(tAng) * 354759 * Math.sin(0.4),
+                    Math.sin(tAng) * 354759 * Math.cos(0.4)
+                );
             }
         }
         if (typeof plutoGroup !== 'undefined') {
             plutoGroup.position.copy(getPlutoSunPosition(simTime));
             if (typeof charonMesh !== 'undefined') {
                 const cAng = 1.5 + (2 * Math.PI * simTime) / (6.387 * 86400);
-                charonMesh.position.set(Math.cos(cAng) * 19591, 0, Math.sin(cAng) * 19591);
+                charonMesh.position.set(
+                    Math.cos(cAng) * 19591,
+                    Math.sin(cAng) * 19591 * Math.sin(0.1),
+                    Math.sin(cAng) * 19591 * Math.cos(0.1)
+                );
             }
+        }
+        if (typeof starfieldPoints !== 'undefined' && starfieldPoints && starfieldPoints.visible) {
+            starfieldPoints.rotation.y += wallDt * 0.0022;
+            starfieldPoints.rotation.x += wallDt * 0.0004;
         }
         if (typeof halleyGroup !== 'undefined') {
             const hPos = getHalleySunPosition(simTime);
@@ -12347,7 +12475,7 @@
                 }
             } else if (cameraFocusMode === 'Jupiter') {
                 if (controls && typeof jupiterGroup !== 'undefined') {
-                    controls.minDistance = 75000.0;
+                    controls.minDistance = R_JUPITER_KM * 1.15;
                     const prevTarget = controls.target.clone();
                     controls.target.copy(jupiterGroup.position);
                     const delta = jupiterGroup.position.clone().sub(prevTarget);
@@ -12355,7 +12483,7 @@
                 }
             } else if (cameraFocusMode === 'Saturn') {
                 if (controls && typeof saturnGroup !== 'undefined') {
-                    controls.minDistance = 65000.0;
+                    controls.minDistance = R_SATURN_KM * 1.25;
                     const prevTarget = controls.target.clone();
                     controls.target.copy(saturnGroup.position);
                     const delta = saturnGroup.position.clone().sub(prevTarget);
@@ -14576,61 +14704,17 @@
             fleetGroup.add(lbl);
           });
 
-          // 5. Jupiter & Saturn Visible Moon Dots + Orbital Rings, and Bright Mars Orbital Path
-          const planetMoonActors = [];
-          function attachMoons(planetObj, moonDefs) {
-            if (!planetObj) return;
-            moonDefs.forEach(md => {
-              const pts = [];
-              for (let k = 0; k <= 72; k++) {
-                const a = (k / 72) * Math.PI * 2;
-                pts.push(new THREE.Vector3(md.r * Math.cos(a), 0, md.r * Math.sin(a)));
-              }
-              const ring = new THREE.Line(
-                new THREE.BufferGeometry().setFromPoints(pts),
-                new THREE.LineBasicMaterial({ color: md.color, transparent: true, opacity: 0.65 })
-              );
-              planetObj.add(ring);
-              const dot = new THREE.Mesh(
-                new THREE.SphereGeometry(md.size, 12, 12),
-                new THREE.MeshBasicMaterial({ color: md.color })
-              );
-              planetObj.add(dot);
-              planetMoonActors.push({ dot, r: md.r, nu: Math.random() * Math.PI * 2, speed: md.speed });
-            });
-          }
-          if (typeof planetMeshes !== 'undefined') {
-            if (planetMeshes.Jupiter) {
-              attachMoons(planetMeshes.Jupiter, [
-                { name: 'Io',       r: 421700,  size: 18000, color: 0xfef08a, speed: 0.014 },
-                { name: 'Europa',   r: 671100,  size: 16000, color: 0xbae6fd, speed: 0.010 },
-                { name: 'Ganymede', r: 1070400, size: 22000, color: 0xe2e8f0, speed: 0.007 },
-                { name: 'Callisto', r: 1882700, size: 20000, color: 0xcbd5e1, speed: 0.004 }
-              ]);
-            }
-            if (planetMeshes.Saturn) {
-              attachMoons(planetMeshes.Saturn, [
-                { name: 'Enceladus', r: 238000,  size: 14000, color: 0xe0f2fe, speed: 0.016 },
-                { name: 'Rhea',      r: 527100,  size: 16000, color: 0xcbd5e1, speed: 0.010 },
-                { name: 'Titan',     r: 1221870, size: 24000, color: 0xfdba74, speed: 0.005 }
-              ]);
-            }
-            if (planetMeshes.Mars && typeof sun !== 'undefined') {
-              const marsDist = planetMeshes.Mars.position.distanceTo(sun.position);
-              if (marsDist > 1000) {
-                const mPts = [];
-                for (let k = 0; k <= 180; k++) {
-                  const a = (k / 180) * Math.PI * 2;
-                  mPts.push(new THREE.Vector3(sun.position.x + marsDist * Math.cos(a), sun.position.y, sun.position.z + marsDist * Math.sin(a)));
-                }
-                const marsOrbit = new THREE.Line(
-                  new THREE.BufferGeometry().setFromPoints(mPts),
-                  new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 })
-                );
-                scene.add(marsOrbit);
-              }
-            }
-          }
+          // 5. Expose live solar system scene handles (real mars, jupiterGroup, saturnGroup, sunGroupRef, moons & starfield)
+          if (typeof galileanMoons !== 'undefined') window.galileanMoons = galileanMoons;
+          if (typeof saturnMoons !== 'undefined') window.saturnMoons = saturnMoons;
+          if (typeof marsOrbitLine !== 'undefined') window.marsOrbitLine = marsOrbitLine;
+          if (typeof mars !== 'undefined') window.mars = mars;
+          if (typeof jupiterGroup !== 'undefined') window.jupiterGroup = jupiterGroup;
+          if (typeof saturnGroup !== 'undefined') window.saturnGroup = saturnGroup;
+          if (typeof sunGroupRef !== 'undefined' && sunGroupRef) window.sun = sunGroupRef;
+          if (typeof starfieldPoints !== 'undefined') window.starfieldPoints = starfieldPoints;
+          if (typeof camera !== 'undefined') window.camera = camera;
+          if (typeof controls !== 'undefined') window.controls = controls;
 
           function animateFleet() {
             const ep = earth.position;
@@ -14646,10 +14730,6 @@
               const x0 = s.r * Math.cos(s.nu), y0 = s.r * Math.sin(s.nu);
               const y1 = y0 * Math.cos(s.incRad), z1 = y0 * Math.sin(s.incRad);
               s.m.position.set(ep.x + x0 * Math.cos(s.raan) - y1 * Math.sin(s.raan), ep.y + z1, ep.z + x0 * Math.sin(s.raan) + y1 * Math.cos(s.raan));
-            });
-            planetMoonActors.forEach(m => {
-              m.nu += m.speed;
-              m.dot.position.set(m.r * Math.cos(m.nu), 0, m.r * Math.sin(m.nu));
             });
             // Place JWST anti-sunward at L2 (between Earth and Mars orbit)
             jwstGroup.position.set(ep.x + 26000, ep.y + 1200, ep.z + 9000);

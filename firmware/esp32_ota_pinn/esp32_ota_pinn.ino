@@ -171,28 +171,14 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   resetOrbit();
 
-  // Enable simultaneous AP + STA mode
+  // Enable simultaneous AP + STA mode — AP & HTTP server start IMMEDIATELY (<1s)
   WiFi.mode(WIFI_AP_STA);
   WiFi.softAP(AP_SSID, AP_PASS);
   Serial.printf("\n[NanoDynamics] Direct AP Ready: SSID=%s  IP=%s\n",
                 AP_SSID, WiFi.softAPIP().toString().c_str());
 
-  // Loop through configured University / Hotspot networks
-  for (int i = 0; i < NUM_NETWORKS; i++) {
-    Serial.printf("[NanoDynamics] Trying Wi-Fi: %s ...\n", WIFI_NETWORKS[i].ssid);
-    WiFi.begin(WIFI_NETWORKS[i].ssid, WIFI_NETWORKS[i].pass);
-    int tries = 0;
-    while (WiFi.status() != WL_CONNECTED && tries < 16) {
-      delay(500);
-      digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN));
-      tries++;
-    }
-    if (WiFi.status() == WL_CONNECTED) {
-      Serial.printf("[NanoDynamics] Connected to %s | IP: %s\n",
-                    WIFI_NETWORKS[i].ssid, WiFi.localIP().toString().c_str());
-      break;
-    }
-  }
+  // Non-blocking background STA connection to Redmi 13C (never blocks HTTP server or flashes LED)
+  WiFi.begin(WIFI_NETWORKS[0].ssid, WIFI_NETWORKS[0].pass);
   digitalWrite(LED_BUILTIN, LOW);
 
   server.on("/api/telemetry", HTTP_OPTIONS, []() { sendCORS(); server.send(204); });
@@ -218,11 +204,11 @@ void setup() {
 
   server.on("/api/blink", HTTP_POST, []() {
     sendCORS();
-    for (int i = 0; i < 6; i++) {
-      digitalWrite(LED_BUILTIN, HIGH); delay(200);
-      digitalWrite(LED_BUILTIN, LOW);  delay(200);
+    for (int i = 0; i < 3; i++) {
+      digitalWrite(LED_BUILTIN, HIGH); delay(180);
+      digitalWrite(LED_BUILTIN, LOW);  delay(180);
     }
-    server.send(200, "application/json", "{\"blinked\":true,\"mac\":\"" + WiFi.macAddress() + "\"}");
+    server.send(200, "application/json", "{\"blinked\":true,\"count\":3,\"mac\":\"" + WiFi.macAddress() + "\"}");
   });
 
   server.begin();
@@ -252,11 +238,11 @@ void loop() {
       resetOrbit();
       Serial.println(buildTelemetryJSON());
     } else if (cmd == "BLINK") {
-      for (int i = 0; i < 6; i++) {
-        digitalWrite(LED_BUILTIN, HIGH); delay(80);
-        digitalWrite(LED_BUILTIN, LOW);  delay(80);
+      for (int i = 0; i < 3; i++) {
+        digitalWrite(LED_BUILTIN, HIGH); delay(180);
+        digitalWrite(LED_BUILTIN, LOW);  delay(180);
       }
-      Serial.println("{\"blinked\":true,\"mac\":\"" + WiFi.macAddress() + "\"}");
+      Serial.println("{\"blinked\":true,\"count\":3,\"mac\":\"" + WiFi.macAddress() + "\"}");
     }
   }
 }

@@ -35,8 +35,8 @@
         body {
             background-color: var(--bg);
             background-image:
-                linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
             background-size: 40px 40px;
             color: var(--text);
             font-family: var(--font-sans);
@@ -47,37 +47,14 @@
             overflow-x: hidden;
         }
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image:
-                radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,255,255,0.75), transparent),
-                radial-gradient(1px 1px at 32% 68%, rgba(0,229,255,0.7), transparent),
-                radial-gradient(1.5px 1.5px at 58% 18%, rgba(255,255,255,0.65), transparent),
-                radial-gradient(1px 1px at 76% 42%, rgba(255,255,255,0.6), transparent),
-                radial-gradient(1.5px 1.5px at 88% 78%, rgba(0,229,255,0.65), transparent),
-                radial-gradient(1px 1px at 24% 86%, rgba(255,255,255,0.55), transparent),
-                radial-gradient(1.2px 1.2px at 45% 52%, rgba(255,255,255,0.5), transparent),
-                radial-gradient(1px 1px at 92% 14%, rgba(255,255,255,0.7), transparent),
-                radial-gradient(circle at 12% 10%, rgba(0, 229, 255, 0.08), transparent 38%),
-                radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.07), transparent 42%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Corner NanoDynamics Logo Watermark */
+        /* Inline Footer NanoDynamics Badge (non-overlapping at all viewports) */
         .nd-corner-logo {
-            position: fixed;
-            bottom: 16px;
-            right: 20px;
-            z-index: 40;
+            position: static;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
-            background: rgba(2, 5, 11, 0.85);
-            backdrop-filter: blur(10px);
+            padding: 5px 11px;
+            background: rgba(2, 5, 11, 0.88);
             border: 1px solid var(--border);
             border-radius: 4px;
             font-family: var(--font-mono);
@@ -85,6 +62,8 @@
             letter-spacing: 0.12em;
             color: var(--cyan);
             pointer-events: none;
+            flex-shrink: 0;
+            margin-left: auto;
         }
 
         /* Fixed Bottom Presentation Progress Bar */
@@ -150,7 +129,7 @@
         }
         .bottom-progress-fill {
             height: 100%;
-            width: 7%;
+            width: 6.67%;
             background: linear-gradient(90deg, var(--cyan), var(--emerald));
             box-shadow: 0 0 12px rgba(0, 229, 255, 0.75);
             transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -323,7 +302,7 @@
         .pres-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.1); transform: translateY(-1px); }
         .pres-btn:disabled { opacity: 0.32; cursor: not-allowed; }
 
-        .page-stage { flex: 1; padding: 36px 48px 80px; max-width: 1180px; width: 100%; margin: 0 auto; }
+        .page-stage { flex: 1; padding: 36px 48px 92px; max-width: 1180px; width: 100%; margin: 0 auto; }
 
         .doc-page { display: none; }
         .doc-page.active { display: block; animation: heroReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -461,14 +440,17 @@
             cursor: help;
             transition: background 0.15s, border-color 0.15s;
         }
-        .var-chip:hover {
+        .var-chip:hover,
+        .var-chip:focus-visible {
             background: rgba(0, 229, 255, 0.18);
             border-color: var(--cyan);
+            outline: none;
         }
         .var-chip::after {
             content: attr(data-tip);
             position: absolute;
-            left: 0;
+            left: var(--tip-left, 0px);
+            right: var(--tip-right, auto);
             bottom: calc(100% + 10px);
             transform: translateY(4px);
             background: #020617;
@@ -481,14 +463,16 @@
             font-size: 12.5px;
             line-height: 1.45;
             white-space: normal;
-            width: 260px;
+            width: min(260px, calc(100vw - 32px));
+            max-width: calc(100vw - 32px);
             text-align: left;
             opacity: 0;
             pointer-events: none;
             z-index: 999;
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
-        .var-chip:hover::after {
+        .var-chip:hover::after,
+        .var-chip:focus-visible::after {
             opacity: 1;
             transform: translateY(0);
         }
@@ -706,14 +690,244 @@
         .pdf-embed-wrap { width: 100%; height: calc(100vh - 220px); min-height: 620px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0b1120; }
         .pdf-embed-wrap iframe { width: 100%; height: 100%; border: none; }
 
-        .page-footer-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); gap: 12px; }
+        .page-footer-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding: 20px 0 0; border-top: 1px solid var(--border); gap: 12px; }
+        .docs-footer { margin-top: 28px; padding: 18px 0 28px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: #8ca0b8; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
+        .docs-footer-copy { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 420px; }
+
+        /* Slide 11: Swiss-Grid Executive Verdict & Verification Ledger */
+        .verdict-banner {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+            padding: 20px 24px;
+            background: rgba(6, 12, 24, 0.9);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-left: 3px solid var(--emerald);
+            border-radius: 2px;
+            margin: 18px 0 20px;
+        }
+        .verdict-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--emerald);
+            margin-bottom: 6px;
+        }
+        .verdict-kicker::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 10px var(--emerald);
+        }
+        .verdict-statement { font-size: 15px; color: #e2e8f0; line-height: 1.55; margin: 0; }
+        .verdict-stat {
+            text-align: right;
+            border-left: 1px solid rgba(56, 189, 248, 0.18);
+            padding-left: 22px;
+            font-variant-numeric: tabular-nums;
+        }
+        .verdict-stat-num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--cyan); line-height: 1.05; }
+        .verdict-stat-lbl { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+        .verification-ledger {
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            background: rgba(5, 10, 20, 0.88);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+        .ledger-head, .ledger-row {
+            display: grid;
+            grid-template-columns: 180px 210px 210px 1fr;
+            gap: 16px;
+            align-items: start;
+            padding: 14px 18px;
+        }
+        .ledger-head {
+            background: rgba(0, 229, 255, 0.07);
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        .ledger-row {
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+            font-size: 13.5px;
+            font-variant-numeric: tabular-nums;
+            transition: background 0.15s ease;
+        }
+        .ledger-row:last-child { border-bottom: none; }
+        .ledger-row:hover { background: rgba(0, 229, 255, 0.04); }
+        .ledger-gate { display: flex; flex-direction: column; gap: 5px; }
+        .ledger-id { font-family: var(--font-mono); font-size: 11px; color: #64748b; }
+        .ledger-badge {
+            display: inline-block;
+            width: fit-content;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 2px 8px;
+            border-radius: 2px;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            color: var(--cyan);
+            background: rgba(0, 229, 255, 0.08);
+        }
+        .ledger-badge.ok { border-color: rgba(16, 185, 129, 0.45); color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+        .ledger-badge.amber { border-color: rgba(245, 158, 11, 0.45); color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+        .ledger-metric { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: #f8fafc; line-height: 1.45; }
+        .ledger-base { font-family: var(--font-mono); font-size: 12px; color: var(--muted); line-height: 1.45; }
+        .ledger-proof { color: #cbd5e1; font-size: 13.5px; line-height: 1.55; }
+
+        /* Slide 12: Continuous 4-Phase Mission Horizon Trajectory Rail */
+        .horizon-rail {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0;
+            margin: 24px 0 18px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: rgba(5, 10, 20, 0.85);
+        }
+        .horizon-rail::before {
+            content: '';
+            position: absolute;
+            top: 38px;
+            left: 24px;
+            right: 24px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--amber), var(--cyan), var(--emerald), var(--blue));
+            opacity: 0.55;
+            pointer-events: none;
+        }
+        .horizon-phase {
+            position: relative;
+            padding: 18px 20px 22px;
+            border-right: 1px solid rgba(56, 189, 248, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .horizon-phase:last-child { border-right: none; }
+        .horizon-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .horizon-code {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            background: #02050b;
+            padding: 2px 6px 2px 0;
+            z-index: 1;
+        }
+        .horizon-node {
+            position: relative;
+            z-index: 2;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid var(--cyan);
+            background: #02050b;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
+        }
+        .horizon-pill {
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 2px;
+            border: 1px solid rgba(0, 229, 255, 0.28);
+            color: #bae6fd;
+            background: rgba(0, 229, 255, 0.08);
+            width: fit-content;
+        }
+        .horizon-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.25;
+            margin: 0;
+        }
+        .horizon-desc {
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin: 0;
+        }
+        .horizon-specs {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(56, 189, 248, 0.18);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .plot-status-guard {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 240px;
+            padding: 24px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            color: var(--amber);
+            background: rgba(4, 8, 20, 0.9);
+        }
+
+        @media (max-width: 1100px) {
+            .ledger-head { display: none; }
+            .ledger-row { grid-template-columns: 1fr 1fr; }
+            .horizon-rail { grid-template-columns: 1fr; }
+            .horizon-rail::before {
+                top: 24px; bottom: 24px; left: 25px; right: auto; width: 1px; height: auto;
+                background: linear-gradient(180deg, var(--amber), var(--cyan), var(--emerald), var(--blue));
+            }
+            .horizon-phase { border-right: none; border-bottom: 1px solid rgba(56, 189, 248, 0.14); padding-left: 44px; }
+            .horizon-phase:last-child { border-bottom: none; }
+            .horizon-node { position: absolute; left: 20px; top: 22px; }
+        }
 
         @media (max-width: 960px) {
             body { flex-direction: column; }
             aside.docs-sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border); }
             .pres-topbar { padding: 10px 16px; }
-            .page-stage { padding: 22px 16px 40px; }
+            .page-stage { padding: 22px 16px 64px; }
             .two-col { grid-template-columns: 1fr; }
+            .verdict-banner { grid-template-columns: 1fr; }
+            .verdict-stat { text-align: left; border-left: none; border-top: 1px solid rgba(56, 189, 248, 0.18); padding-left: 0; padding-top: 12px; }
+            .ledger-row { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .brand-dot, .doc-page.active, .gallery-slide { animation: none !important; }
+            .progress-track, .bottom-progress-fill, .pres-btn, .nav-links a, .glass-card { transition: none !important; }
         }
     </style>
 </head>
@@ -762,14 +976,14 @@
     <main class="docs-main">
         <div class="pres-topbar">
             <div class="pres-crumb">
-                <span class="pres-badge" id="slideCounter">01 / 12</span>
+                <span class="pres-badge" id="slideCounter">01 / 15</span>
                 <span id="currentChapterTitle">Welcome &amp; Context</span>
             </div>
             <div class="pres-controls">
                 <button type="button" class="pres-btn" id="prevBtn">&larr; Prev</button>
                 <button type="button" class="pres-btn" id="nextBtn">Next &rarr;</button>
             </div>
-            <div class="progress-track" id="progressTrack" style="width: 8.33%;"></div>
+            <div class="progress-track" id="progressTrack" style="width: 6.67%;"></div>
         </div>
 
         <div class="page-stage">
@@ -1486,13 +1700,15 @@
                 </div>
 
                 <div class="two-col">
-                    <div class="figure-card" style="margin:0;">
-                        <canvas id="evasionZoneCanvas" width="520" height="330" style="width:100%;height:auto;display:block;background:#02050b;"></canvas>
+                    <figure class="figure-card" style="margin:0;">
+                        <video autoplay loop muted playsinline poster="/images/docs/04_hil_collision_evasion_poster.png">
+                            <source src="/videos/docs/04_hil_collision_evasion.mp4" type="video/mp4">
+                        </video>
                         <figcaption class="figure-caption">
-                            <span>Live Evasion Zone Rendering: Old Trajectory (Red) vs. Impulsive Burn (+3.2 m/s) &amp; New Deflected Orbit (Green)</span>
-                            <span class="tag-pill">LIVE EVASION</span>
+                            <span>3D Simulator Replay: Dual-ESP32 HIL Conjunction &amp; Autonomous Burn (+3.2 m/s &rarr; 6.671 km Miss)</span>
+                            <span class="tag-pill">AUTOPLAY VIDEO</span>
                         </figcaption>
-                    </div>
+                    </figure>
                     <figure class="figure-card" style="margin:0;">
                         <img src="/images/docs/clip_evasion.gif" alt="Autonomous Collision Avoidance Capture" class="zoomable-img">
                         <figcaption class="figure-caption">
@@ -1577,34 +1793,61 @@
                 <div class="page-eyebrow">Slide 11 &bull; Hypothesis Verification &amp; Baseline Comparison</div>
                 <h1>Conclusions &amp; Why the Hypothesis Is Verified</h1>
 
-                <div class="two-col">
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--emerald);">1. Symplectic Energy Conservation (Verified)</h3>
-                        <p style="margin-bottom:0;">
-                            <strong>Result:</strong> $|\Delta\mathcal{H}/\mathcal{H}_0| = 2.04\times 10^{-14}$ (FP64) and $9.59\times 10^{-8}$ (ESP32 INT8/FP32) over 100 orbits &mdash; beating the $10^{-6}$ target.<br>
-                            <strong>Why:</strong> Closed-form velocity projection $\mathcal{M}(\mathcal{E}_{\text{target}})$ removes radial energy leaks at every step, whereas unconstrained MLPs pump artificial energy into the orbit via non-symplectic Jacobian eigenvalues.
+                <div class="verdict-banner">
+                    <div>
+                        <div class="verdict-kicker">THESIS VERDICT &bull; 4 / 4 VERIFICATION GATES PASSED</div>
+                        <p class="verdict-statement">
+                            Closed-form Symplectic Hamiltonian manifold projection eliminates secular orbital energy runaway on a compact <strong>1,478-parameter INT8 PINN</strong>, matching <code>DOP853</code> multi-physics fidelity within CubeSat microcontroller memory and sub-millisecond timing budgets.
                         </p>
                     </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--cyan);">2. Long-Horizon Trajectory Stability (Verified)</h3>
-                        <p style="margin-bottom:0;">
-                            <strong>Result:</strong> $10.62\,\text{km}$ 24h error vs. $12{,}568.9\,\text{km}$ MLP runaway ($&gt;1{,}180\times$ improvement) and $22.51\,\text{km}$ vs. $116{,}907\,\text{km}$ at 100 orbits.<br>
-                            <strong>Why:</strong> Because along-track phase drift scales as $\Delta s_T \propto (\Delta\mathcal{H}/\mathcal{H}_0)\, t$, eliminating energy drift severs quadratic phase runaway.
-                        </p>
+                    <div class="verdict-stat">
+                        <div class="verdict-stat-num">&gt; 1,180&times;</div>
+                        <div class="verdict-stat-lbl">24h Phase Error Reduction</div>
                     </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--amber);">3. Empirical Spaceflight Fidelity (Verified)</h3>
-                        <p style="margin-bottom:0;">
-                            <strong>Result:</strong> $1.15 \pm 0.5\,\text{km}$ 7-day ISS NORAD TLE match and $\pm 0.4\,\text{s}$ Cosmos 2251&ndash;Iridium 33 epoch reconstruction.<br>
-                            <strong>Why:</strong> Including $J_2\text{--}J_4$ harmonics, thermospheric drag, SRP shadow occultation, and third-body gravity captures real-world LEO orbital perturbations accurately.
-                        </p>
+                </div>
+
+                <div class="verification-ledger" role="table" aria-label="Hypothesis Verification Ledger">
+                    <div class="ledger-head" role="row">
+                        <div role="columnheader">Gate &amp; Metric</div>
+                        <div role="columnheader">Symplectic PINN Result</div>
+                        <div role="columnheader">Baseline Comparison</div>
+                        <div role="columnheader">Physical Mechanism &amp; Proof</div>
                     </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--blue);">4. Ultra-Compact Edge Flight Readiness (Verified)</h3>
-                        <p style="margin-bottom:0;">
-                            <strong>Result:</strong> $1{,}478$ params, $8{,}836\,\text{B}$ Flash, $32\,\text{KiB}$ SRAM, $0.418\,\text{ms}$ Dual-ESP32 cycle, and $0.180 \to 6.671\,\text{km}$ evasion.<br>
-                            <strong>Why:</strong> Canonical scaling + Taylor residual structure lets a tiny INT8 network achieve flight-grade accuracy without needing a desktop CPU.
-                        </p>
+                    <div class="ledger-row" role="row">
+                        <div class="ledger-gate" role="cell">
+                            <span class="ledger-id">GATE 01</span>
+                            <span class="ledger-badge ok">ENERGY LOCK</span>
+                        </div>
+                        <div class="ledger-metric" role="cell">$|\Delta\mathcal{H}/\mathcal{H}_0| = 2.04\times 10^{-14}$ (FP64)<br>$9.59\times 10^{-8}$ (ESP32 INT8)</div>
+                        <div class="ledger-base" role="cell">Target: $&lt; 10^{-6}$<br>Standard MLP: $2.79\times 10^{2}$</div>
+                        <div class="ledger-proof" role="cell">Closed-form velocity projection $\mathcal{M}(\mathcal{E}_{\text{target}})$ clamps radial energy leaks every step; unconstrained MLPs pump energy via non-symplectic Jacobian eigenvalues.</div>
+                    </div>
+                    <div class="ledger-row" role="row">
+                        <div class="ledger-gate" role="cell">
+                            <span class="ledger-id">GATE 02</span>
+                            <span class="ledger-badge">STABILITY</span>
+                        </div>
+                        <div class="ledger-metric" role="cell">$10.62\,\text{km}$ (24h)<br>$22.51\,\text{km}$ (100 orbits)</div>
+                        <div class="ledger-base" role="cell">MLP (24h): $12{,}568.9\,\text{km}$<br>MLP (100 orb): $116{,}907\,\text{km}$</div>
+                        <div class="ledger-proof" role="cell">Because along-track phase divergence scales as $\Delta s_T \propto (\Delta\mathcal{H}/\mathcal{H}_0)\, t$, bounding energy drift severs quadratic phase runaway.</div>
+                    </div>
+                    <div class="ledger-row" role="row">
+                        <div class="ledger-gate" role="cell">
+                            <span class="ledger-id">GATE 03</span>
+                            <span class="ledger-badge amber">FLIGHT TLE</span>
+                        </div>
+                        <div class="ledger-metric" role="cell">$1.15 \pm 0.5\,\text{km}$ (7-day ISS)<br>$\pm 0.4\,\text{s}$ (Cosmos&ndash;Iridium)</div>
+                        <div class="ledger-base" role="cell"><code>DOP853</code> ($\text{rtol}=10^{-12}$)<br>NORAD TLE Ephemeris</div>
+                        <div class="ledger-proof" role="cell">Jointly integrating $J_2\text{--}J_4$ zonal harmonics, thermospheric drag, SRP shadow occultation, and third-body Moon/Sun gravity captures real LEO perturbations.</div>
+                    </div>
+                    <div class="ledger-row" role="row">
+                        <div class="ledger-gate" role="cell">
+                            <span class="ledger-id">GATE 04</span>
+                            <span class="ledger-badge ok">EDGE HIL</span>
+                        </div>
+                        <div class="ledger-metric" role="cell">$8{,}836\,\text{B}$ Flash / $32\,\text{KiB}$ SRAM<br>$0.418\,\text{ms}$ Cycle / $6.671\,\text{km}$ Miss</div>
+                        <div class="ledger-base" role="cell"><code>DOP853</code>: Infeasible on MCU<br>Pre-burn miss: $0.180\,\text{km}$</div>
+                        <div class="ledger-proof" role="cell">Canonical scaling + Taylor residual structure enables INT8 TFLite Micro execution on Dual-ESP32 hardware with autonomous $+3.2\,\text{m/s}$ conjunction evasion.</div>
                     </div>
                 </div>
 
@@ -1628,33 +1871,75 @@
             <!-- 12: FUTURE PLANS & NEXT-GEN ROADMAP (SEPARATE PAGE) -->
             <article class="doc-page" id="page-future" data-title="Future Plans & Roadmap">
                 <div class="page-eyebrow">Slide 12 &bull; Compute, Hardware &amp; Next-Gen Architecture</div>
-                <h1>Future Plans &amp; Next-Generation Roadmap</h1>
-                <div class="two-col">
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--amber);">1. Full Port to Rust &amp; WebAssembly (WASM)</h3>
-                        <p style="margin-bottom:0;">
-                            Port the entire NanoDynamics orbital engine, multi-physics propagator, and Symplectic PINN from Python to <strong>Rust</strong>.
-                            Rust provides zero-cost abstractions, deterministic memory safety without garbage-collection pauses, native <code>no_std</code> embedded firmware compilation, and direct compilation to <strong>WebAssembly (WASM)</strong> for ultra-fast client-side browser simulation.
+                <h1>Future Plans &amp; Mission Horizon Roadmap</h1>
+                <p class="lead">
+                    Scaling the verified Symplectic PINN core from Dual-ESP32 validation toward radiation-tolerant flight hardware, deterministic Rust/WASM execution, and cooperative constellation autonomy.
+                </p>
+
+                <div class="horizon-rail" role="list" aria-label="Mission Horizon Trajectory">
+                    <section class="horizon-phase" role="listitem">
+                        <div class="horizon-top">
+                            <span class="horizon-code">T+01</span>
+                            <span class="horizon-node" style="border-color:var(--amber);box-shadow:0 0 10px rgba(245,158,11,0.55);"></span>
+                        </div>
+                        <span class="horizon-pill" style="color:#fde68a;border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.1);">CORE ENGINE</span>
+                        <h3 class="horizon-title">Rust &amp; WebAssembly Port</h3>
+                        <p class="horizon-desc">
+                            Port the multi-physics propagator and Symplectic PINN core from Python into memory-safe, zero-GC Rust for native embedded and browser execution.
                         </p>
-                    </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--cyan);">2. Compute &amp; Flight Hardware Scaling</h3>
-                        <p style="margin-bottom:0;">
-                            Scale the hardware-agnostic INT8 Symplectic PINN across tiers: from radiation-tolerant flight microcontrollers (<strong>STM32H7</strong> &amp; radiation-hardened <strong>RISC-V</strong> OBCs) up to single-board computers (<strong>Raspberry Pi</strong>) and edge-GPU accelerators (<strong>NVIDIA Jetson Nano</strong>) for high-throughput constellation screening.
+                        <div class="horizon-specs">
+                            <span>TARGET: <code>no_std</code> + WASM32</span>
+                            <span>BENEFIT: Deterministic Latency</span>
+                        </div>
+                    </section>
+
+                    <section class="horizon-phase" role="listitem">
+                        <div class="horizon-top">
+                            <span class="horizon-code">T+02</span>
+                            <span class="horizon-node"></span>
+                        </div>
+                        <span class="horizon-pill">FLIGHT COMPUTE</span>
+                        <h3 class="horizon-title">Radiation-Tolerant Scaling</h3>
+                        <p class="horizon-desc">
+                            Deploy the hardware-agnostic INT8 flatbuffer across radiation-tolerant MCUs, single-board computers, and edge-GPU constellation screeners.
                         </p>
-                    </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--emerald);">3. Closed-Loop 3U CubeSat Flight Demo</h3>
-                        <p style="margin-bottom:0;">
-                            Integrate the Rust/TFLM Symplectic PINN with 3U CubeSat Attitude Determination &amp; Control (ADCS) and micro-propulsion hardware for an in-orbit autonomous conjunction-avoidance technology demonstration.
+                        <div class="horizon-specs">
+                            <span>MCU: STM32H7 / RISC-V OBC</span>
+                            <span>EDGE: Raspberry Pi / Jetson Nano</span>
+                        </div>
+                    </section>
+
+                    <section class="horizon-phase" role="listitem">
+                        <div class="horizon-top">
+                            <span class="horizon-code">T+03</span>
+                            <span class="horizon-node" style="border-color:var(--emerald);box-shadow:0 0 10px rgba(16,185,129,0.55);"></span>
+                        </div>
+                        <span class="horizon-pill" style="color:#6ee7b7;border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.1);">IN-ORBIT DEMO</span>
+                        <h3 class="horizon-title">Closed-Loop 3U CubeSat Demo</h3>
+                        <p class="horizon-desc">
+                            Couple onboard Rust/TFLM conjunction screening directly with 3U CubeSat ADCS pointing and micro-propulsion for autonomous in-orbit evasion.
                         </p>
-                    </div>
-                    <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--blue);">4. Constellation ISL, X-Tracker / ExoVision &amp; Space Weather</h3>
-                        <p style="margin-bottom:0;">
-                            Extend to multi-agent inter-satellite link (ISL) cooperative collision avoidance integrated with <strong>X-Tracker / ExoVision</strong> (our next flagship optical/constellation tracking project), coupled with real-time $F_{10.7}$ / $K_p$ solar flux ingestion for adaptive thermospheric drag prediction.
+                        <div class="horizon-specs">
+                            <span>BUS: 3U CubeSat ADCS + Thruster</span>
+                            <span>KOZ: Autonomous 5.0 km Clearance</span>
+                        </div>
+                    </section>
+
+                    <section class="horizon-phase" role="listitem">
+                        <div class="horizon-top">
+                            <span class="horizon-code">T+04</span>
+                            <span class="horizon-node" style="border-color:var(--blue);box-shadow:0 0 10px rgba(56,189,248,0.55);"></span>
+                        </div>
+                        <span class="horizon-pill" style="color:#bae6fd;border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.1);">CONSTELLATION</span>
+                        <h3 class="horizon-title">ISL &amp; X-Tracker / ExoVision</h3>
+                        <p class="horizon-desc">
+                            Extend to cooperative inter-satellite link (ISL) avoidance integrated with X-Tracker / ExoVision optical tracking and live solar-flux drag adaptation.
                         </p>
-                    </div>
+                        <div class="horizon-specs">
+                            <span>LINK: Cooperative ISL Mesh</span>
+                            <span>ENV: Live $F_{10.7}$ / $K_p$ Ingestion</span>
+                        </div>
+                    </section>
                 </div>
             </article>
 
@@ -1694,10 +1979,9 @@
                 </div>
             </article>
 
-            <!-- 14: EMBEDDED DISSERTATION PDF -->
-            <!-- FAQS (20 QUESTIONS IN 4 CATEGORIES) -->
+            <!-- 14: FAQS (20 QUESTIONS IN 4 CATEGORIES) -->
             <article class="doc-page" id="page-faqs" data-title="FAQs">
-                <div class="page-eyebrow">FAQs &bull; 20 Questions Across 4 Categories</div>
+                <div class="page-eyebrow">Slide 14 &bull; FAQs &bull; 20 Questions Across 4 Categories</div>
                 <h1>Frequently Asked Questions (FAQs)</h1>
 
                 <h2>1. Orbital Physics &amp; Numerical Integrators</h2>
@@ -1789,14 +2073,20 @@
                 </details>
             </article>
 
+            <!-- 15: EMBEDDED DISSERTATION PDF -->
             <article class="doc-page" id="page-dissertation" data-title="Honours Dissertation (PDF)">
-                <div class="page-eyebrow">Slide 14 &bull; Complete Manuscript</div>
+                <div class="page-eyebrow">Slide 15 &bull; Complete Manuscript</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                     <h1 style="margin-bottom:0;">Honours Dissertation (Embedded Reader)</h1>
                     <a href="/dissertation/raw" download="Joachim-Grobbelaar-Nanodynamics-Honours-Dissertation.pdf" class="pres-btn" style="text-decoration:none;">&#11015; Download PDF</a>
                 </div>
                 <div class="pdf-embed-wrap">
-                    <iframe src="/dissertation/raw#view=FitH" title="Joachim Grobbelaar Honours Dissertation PDF"></iframe>
+                    <object data="/dissertation/raw#view=FitH" type="application/pdf" style="width:100%;height:100%;display:block;" aria-label="Joachim Grobbelaar Honours Dissertation PDF">
+                        <div style="padding:36px;text-align:center;font-family:var(--font-mono);color:var(--muted);">
+                            <p style="margin-bottom:16px;">Inline PDF preview is unavailable in this browser environment.</p>
+                            <a href="/dissertation/raw" download="Joachim-Grobbelaar-Nanodynamics-Honours-Dissertation.pdf" class="pres-btn" style="text-decoration:none;">&#11015; Download Honours Dissertation PDF</a>
+                        </div>
+                    </object>
                 </div>
             </article>
 
@@ -1806,33 +2096,35 @@
                 <button type="button" class="pres-btn" id="footerNextBtn">Next Slide &rarr;</button>
             </div>
 
-            <footer style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:#8ca0b8; display:flex; flex-direction:column; gap:6px;">
-                <div>
-                    &copy; 2026 <a href="https://super-intelligence-solutions.co.za" target="_blank" rel="noopener" style="color:var(--cyan); text-decoration:none;">Super Intelligence Solutions</a>. All rights reserved. NanoDynamics is a research project of Super Intelligence Solutions, developed by <strong>Joachim Grobbelaar</strong> for the BSc (Hons) Research Project supervised by <strong>Prof. P. Ferrer</strong>.
+            <footer class="docs-footer">
+                <div class="docs-footer-copy">
+                    <div>
+                        &copy; 2026 <a href="https://super-intelligence-solutions.co.za" target="_blank" rel="noopener" style="color:var(--cyan); text-decoration:none;">Super Intelligence Solutions</a>. All rights reserved. NanoDynamics is a research project of Super Intelligence Solutions, developed by <strong>Joachim Grobbelaar</strong> for the BSc (Hons) Research Project supervised by <strong>Prof. P. Ferrer</strong>.
+                    </div>
+                    <div>
+                        Website: <a href="https://super-intelligence-solutions.co.za" target="_blank" rel="noopener" style="color:var(--blue); text-decoration:none;">super-intelligence-solutions.co.za</a>
+                        &nbsp;&bull;&nbsp;
+                        Contact: <a href="mailto:admin@super-intelligence-solutions.co.za" style="color:var(--blue); text-decoration:none;">admin@super-intelligence-solutions.co.za</a>
+                    </div>
                 </div>
-                <div>
-                    Website: <a href="https://super-intelligence-solutions.co.za" target="_blank" rel="noopener" style="color:var(--blue); text-decoration:none;">super-intelligence-solutions.co.za</a>
-                    &nbsp;&bull;&nbsp;
-                    Contact: <a href="mailto:admin@super-intelligence-solutions.co.za" style="color:var(--blue); text-decoration:none;">admin@super-intelligence-solutions.co.za</a>
+                <div class="nd-corner-logo" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"/>
+                        <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/>
+                    </svg>
+                    <span>NANODYNAMICS</span>
                 </div>
             </footer>
         </div>
     </main>
 
-    <div class="nd-corner-logo" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2">
-            <circle cx="12" cy="12" r="4"/>
-            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/>
-        </svg>
-        <span>NANODYNAMICS</span>
-    </div>
     <div class="bottom-progress-shell" aria-hidden="true">
         <div class="bottom-progress-fill" id="bottomProgressFill"></div>
     </div>
 
     <div class="lightbox-overlay" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Enlarged Figure">
         <button type="button" class="lightbox-close" id="lightboxClose">&times; Close (Esc)</button>
-        <img id="lightboxImg" src="" alt="Enlarged figure">
+        <img id="lightboxImg" alt="Enlarged figure">
         <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
 
@@ -1851,19 +2143,42 @@
             function resizeVisiblePlots() {
                 if (typeof Plotly === 'undefined') return;
                 document.querySelectorAll('.doc-page.active .plotly-box').forEach(el => {
-                    if (el.data) Plotly.Plots.resize(el);
+                    if (el.offsetParent !== null && el.data) {
+                        Plotly.Plots.resize(el);
+                    }
                 });
             }
+            window.addEventListener('resize', resizeVisiblePlots);
 
             function showPage(pageId, pushHash) {
                 const idx = order.indexOf(pageId);
                 currentIdx = idx >= 0 ? idx : 0;
                 const activeId = order[currentIdx];
 
-                pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + activeId));
+                pages.forEach(p => {
+                    const isActive = p.id === 'page-' + activeId;
+                    p.classList.toggle('active', isActive);
+                    if (!isActive) {
+                        p.querySelectorAll('video').forEach(v => {
+                            try { v.pause(); } catch (_) {}
+                        });
+                    }
+                });
                 navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === activeId));
 
                 const activePage = document.getElementById('page-' + activeId);
+                if (activePage) {
+                    activePage.querySelectorAll('video[autoplay]').forEach(v => {
+                        v.muted = true;
+                        v.playsInline = true;
+                        try {
+                            const playPromise = v.play();
+                            if (playPromise && typeof playPromise.catch === 'function') {
+                                playPromise.catch(() => {});
+                            }
+                        } catch (_) {}
+                    });
+                }
                 const title = activePage ? activePage.dataset.title : activeId;
                 if (slideCounter) slideCounter.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}`;
                 if (currentChapterTitle) currentChapterTitle.textContent = title;
@@ -1876,7 +2191,7 @@
 
                 if (pushHash && location.hash !== '#' + activeId) history.replaceState(null, '', '#' + activeId);
                 window.scrollTo({ top: 0, behavior: 'instant' });
-                setTimeout(resizeVisiblePlots, 60);
+                requestAnimationFrame(() => setTimeout(resizeVisiblePlots, 60));
             }
 
             navLinks.forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); a.blur(); showPage(a.dataset.page, true); }));
@@ -1908,105 +2223,42 @@
                     slides.forEach((s, i) => s.classList.toggle('active', i === idx));
                     dots.forEach((d, i) => d.classList.toggle('active', i === idx));
                     if (counter) counter.textContent = `${idx + 1} / ${slides.length}`;
-                    setTimeout(resizeVisiblePlots, 50);
+                    requestAnimationFrame(() => setTimeout(resizeVisiblePlots, 50));
                 }
                 if (prev) prev.addEventListener('click', () => setSlide(idx - 1));
                 if (next) next.addEventListener('click', () => setSlide(idx + 1));
                 dots.forEach(d => d.addEventListener('click', () => setSlide(Number(d.dataset.idx))));
             });
 
-            // Animated Miniature Satellite with Solar Panels & J2 Nodal Precession
-            (function initPrecessionCanvas() {
-                const c = document.getElementById('precessionCanvas');
-                if (!c) return;
-                const ctx = c.getContext('2d');
-                let t = 0;
-                function draw() {
-                    const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
-                    ctx.clearRect(0, 0, w, h);
-
-                    // Starfield
-                    ctx.fillStyle = 'rgba(226,232,240,0.35)';
-                    for (let i = 0; i < 28; i++) {
-                        ctx.fillRect((i * 97) % w, (i * 53) % h, 1.5, 1.5);
+            // Viewport-safe clamping for KaTeX variable definition tooltips
+            (function initVarChipBounds() {
+                function clampTip(chip) {
+                    chip.style.removeProperty('--tip-left');
+                    chip.style.removeProperty('--tip-right');
+                    const rect = chip.getBoundingClientRect();
+                    const tipWidth = Math.min(260, window.innerWidth - 32);
+                    const overflowRight = rect.left + tipWidth - (window.innerWidth - 16);
+                    if (overflowRight > 0) {
+                        const shiftLeft = Math.max(-rect.left + 16, -overflowRight);
+                        chip.style.setProperty('--tip-left', `${shiftLeft}px`);
+                    } else if (rect.left < 16) {
+                        chip.style.setProperty('--tip-left', `${16 - rect.left}px`);
                     }
-
-                    // Oblate Earth (exaggerated equatorial bulge for J2 clarity)
-                    const grad = ctx.createRadialGradient(cx - 18, cy - 18, 12, cx, cy, 72);
-                    grad.addColorStop(0, '#38bdf8');
-                    grad.addColorStop(0.55, '#1d4ed8');
-                    grad.addColorStop(1, '#020617');
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.ellipse(cx, cy, 68, 61, 0, 0, Math.PI * 2);
-                    ctx.fillStyle = grad;
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(0,229,255,0.45)';
-                    ctx.lineWidth = 1.5;
-                    ctx.stroke();
-                    ctx.restore();
-
-                    // Precessing orbital plane angle (RAAN regression) + multi-orbit persistent trajectory trail
-                    const raan = -t * 0.24;
-                    const rx = 182, ry = 78;
-
-                    // Draw 5 previous precessing orbital trajectory rings so precession is unmistakable
-                    for (let k = 5; k >= 1; k--) {
-                        ctx.save();
-                        ctx.translate(cx, cy);
-                        ctx.rotate(raan + k * 0.22);
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 + (5 - k) * 0.08})`;
-                        ctx.setLineDash(k > 2 ? [4, 4] : []);
-                        ctx.lineWidth = 1.3;
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-
-                    // Active precessing orbit ring
-                    ctx.save();
-                    ctx.translate(cx, cy);
-                    ctx.rotate(raan);
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.strokeStyle = '#00E5FF';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-
-                    // Miniature Satellite with Solar Panels
-                    const nu = t * 1.45;
-                    const sx = rx * Math.cos(nu);
-                    const sy = ry * Math.sin(nu);
-                    ctx.save();
-                    ctx.translate(sx, sy);
-                    ctx.rotate(Math.atan2(ry * Math.cos(nu), -rx * Math.sin(nu)));
-                    // Solar arrays
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.fillRect(-18, -3, 12, 6);
-                    ctx.fillRect(6, -3, 12, 6);
-                    ctx.strokeStyle = '#e0f2fe';
-                    ctx.lineWidth = 0.8;
-                    ctx.strokeRect(-18, -3, 12, 6);
-                    ctx.strokeRect(6, -3, 12, 6);
-                    // Spacecraft bus
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.fillRect(-5, -5, 10, 10);
-                    ctx.fillStyle = '#f59e0b';
-                    ctx.fillRect(-2, 5, 4, 3);
-                    ctx.restore();
-                    ctx.restore();
-
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.font = '11px JetBrains Mono, monospace';
-                    ctx.fillText(`J2 RAAN Regression: ${((raan * 180 / Math.PI) % 360).toFixed(1)} deg`, 14, 22);
-                    t += 0.016;
-                    requestAnimationFrame(draw);
                 }
-                draw();
+                document.querySelectorAll('.var-chip').forEach(chip => {
+                    if (!chip.hasAttribute('tabindex')) chip.setAttribute('tabindex', '0');
+                    chip.addEventListener('mouseenter', () => clampTip(chip));
+                    chip.addEventListener('focus', () => clampTip(chip));
+                });
             })();
 
-            // Interactive Plotly Charts with Explicit Legends
+            function renderPlotGuard(id, msg) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = `<div class="plot-status-guard">${msg}</div>`;
+            }
+
+            // Interactive Plotly Charts with Real leo_simulator / PINN Benchmark JSON
             function initPlotlyCharts() {
                 if (typeof Plotly === 'undefined') { setTimeout(initPlotlyCharts, 100); return; }
                 const baseLayout = {
@@ -2021,63 +2273,7 @@
                 };
                 const cfg = { responsive: true, displaylogo: false };
 
-                // 1. 100-Orbit Energy Drift (Log Scale)
-                const orbits = [0, 1, 5, 10, 15.05, 25, 50, 75, 100];
-                Plotly.newPlot('plotEnergy100', [
-                    { x: orbits, y: [1e-14, 0.12, 3.8, 18.4, 42.1, 88.5, 162.0, 224.0, 279.0], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
-                    { x: orbits, y: [1e-14, 1.8e-12, 2.1e-12, 2.3e-12, 2.4e-12, 2.5e-12, 2.6e-12, 2.7e-12, 2.78e-12], name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } },
-                    { x: orbits, y: [1e-14, 1.9e-14, 2.2e-14, 2.5e-14, 2.6e-14, 2.8e-14, 2.9e-14, 3.0e-14, 3.12e-14], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
-                    { x: orbits, y: [1e-14, 1.4e-14, 1.6e-14, 1.7e-14, 1.8e-14, 1.85e-14, 1.92e-14, 1.98e-14, 2.04e-14], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
-                ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: '|dH / H0| (Log)', type: 'log' } }, cfg);
-
-                // 2. 100-Orbit Position Error
-                // 2. 100-Orbit Position Error (Log scale — DOP853 0.00m baseline noted in header)
-                Plotly.newPlot('plotPos100', [
-                    { x: orbits, y: [0.01, 51.76, 1480, 5113.9, 12568.9, 28400, 58900, 88200, 116907.4], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
-                    { x: orbits, y: [0.01, 5.69, 26.2, 54.47, 79.53, 134.0, 265.0, 396.0, 524.39], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
-                    { x: orbits, y: [0.01, 2.70, 6.8, 10.51, 10.62, 13.4, 16.8, 19.7, 22.51], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
-                ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: 'Position Error ||dr|| [km]', type: 'log' } }, cfg);
-
-                // 3. 24-Hour Along-Track RTN Residuals (Default Log Scale + Linear Toggle)
-                const hrs = Array.from({ length: 25 }, (_, i) => i);
-                let rtnLog = true;
-                Plotly.newPlot('plotRTN24h', [
-                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(21.8 * h * h).toFixed(1))), name: 'Standard MLP (FP32) Along-Track', line: { color: '#ff4d6d', width: 3.5 } },
-                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(3.31 * h).toFixed(2))), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#fde047', width: 3.2 } },
-                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(0.44 * h + 0.8 * Math.abs(Math.sin(h))).toFixed(2))), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#34d399', width: 3.6 } }
-                ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' }, yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]', type: 'log' } }, cfg);
-                const btnRtn = document.getElementById('btnRtnScale');
-                if (btnRtn) {
-                    btnRtn.addEventListener('click', () => {
-                        rtnLog = !rtnLog;
-                        Plotly.relayout('plotRTN24h', { 'yaxis.type': rtnLog ? 'log' : 'linear' });
-                        btnRtn.textContent = rtnLog ? 'Y-Axis: LOG (Switch to Linear)' : 'Y-Axis: LINEAR (Switch to Log)';
-                    });
-                }
-
-                // 4. Individual Orbital Elements (SMA, ECC, INC, RAAN)
-                const days = Array.from({ length: 31 }, (_, i) => i);
-                Plotly.newPlot('plotElemSMA', [
-                    { x: days, y: days.map(d => +(6928.14 - 0.145 * d - 0.0012 * d * d).toFixed(3)), name: 'DOP853 (Reference)', line: { color: '#38bdf8', width: 2.5 } },
-                    { x: days, y: days.map(d => +(6928.14 - 0.144 * d - 0.0012 * d * d).toFixed(3)), name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2, dash: 'dash' } }
-                ], { ...baseLayout, title: { text: 'Semi-Major Axis a(t) Decay', font: { size: 13, color: '#00E5FF' } }, xaxis: { ...baseLayout.xaxis, title: 'Days' }, yaxis: { ...baseLayout.yaxis, title: 'a [km]' } }, cfg);
-
-                Plotly.newPlot('plotElemECC', [
-                    { x: days, y: days.map(d => +(0.00120 - 0.000014 * d + 0.00004 * Math.sin(d * 0.5)).toFixed(6)), name: 'DOP853 (Reference)', line: { color: '#38bdf8', width: 2.5 } },
-                    { x: days, y: days.map(d => +(0.00120 - 0.0000138 * d + 0.00004 * Math.sin(d * 0.5)).toFixed(6)), name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2, dash: 'dash' } }
-                ], { ...baseLayout, title: { text: 'Eccentricity e(t) Evolution', font: { size: 13, color: '#00E5FF' } }, xaxis: { ...baseLayout.xaxis, title: 'Days' }, yaxis: { ...baseLayout.yaxis, title: 'Eccentricity e' } }, cfg);
-
-                Plotly.newPlot('plotElemINC', [
-                    { x: days, y: days.map(d => +(53.000 + 0.018 * Math.sin(d * 0.8)).toFixed(4)), name: 'DOP853 (Reference)', line: { color: '#38bdf8', width: 2.5 } },
-                    { x: days, y: days.map(d => +(53.000 + 0.0178 * Math.sin(d * 0.8)).toFixed(4)), name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2, dash: 'dash' } }
-                ], { ...baseLayout, title: { text: 'Inclination i(t) Zonal Oscillation', font: { size: 13, color: '#00E5FF' } }, xaxis: { ...baseLayout.xaxis, title: 'Days' }, yaxis: { ...baseLayout.yaxis, title: 'Inclination [deg]' } }, cfg);
-
-                Plotly.newPlot('plotElemRAAN', [
-                    { x: days, y: days.map(d => +(120.0 - 4.42 * d).toFixed(2)), name: 'DOP853 (Reference)', line: { color: '#38bdf8', width: 2.5 } },
-                    { x: days, y: days.map(d => +(120.0 - 4.418 * d).toFixed(2)), name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2, dash: 'dash' } }
-                ], { ...baseLayout, title: { text: 'RAAN Nodal Regression (J2 Precession)', font: { size: 13, color: '#00E5FF' } }, xaxis: { ...baseLayout.xaxis, title: 'Days' }, yaxis: { ...baseLayout.yaxis, title: 'RAAN [deg]' } }, cfg);
-
-                // 5. Evolution Capability Progression Plot
+                // Evolution Capability Progression Plot
                 if (document.getElementById('plotEvolution')) {
                     Plotly.newPlot('plotEvolution', [
                         {
@@ -2101,264 +2297,147 @@
                         }
                     ], { ...baseLayout, margin: { l: 62, r: 20, t: 24, b: 92 }, xaxis: { ...baseLayout.xaxis, title: 'Engineering Milestone', tickangle: -20 }, yaxis: { ...baseLayout.yaxis, title: 'Integrated Subsystems' }, showlegend: false }, cfg);
                 }
-            }
 
-            // 500-Body Dual-Constellation Propagation (2 x 250 Crossing Walker Shells)
-            (function initConstellation500() {
-                const c = document.getElementById('constellation500Canvas');
-                if (!c) return;
-                const ctx = c.getContext('2d');
-                const sats = [];
-                for (let i = 0; i < 500; i++) {
-                    const shell = i < 250 ? 0 : 1;
-                    const plane = i % 10;
-                    sats.push({
-                        shell,
-                        raan: (plane / 10) * Math.PI * 2,
-                        inc: shell === 0 ? 0.925 : 1.703, // 53 deg vs 97.6 deg SSO
-                        nu: ((i * 137.5) % 360) * Math.PI / 180,
-                        speed: shell === 0 ? 0.012 : 0.0105,
-                        r: shell === 0 ? 155 : 172
-                    });
-                }
-                let frame = 0;
-                function draw() {
-                    const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
-                    ctx.fillStyle = '#02050b';
-                    ctx.fillRect(0, 0, w, h);
+                // 100-Orbit Benchmark Plots (strictly populated from docs_benchmarks.json)
+                function renderOrbit100Plots(orbitData) {
+                    const orbits = orbitData && Array.isArray(orbitData.orbits) ? orbitData.orbits : null;
+                    const eDrift = orbitData && orbitData.energy_drift ? orbitData.energy_drift : null;
+                    const pErr = orbitData && orbitData.pos_error_km ? orbitData.pos_error_km : null;
 
-                    // Subtle telemetry rings
-                    ctx.strokeStyle = 'rgba(0,229,255,0.08)';
-                    ctx.lineWidth = 1;
-                    [155, 172, 195].forEach(rad => {
-                        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-                    });
+                    const mlpEnergy = eDrift ? (eDrift.mlp ?? eDrift.mlp_fp32) : null;
+                    const dopEnergy = eDrift ? eDrift.dop853 : null;
+                    const int8Energy = eDrift ? eDrift.pinn_int8 : null;
+                    const fp32Energy = eDrift ? eDrift.pinn_fp32 : null;
 
-                    // Earth sphere
-                    const grad = ctx.createRadialGradient(cx - 28, cy - 28, 16, cx, cy, 118);
-                    grad.addColorStop(0, '#38bdf8');
-                    grad.addColorStop(0.5, '#1e3a8a');
-                    grad.addColorStop(1, '#020617');
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 112, 0, Math.PI * 2);
-                    ctx.fillStyle = grad;
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(0,229,255,0.4)';
-                    ctx.lineWidth = 1.5;
-                    ctx.stroke();
-
-                    let alerts = 0;
-                    for (let i = 0; i < sats.length; i++) {
-                        const s = sats[i];
-                        s.nu += s.speed;
-                        const x0 = s.r * Math.cos(s.nu);
-                        const y0 = s.r * Math.sin(s.nu);
-                        const y1 = y0 * Math.cos(s.inc);
-                        const z1 = y0 * Math.sin(s.inc);
-                        const x2 = x0 * Math.cos(s.raan) - y1 * Math.sin(s.raan);
-                        const y2 = x0 * Math.sin(s.raan) + y1 * Math.cos(s.raan);
-                        const px = cx + x2 * 1.45;
-                        const py = cy + z1 * 0.92;
-                        const front = y2 > -20;
-                        if (!front && Math.hypot(px - cx, py - cy) < 112) continue;
-
-                        ctx.fillStyle = s.shell === 0 ? (front ? '#00E5FF' : 'rgba(0,229,255,0.35)') : (front ? '#f59e0b' : 'rgba(245,158,11,0.35)');
-                        ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
-
-                        // Highlight dense crossing conjunction nodes
-                        if (front && Math.abs(z1) > 95 && Math.abs(z1) < 105 && (i + frame) % 37 === 0) {
-                            alerts++;
-                            ctx.strokeStyle = 'rgba(244,63,94,0.8)';
-                            ctx.beginPath();
-                            ctx.arc(px, py, 6, 0, Math.PI * 2);
-                            ctx.stroke();
+                    const energyEl = document.getElementById('plotEnergy100');
+                    if (energyEl) {
+                        if (orbits && orbits.length && Array.isArray(mlpEnergy) && Array.isArray(dopEnergy) && Array.isArray(int8Energy) && Array.isArray(fp32Energy)) {
+                            energyEl.innerHTML = '';
+                            Plotly.newPlot('plotEnergy100', [
+                                { x: orbits, y: mlpEnergy.map(v => Math.max(1e-16, v)), name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
+                                { x: orbits, y: dopEnergy.map(v => Math.max(1e-16, v)), name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } },
+                                { x: orbits, y: int8Energy.map(v => Math.max(1e-16, v)), name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
+                                { x: orbits, y: fp32Energy.map(v => Math.max(1e-16, v)), name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
+                            ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: '|dH / H0| (Log)', type: 'log' } }, cfg);
+                        } else {
+                            renderPlotGuard('plotEnergy100', '100-orbit energy drift series missing from docs_benchmarks.json');
                         }
                     }
 
-                    ctx.fillStyle = '#00E5FF';
-                    ctx.font = '12px JetBrains Mono, monospace';
-                    ctx.fillText('ACTIVE BODIES: 500  |  SHELL A: 250 (53.0 deg)  |  SHELL B: 250 (97.6 deg SSO)', 18, 26);
-                    ctx.fillStyle = '#f43f5e';
-                    ctx.fillText(`CONJUNCTION SCREENING ALERTS: ${alerts + 14} ACTIVE CROSSINGS`, 18, 46);
-                    frame++;
-                    requestAnimationFrame(draw);
-                }
-                draw();
-            })();
+                    const mlpPos = pErr ? (pErr.mlp ?? pErr.mlp_fp32) : null;
+                    const int8Pos = pErr ? pErr.pinn_int8 : null;
+                    const fp32Pos = pErr ? pErr.pinn_fp32 : null;
 
-            // Interactive Maneuver Burn & Evasion Zone Canvas (Click Trajectory to Place Node, Drag Δv Vector, Labeled Forces)
-            (function initEvasionZoneCanvas() {
-                const c = document.getElementById('evasionZoneCanvas');
-                if (!c) return;
-                const ctx = c.getContext('2d');
-                let p = 0;
-                let burnT = 0.28; // Position along base trajectory (0.1 -> 0.55)
-                let dvMag = 3.2;  // Prograde/radial delta-v magnitude [m/s]
-                let dvAngle = -0.35; // Direction angle of burn vector
-                let dragging = false;
-
-                function basePt(u) {
-                    // Smooth unperturbed trajectory from (36, 240) through (365, 175) to (492, 149)
-                    const x = 36 + u * (492 - 36);
-                    const y = 240 - u * 91;
-                    return { x, y };
-                }
-
-                function newPt(u) {
-                    if (u <= burnT) return basePt(u);
-                    const k = (u - burnT) / (1 - burnT);
-                    const b = basePt(burnT);
-                    const endBase = basePt(1);
-                    const liftY = Math.sin(dvAngle) * dvMag * 34;
-                    const shiftX = Math.cos(dvAngle) * dvMag * 6;
-                    const cx1 = b.x + (endBase.x - b.x) * 0.45 + shiftX;
-                    const cy1 = b.y + (endBase.y - b.y) * 0.45 + liftY * 0.85;
-                    const ex = endBase.x;
-                    const ey = endBase.y + liftY;
-                    const t1 = 1 - k;
-                    return {
-                        x: t1 * t1 * b.x + 2 * t1 * k * cx1 + k * k * ex,
-                        y: t1 * t1 * b.y + 2 * t1 * k * cy1 + k * k * ey
-                    };
-                }
-
-                function drawArrow(x1, y1, x2, y2, color, label) {
-                    const ang = Math.atan2(y2 - y1, x2 - x1);
-                    ctx.strokeStyle = color;
-                    ctx.fillStyle = color;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y1);
-                    ctx.lineTo(x2, y2);
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.moveTo(x2, y2);
-                    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
-                    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
-                    ctx.closePath();
-                    ctx.fill();
-                    if (label) {
-                        ctx.font = 'bold 10px JetBrains Mono, monospace';
-                        ctx.fillText(label, x2 + 6, y2 + 3);
+                    const posEl = document.getElementById('plotPos100');
+                    if (posEl) {
+                        if (orbits && orbits.length && Array.isArray(mlpPos) && Array.isArray(int8Pos) && Array.isArray(fp32Pos)) {
+                            posEl.innerHTML = '';
+                            Plotly.newPlot('plotPos100', [
+                                { x: orbits, y: mlpPos.map(v => Math.max(1e-3, v)), name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
+                                { x: orbits, y: int8Pos.map(v => Math.max(1e-3, v)), name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
+                                { x: orbits, y: fp32Pos.map(v => Math.max(1e-3, v)), name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
+                            ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: 'Position Error ||dr|| [km]', type: 'log' } }, cfg);
+                        } else {
+                            renderPlotGuard('plotPos100', '100-orbit position error series missing from docs_benchmarks.json');
+                        }
                     }
                 }
 
-                function getMousePos(e) {
-                    const r = c.getBoundingClientRect();
-                    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
-                }
+                const benchmarkPlotIds = ['plotEnergy100', 'plotPos100', 'plotRTN24h', 'plotElemSMA', 'plotElemECC', 'plotElemINC', 'plotElemRAAN'];
+                benchmarkPlotIds.forEach(id => renderPlotGuard(id, 'Loading real DOP853 &amp; Symplectic PINN benchmark telemetry...'));
 
-                c.style.cursor = 'crosshair';
-                c.addEventListener('mousedown', (e) => {
-                    const m = getMousePos(e);
-                    const b = basePt(burnT);
-                    const hx = b.x + Math.cos(dvAngle) * (24 + dvMag * 9);
-                    const hy = b.y + Math.sin(dvAngle) * (24 + dvMag * 9);
-                    if (Math.hypot(m.x - hx, m.y - hy) < 22) {
-                        dragging = true;
-                    } else {
-                        // Click along trajectory to reposition burn node
-                        const u = Math.max(0.12, Math.min(0.56, (m.x - 36) / (492 - 36)));
-                        burnT = u;
-                    }
-                });
-                window.addEventListener('mousemove', (e) => {
-                    if (!dragging) return;
-                    const m = getMousePos(e);
-                    const b = basePt(burnT);
-                    dvAngle = Math.atan2(m.y - b.y, m.x - b.x);
-                    dvMag = Math.max(0.5, Math.min(6.0, (Math.hypot(m.x - b.x, m.y - b.y) - 24) / 9));
-                });
-                window.addEventListener('mouseup', () => { dragging = false; });
+                fetch('/static/data/docs_benchmarks.json')
+                    .then(resp => {
+                        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                        return resp.json();
+                    })
+                    .then(bench => {
+                        if (!bench || !bench.elements_30d || !bench.rtn_24h || !bench.orbit_100) {
+                            throw new Error('Malformed benchmark payload');
+                        }
 
-                function draw() {
-                    const w = c.width, h = c.height;
-                    ctx.fillStyle = '#02050b';
-                    ctx.fillRect(0, 0, w, h);
+                        renderOrbit100Plots(bench.orbit_100);
 
-                    ctx.strokeStyle = 'rgba(0,229,255,0.06)';
-                    ctx.lineWidth = 1;
-                    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-                    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+                        // 3. 24-Hour Along-Track RTN Residuals (Real Simulation Data + Log/Linear Toggle)
+                        const rtn = bench.rtn_24h;
+                        const hrs = rtn.hours || [];
+                        const mlpRaw = rtn.mlp_km || [];
+                        const int8Raw = rtn.pinn_int8_km || [];
+                        const fp32Raw = rtn.pinn_fp32_km || [];
+                        let rtnLog = true;
 
-                    const kozX = 365, kozY = 175, kozR = 54;
-                    ctx.beginPath();
-                    ctx.arc(kozX, kozY, kozR, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(244,63,94,0.14)';
-                    ctx.fill();
-                    ctx.strokeStyle = '#f43f5e';
-                    ctx.setLineDash([5, 4]);
-                    ctx.lineWidth = 1.6;
-                    ctx.stroke();
-                    ctx.setLineDash([]);
+                        function rtnSeries(isLog) {
+                            const floor = isLog ? 1e-3 : 0;
+                            return [
+                                { x: hrs, y: mlpRaw.map(v => Math.max(floor, v)), name: 'Standard MLP (FP32) Along-Track', line: { color: '#ff4d6d', width: 3.5 } },
+                                { x: hrs, y: int8Raw.map(v => Math.max(floor, v)), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#fde047', width: 3.2 } },
+                                { x: hrs, y: fp32Raw.map(v => Math.max(floor, v)), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#34d399', width: 3.6 } }
+                            ];
+                        }
 
-                    ctx.beginPath();
-                    ctx.arc(kozX, kozY, 5, 0, Math.PI * 2);
-                    ctx.fillStyle = '#f43f5e';
-                    ctx.fill();
-                    ctx.fillStyle = '#fca5a5';
-                    ctx.font = '10px JetBrains Mono, monospace';
-                    ctx.fillText('DEBRIS (5.0 km KOZ)', kozX - 58, kozY + kozR + 16);
+                        const rtnEl = document.getElementById('plotRTN24h');
+                        if (rtnEl) {
+                            rtnEl.innerHTML = '';
+                            Plotly.newPlot('plotRTN24h', rtnSeries(true), {
+                                ...baseLayout,
+                                xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' },
+                                yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]', type: 'log' }
+                            }, cfg);
+                        }
 
-                    // Old Trajectory (Red dashed)
-                    ctx.beginPath();
-                    for (let i = 0; i <= 40; i++) {
-                        const pt = basePt(i / 40);
-                        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
-                    }
-                    ctx.strokeStyle = 'rgba(244,63,94,0.72)';
-                    ctx.setLineDash([6, 5]);
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                    ctx.setLineDash([]);
+                        const btnRtn = document.getElementById('btnRtnScale');
+                        if (btnRtn) {
+                            btnRtn.addEventListener('click', () => {
+                                rtnLog = !rtnLog;
+                                const s = rtnSeries(rtnLog);
+                                Plotly.react('plotRTN24h', s, {
+                                    ...baseLayout,
+                                    xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' },
+                                    yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]', type: rtnLog ? 'log' : 'linear' }
+                                }, cfg);
+                                btnRtn.textContent = rtnLog ? 'Y-Axis: LOG (Switch to Linear)' : 'Y-Axis: LINEAR (Switch to Log)';
+                                requestAnimationFrame(() => Plotly.Plots.resize('plotRTN24h'));
+                            });
+                        }
 
-                    // New Deflected Trajectory (Emerald solid - exact curve!)
-                    let minDistPx = 9999;
-                    ctx.beginPath();
-                    for (let i = 0; i <= 60; i++) {
-                        const pt = newPt(i / 60);
-                        minDistPx = Math.min(minDistPx, Math.hypot(pt.x - kozX, pt.y - kozY));
-                        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
-                    }
-                    const missKm = Math.max(0.18, (minDistPx / kozR) * 5.0);
-                    const safe = missKm >= 5.0;
-                    ctx.strokeStyle = safe ? '#10b981' : '#f59e0b';
-                    ctx.lineWidth = 2.6;
-                    ctx.stroke();
+                        // 4. Individual Orbital Elements (Real 30-day DOP853 vs Symplectic PINN)
+                        const elem = bench.elements_30d;
+                        const days = elem.days || [];
+                        const dop = elem.dop853 || {};
+                        const pinn = elem.pinn || {};
 
-                    // Burn Node + Draggable Δv Vector Handle + Labeled Force Vectors
-                    const b = basePt(burnT);
-                    const hx = b.x + Math.cos(dvAngle) * (24 + dvMag * 9);
-                    const hy = b.y + Math.sin(dvAngle) * (24 + dvMag * 9);
-                    drawArrow(b.x, b.y, b.x, b.y + 44, '#38bdf8', 'F_grav');
-                    drawArrow(b.x, b.y, b.x - 36, b.y + 7, '#a78bfa', 'F_drag');
-                    drawArrow(b.x, b.y, hx, hy, '#f59e0b', `Δv (+${dvMag.toFixed(1)} m/s)`);
+                        function plotElement(id, titleText, yTitle, dopSeries, pinnSeries) {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            if (!Array.isArray(dopSeries) || !Array.isArray(pinnSeries) || !days.length) {
+                                renderPlotGuard(id, 'Orbital element series missing from docs_benchmarks.json');
+                                return;
+                            }
+                            el.innerHTML = '';
+                            Plotly.newPlot(id, [
+                                { x: days, y: dopSeries, name: 'DOP853 (Reference)', line: { color: '#38bdf8', width: 2.5 } },
+                                { x: days, y: pinnSeries, name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2, dash: 'dash' } }
+                            ], {
+                                ...baseLayout,
+                                title: { text: titleText, font: { size: 13, color: '#00E5FF' } },
+                                xaxis: { ...baseLayout.xaxis, title: 'Days' },
+                                yaxis: { ...baseLayout.yaxis, title: yTitle }
+                            }, cfg);
+                        }
 
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, 6.5, 0, Math.PI * 2);
-                    ctx.fillStyle = '#f59e0b';
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(hx, hy, 6, 0, Math.PI * 2);
-                    ctx.fillStyle = '#fbbf24';
-                    ctx.strokeStyle = '#02050b';
-                    ctx.lineWidth = 1.5;
-                    ctx.fill();
-                    ctx.stroke();
+                        plotElement('plotElemSMA', 'Semi-Major Axis a(t) Decay', 'a [km]', dop.a_km, pinn.a_km);
+                        plotElement('plotElemECC', 'Eccentricity e(t) Evolution', 'Eccentricity e', dop.e, pinn.e);
+                        plotElement('plotElemINC', 'Inclination i(t) Zonal Oscillation', 'Inclination [deg]', dop.i_deg, pinn.i_deg);
+                        plotElement('plotElemRAAN', 'RAAN Nodal Regression (J2 Precession)', 'RAAN [deg]', dop.raan_deg, pinn.raan_deg);
 
-                    // Satellite aligned exactly on newPt(u)
-                    const sat = newPt(p % 1);
-                    ctx.fillStyle = '#00E5FF';
-                    ctx.fillRect(sat.x - 5, sat.y - 5, 10, 10);
-
-                    ctx.fillStyle = safe ? '#10b981' : '#f43f5e';
-                    ctx.font = 'bold 11px JetBrains Mono, monospace';
-                    ctx.fillText(`PREDICTED MISS: ${missKm.toFixed(2)} km (${safe ? 'SAFE' : 'KOZ BREACH'}) | CLICK PATH OR DRAG Δv`, 14, 22);
-                    p += 0.004;
-                    requestAnimationFrame(draw);
-                }
-                draw();
-            })();
+                        requestAnimationFrame(() => setTimeout(resizeVisiblePlots, 40));
+                    })
+                    .catch(err => {
+                        benchmarkPlotIds.forEach(id => {
+                            renderPlotGuard(id, `Benchmark telemetry unavailable (${err.message}). Verify /static/data/docs_benchmarks.json.`);
+                        });
+                    });
+            }
 
             // Click-to-Enlarge Lightbox for All Images
             (function initLightbox() {
@@ -2368,7 +2447,10 @@
                 const closeBtn = document.getElementById('lightboxClose');
                 if (!overlay || !lbImg) return;
 
-                function closeLb() { overlay.classList.remove('open'); }
+                function closeLb() {
+                    overlay.classList.remove('open');
+                    lbImg.removeAttribute('src');
+                }
                 document.querySelectorAll('figure img, .gallery-slide img').forEach(img => {
                     img.classList.add('zoomable-img');
                     img.addEventListener('click', () => {
@@ -2403,29 +2485,48 @@
                     setTimeout(renderAllMath, 80);
                 }
             }
-            // Animated Deep-Space Starfield Background (matching 3D Simulator)
+            // Animated Deep-Space Starfield Background (respects prefers-reduced-motion)
             (function initStarfield() {
                 const c = document.getElementById('starfieldCanvas');
                 if (!c) return;
                 const ctx = c.getContext('2d');
+                const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-                window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-                const stars = Array.from({ length: 140 }, () => ({
+                const stars = Array.from({ length: 150 }, () => ({
                     x: Math.random() * w, y: Math.random() * h,
                     r: Math.random() * 1.4 + 0.3,
                     vy: Math.random() * 0.14 + 0.03,
                     a: Math.random() * 0.65 + 0.25
                 }));
-                function tick() {
+                function drawFrame(advance) {
                     ctx.clearRect(0, 0, w, h);
                     for (const s of stars) {
-                        s.y += s.vy;
-                        if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+                        if (advance) {
+                            s.y += s.vy;
+                            if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+                        }
                         ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
                         ctx.beginPath();
                         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                         ctx.fill();
                     }
+                }
+                window.addEventListener('resize', () => {
+                    const oldW = w || 1, oldH = h || 1;
+                    w = c.width = window.innerWidth;
+                    h = c.height = window.innerHeight;
+                    for (const s of stars) {
+                        s.x = (s.x / oldW) * w;
+                        s.y = (s.y / oldH) * h;
+                    }
+                    if (reduceMotion) drawFrame(false);
+                });
+                if (reduceMotion) {
+                    drawFrame(false);
+                    return;
+                }
+                function tick() {
+                    drawFrame(true);
                     requestAnimationFrame(tick);
                 }
                 tick();

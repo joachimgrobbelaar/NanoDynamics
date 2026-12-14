@@ -26,8 +26,12 @@ ai/checkpoints/*
 !ai/checkpoints/transition.pt
 
 # Firebase / Firestore
+.firebase/
 functions/venv/
 firestore-debug.log
+
+# Local SQLite / runtime artifacts
+orbitguard.db
 
 # Logs & temp
 *.log

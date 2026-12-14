@@ -571,36 +571,164 @@ def read_dissertation_raw():
     )
 
 
-def _send_usb_esp32(cmd: str, port: str = "/dev/ttyUSB0"):
-    import json as _json
+def _is_pyserial_installed() -> bool:
+    if "serial" in sys.modules and sys.modules["serial"] is None:
+        return False
     try:
-        import serial
+        import serial  # noqa: F401
+        return True
     except ImportError:
-        raise HTTPException(status_code=503, detail="pyserial not installed on this host")
-    if not os.path.exists(port):
-        raise HTTPException(status_code=503, detail=f"ESP32 USB port {port} not connected on this host")
-    try:
-        with serial.Serial(port, 115200, timeout=2.5) as ser:
-            ser.reset_input_buffer()
-            ser.write((cmd + "\n").encode())
-            line = ser.readline().decode(errors="ignore").strip()
-            if not line.startswith("{"):
-                raise HTTPException(status_code=502, detail=f"Unexpected ESP32 serial response: {line[:120]}")
-            return _json.loads(line)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"ESP32 USB serial error: {exc}")
+        return False
+
+
+class ESP32USBSerialClient:
+    """Thread-safe, non-resetting USB Serial client for esp32_ota_pinn.ino."""
+
+    def __init__(self, default_port: str = "/dev/ttyUSB0", baudrate: int = 115200):
+        self.default_port = default_port
+        self.baudrate = baudrate
+
+    def send_command(
+        self,
+        cmd: str,
+        port: str | None = None,
+        timeout_s: float = 2.5,
+    ) -> dict:
+        import json as _json
+        import time as _time
+
+        target_port = port or self.default_port
+        if os.environ.get("ENVIRONMENT", "").strip().lower() == "production":
+            raise HTTPException(
+                status_code=503,
+                detail="ESP32 USB serial disabled in production environment",
+            )
+        if not _is_pyserial_installed():
+            raise HTTPException(status_code=503, detail="pyserial not installed on this host")
+        if not os.path.exists(target_port):
+            raise HTTPException(
+                status_code=503,
+                detail=f"ESP32 USB port {target_port} not connected on this host",
+            )
+
+        import serial
+        from hardware_in_the_loop.esp32_bridge import (
+            close_shared_serial,
+            get_port_lock,
+            get_shared_serial,
+        )
+
+        serial_exc_types = tuple(
+            t for t in (getattr(serial, "SerialException", None), OSError) if isinstance(t, type)
+        ) or (OSError,)
+
+        lock = get_port_lock(target_port)
+        with lock:
+            try:
+                ser = get_shared_serial(
+                    target_port,
+                    baudrate=self.baudrate,
+                    timeout=0.25,
+                    reset_on_connect=False,
+                )
+            except serial_exc_types as exc:
+                close_shared_serial(target_port)
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"ESP32 USB port {target_port} unavailable: {exc}",
+                )
+
+            if ser is None:
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"ESP32 USB port {target_port} not available on this host",
+                )
+
+            try:
+                ser.reset_input_buffer()
+                ser.write((cmd + "\n").encode("utf-8"))
+                ser.flush()
+
+                deadline = _time.perf_counter() + timeout_s
+                last_line = ""
+                last_bad_json = ""
+                while _time.perf_counter() < deadline:
+                    raw = ser.readline()
+                    if not raw:
+                        _time.sleep(0.01)
+                        continue
+                    line = raw.decode("utf-8", errors="ignore").strip()
+                    if not line:
+                        continue
+                    last_line = line
+                    if line.startswith("{") and line.endswith("}"):
+                        try:
+                            parsed = _json.loads(line)
+                            if isinstance(parsed, dict):
+                                return parsed
+                        except _json.JSONDecodeError:
+                            last_bad_json = line
+                sample = last_bad_json or last_line or "timeout waiting for JSON"
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Unexpected ESP32 serial response: {sample[:120]}",
+                )
+            except HTTPException:
+                raise
+            except serial_exc_types as exc:
+                close_shared_serial(target_port)
+                if not os.path.exists(target_port):
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"ESP32 USB port {target_port} disconnected: {exc}",
+                    )
+                raise HTTPException(status_code=502, detail=f"ESP32 USB serial error: {exc}")
+            except Exception as exc:
+                close_shared_serial(target_port)
+                raise HTTPException(status_code=502, detail=f"ESP32 USB serial error: {exc}")
+
+
+_usb_serial_client = ESP32USBSerialClient()
+
+
+def _send_usb_esp32(cmd: str, port: str = "/dev/ttyUSB0", timeout_s: float = 2.5):
+    return _usb_serial_client.send_command(cmd, port=port, timeout_s=timeout_s)
+
+
+@app.get("/api/esp32/usb/status")
+def esp32_usb_status():
+    port = device_manager.pinn_params.get("gateway_port", "/dev/ttyUSB0")
+    is_prod = os.environ.get("ENVIRONMENT", "").strip().lower() == "production"
+    pyserial_installed = _is_pyserial_installed()
+    port_exists = False if is_prod else os.path.exists(port)
+    available = (not is_prod) and pyserial_installed and port_exists
+    return {
+        "available": available,
+        "port": port,
+        "pyserial_installed": pyserial_installed,
+        "environment": "production" if is_prod else "local",
+        "mode": "backend_serial" if available else "web_serial_only",
+    }
 
 
 @app.post("/api/esp32/usb/step")
 def esp32_usb_step(dt: float = 60.0):
-    return _send_usb_esp32(f"STEP {dt}")
+    if not math.isfinite(dt) or dt <= 0.0 or dt > 300.0:
+        raise HTTPException(status_code=422, detail="dt must be in (0, 300] seconds")
+    port = device_manager.pinn_params.get("gateway_port", "/dev/ttyUSB0")
+    return _usb_serial_client.send_command(f"STEP {dt}", port=port, timeout_s=2.5)
 
 
 @app.post("/api/esp32/usb/blink")
 def esp32_usb_blink():
-    return _send_usb_esp32("BLINK")
+    port = device_manager.pinn_params.get("gateway_port", "/dev/ttyUSB0")
+    return _usb_serial_client.send_command("BLINK", port=port, timeout_s=3.0)
+
+
+@app.post("/api/esp32/usb/reset")
+def esp32_usb_reset():
+    port = device_manager.pinn_params.get("gateway_port", "/dev/ttyUSB0")
+    return _usb_serial_client.send_command("RESET", port=port, timeout_s=2.5)
 
 
 @app.get("/about")
@@ -2473,6 +2601,7 @@ class EdgeBenchmarkRequest(BaseModel):
     b_coeff: float | None = None
 
 
+@app.get("/edge")
 @app.get("/edge-console")
 def read_edge_console():
     """Serve the dedicated Hugging Face + SpaceX-styled ESP32 PINN Telemetry & Wi-Fi Provisioning Web App."""
@@ -2496,16 +2625,16 @@ def api_edge_status():
     gw_status = {
         "role": "offline",
         "port": gw_port,
-        "usb_present": os.path.exists(gw_port),
+        "usb_present": False if is_prod else os.path.exists(gw_port),
         "mode": "simulated_fallback",
     }
     edge_status = {
         "role": "offline",
         "port": edge_port,
-        "usb_present": os.path.exists(edge_port),
+        "usb_present": False if is_prod else os.path.exists(edge_port),
     }
 
-    if ESP32HardwareAgent is not None and os.path.exists(gw_port):
+    if ESP32HardwareAgent is not None and not is_prod and os.path.exists(gw_port):
         try:
             agent = ESP32HardwareAgent.get_shared(port=gw_port)
             st = agent.query_status()
@@ -2523,7 +2652,7 @@ def api_edge_status():
         except Exception as e:
             gw_status["error"] = str(e)
 
-    if ESP32HardwareAgent is not None and os.path.exists(edge_port):
+    if ESP32HardwareAgent is not None and not is_prod and os.path.exists(edge_port):
         try:
             agent2 = ESP32HardwareAgent.get_shared(port=edge_port)
             st2 = agent2.query_status()
@@ -2602,8 +2731,9 @@ def api_edge_benchmark(req: EdgeBenchmarkRequest):
     mu_earth = 3.986004418e14
     e0 = 0.5 * float(np.dot(curr_v, curr_v)) - (mu_earth / r_mag)
 
+    is_prod = os.environ.get("ENVIRONMENT", "").strip().lower() == "production"
     agent = None
-    if ESP32HardwareAgent is not None and os.path.exists(gw_port):
+    if ESP32HardwareAgent is not None and not is_prod and os.path.exists(gw_port):
         try:
             agent = ESP32HardwareAgent.get_shared(port=gw_port)
         except Exception:
