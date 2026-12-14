@@ -14301,5 +14301,146 @@
         });
       })();
     </script>
+    <script>
+      // Hidden Direct-Keyboard Cheat-Code Easter Eggs (No Input Field Required)
+      // Type "IAMYOURFATHER" (all caps, no spaces) -> Unlocks flyable TIE Fighter & X-Wing (3rd/1st-person)
+      // Type "ROADSTER" -> Spawns Tesla Roadster with Optimus driving
+      (function initCheatCodeEasterEggs() {
+        let keyBuf = '';
+        let activeShip = null;
+        let activeShipType = null;
+        let firstPerson = false;
+        const keys = {};
+
+        function buildTieFighter() {
+          const g = new THREE.Group();
+          const darkMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+          const panelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.15, emissive: 0x0284c7, emissiveIntensity: 0.12 });
+          const pod = new THREE.Mesh(new THREE.SphereGeometry(22, 16, 16), darkMat);
+          g.add(pod);
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 96, 10), darkMat);
+          strut.rotation.z = Math.PI / 2;
+          g.add(strut);
+          [-48, 48].forEach(x => {
+            const wing = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 3, 6), panelMat);
+            wing.rotation.z = Math.PI / 2;
+            wing.position.x = x;
+            g.add(wing);
+          });
+          return g;
+        }
+
+        function buildXWing() {
+          const g = new THREE.Group();
+          const hullMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.35 });
+          const engMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+          const nose = new THREE.Mesh(new THREE.ConeGeometry(10, 90, 8), hullMat);
+          nose.rotation.x = Math.PI / 2;
+          g.add(nose);
+          [0.32, -0.32].forEach(ang => {
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(110, 3, 22), hullMat);
+            wing.rotation.z = ang;
+            wing.position.z = -14;
+            g.add(wing);
+          });
+          [[-24, 10], [24, 10], [-24, -10], [24, -10]].forEach(([x, y]) => {
+            const eng = new THREE.Mesh(new THREE.SphereGeometry(4.5, 8, 8), engMat);
+            eng.position.set(x, y, -32);
+            g.add(eng);
+          });
+          return g;
+        }
+
+        function buildOptimusRoadster() {
+          const g = new THREE.Group();
+          const carMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.85, roughness: 0.2 });
+          const optMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6, roughness: 0.25 });
+          const body = new THREE.Mesh(new THREE.BoxGeometry(22, 8, 46), carMat);
+          g.add(body);
+          // Optimus driver torso + head in cockpit
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(6, 10, 4), optMat);
+          torso.position.set(-4, 9, -2);
+          g.add(torso);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 12), optMat);
+          head.position.set(-4, 16, -2);
+          g.add(head);
+          return g;
+        }
+
+        function showToast(msg) {
+          let t = document.getElementById('nd-cheat-toast');
+          if (!t) {
+            t = document.createElement('div');
+            t.id = 'nd-cheat-toast';
+            t.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:2000;background:rgba(2,6,17,0.94);border:1px solid #00e5ff;color:#00e5ff;font-family:JetBrains Mono,monospace;font-size:12px;padding:10px 18px;border-radius:4px;box-shadow:0 0 24px rgba(0,229,255,0.35);';
+            document.body.appendChild(t);
+          }
+          t.textContent = msg;
+          t.style.display = 'block';
+          clearTimeout(t.__tm);
+          t.__tm = setTimeout(() => { t.style.display = 'none'; }, 5500);
+        }
+
+        function spawnShip(type) {
+          if (typeof scene === 'undefined' || typeof camera === 'undefined') return;
+          if (activeShip) scene.remove(activeShip);
+          activeShip = type === 'tie' ? buildTieFighter() : type === 'xwing' ? buildXWing() : buildOptimusRoadster();
+          activeShipType = type;
+          const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+          activeShip.position.copy(camera.position).add(forward.multiplyScalar(360));
+          scene.add(activeShip);
+          showToast(type === 'roadster'
+            ? 'EASTER EGG UNLOCKED: OPTIMUS ROADSTER DEPLOYED (WASD Fly | V: 1st/3rd Person | ESC: Exit)'
+            : `EASTER EGG UNLOCKED: ${type.toUpperCase()} READY (1: TIE | 2: X-WING | WASD Fly | V: 1st/3rd Person | ESC: Exit)`);
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+          keys[e.code] = true;
+          if (e.key.length === 1) {
+            keyBuf = (keyBuf + e.key).slice(-20);
+            if (keyBuf.endsWith('IAMYOURFATHER')) {
+              keyBuf = '';
+              spawnShip('tie');
+            } else if (keyBuf.endsWith('ROADSTER')) {
+              keyBuf = '';
+              spawnShip('roadster');
+            }
+          }
+          if (activeShip) {
+            if (e.key === '1') spawnShip('tie');
+            if (e.key === '2') spawnShip('xwing');
+            if (e.key === 'v' || e.key === 'V') {
+              firstPerson = !firstPerson;
+              showToast(firstPerson ? 'CAMERA: 1ST-PERSON COCKPIT' : 'CAMERA: 3RD-PERSON CHASE');
+            }
+            if (e.key === 'Escape') {
+              scene.remove(activeShip);
+              activeShip = null;
+              showToast('EXITED EASTER EGG FLIGHT MODE');
+            }
+          }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        function tickFlight() {
+          if (activeShip && typeof camera !== 'undefined') {
+            const spd = keys['ShiftLeft'] ? 36 : 14;
+            if (keys['KeyW']) activeShip.translateZ(spd);
+            if (keys['KeyS']) activeShip.translateZ(-spd * 0.6);
+            if (keys['KeyA']) activeShip.rotation.y += 0.03;
+            if (keys['KeyD']) activeShip.rotation.y -= 0.03;
+            if (keys['KeyQ']) activeShip.rotation.z += 0.03;
+            if (keys['KeyE']) activeShip.rotation.z -= 0.03;
+            const offset = firstPerson ? new THREE.Vector3(0, 8, 18) : new THREE.Vector3(0, 55, -180);
+            offset.applyQuaternion(activeShip.quaternion);
+            camera.position.lerp(activeShip.position.clone().add(offset), 0.12);
+            camera.lookAt(activeShip.position);
+          }
+          requestAnimationFrame(tickFlight);
+        }
+        tickFlight();
+      })();
+    </script>
 </body>
 </html>
