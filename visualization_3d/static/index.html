@@ -1538,9 +1538,14 @@
                 <select id="m-body" onchange="updateBodyConstraints()">
                     <option value="Earth" selected>🌍 Earth</option>
                     <option value="Moon">🌕 Moon</option>
-                    <option value="Mars">🔴 Mars</option>
-                    <option value="Venus">🟡 Venus</option>
                     <option value="Mercury">⚪ Mercury</option>
+                    <option value="Venus">🟡 Venus</option>
+                    <option value="Mars">🔴 Mars (200 km default)</option>
+                    <option value="Jupiter">🪐 Jupiter</option>
+                    <option value="Saturn">🪐 Saturn</option>
+                    <option value="Uranus">🔵 Uranus</option>
+                    <option value="Neptune">🔵 Neptune</option>
+                    <option value="Pluto">❄️ Pluto</option>
                 </select>
             </div>
             <div class="form-group">
@@ -6391,12 +6396,34 @@
 
     // ── Body Constraints Configuration ────────────────────────────────────────
     const BODY_DEFAULTS = {
-        Earth:   { minAlt: 100, maxAlt: 400000, defAlt: 400, maxEcc: 0.999, defInc: 51.6, defRaan: 45, hasAtm: true, hasMoon: true },
-        Moon:    { minAlt: 20,  maxAlt: 10000,  defAlt: 100, maxEcc: 0.90,  defInc: 90.0, defRaan: 0,  hasAtm: false, hasMoon: false },
-        Mars:    { minAlt: 50,  maxAlt: 200000, defAlt: 350, maxEcc: 0.95,  defInc: 25.2, defRaan: 0,  hasAtm: true, hasMoon: false },
-        Venus:   { minAlt: 100, maxAlt: 300000, defAlt: 400, maxEcc: 0.95,  defInc: 3.4,  defRaan: 0,  hasAtm: true, hasMoon: false },
-        Mercury: { minAlt: 20,  maxAlt: 50000,  defAlt: 200, maxEcc: 0.90,  defInc: 7.0,  defRaan: 0,  hasAtm: false, hasMoon: false }
+        Earth:   { minAlt: 100,  maxAlt: 400000,  defAlt: 400,   maxEcc: 0.999, defInc: 51.6, defRaan: 45, hasAtm: true,  hasMoon: true  },
+        Moon:    { minAlt: 20,   maxAlt: 10000,   defAlt: 100,   maxEcc: 0.90,  defInc: 90.0, defRaan: 0,  hasAtm: false, hasMoon: false },
+        Mercury: { minAlt: 20,   maxAlt: 50000,   defAlt: 200,   maxEcc: 0.90,  defInc: 7.0,  defRaan: 0,  hasAtm: false, hasMoon: false },
+        Venus:   { minAlt: 100,  maxAlt: 300000,  defAlt: 300,   maxEcc: 0.95,  defInc: 3.4,  defRaan: 0,  hasAtm: true,  hasMoon: false },
+        Mars:    { minAlt: 80,   maxAlt: 100000,  defAlt: 200,   maxEcc: 0.95,  defInc: 25.2, defRaan: 0,  hasAtm: true,  hasMoon: false },
+        Jupiter: { minAlt: 2000, maxAlt: 3000000, defAlt: 35000, maxEcc: 0.95,  defInc: 89.0, defRaan: 0,  hasAtm: false, hasMoon: false },
+        Saturn:  { minAlt: 2000, maxAlt: 3000000, defAlt: 45000, maxEcc: 0.95,  defInc: 26.7, defRaan: 0,  hasAtm: false, hasMoon: false },
+        Uranus:  { minAlt: 1000, maxAlt: 1000000, defAlt: 15000, maxEcc: 0.95,  defInc: 97.8, defRaan: 0,  hasAtm: false, hasMoon: false },
+        Neptune: { minAlt: 1000, maxAlt: 1000000, defAlt: 15000, maxEcc: 0.95,  defInc: 28.3, defRaan: 0,  hasAtm: false, hasMoon: false },
+        Pluto:   { minAlt: 50,   maxAlt: 50000,   defAlt: 400,   maxEcc: 0.90,  defInc: 45.0, defRaan: 0,  hasAtm: false, hasMoon: false }
     };
+
+    function getParentBodyRadiusKm(bodyName) {
+        const radii = {
+            Earth: R_EARTH_KM,
+            Moon: R_MOON_KM,
+            Mercury: typeof R_MERCURY_KM !== 'undefined' ? R_MERCURY_KM : 2439.7,
+            Venus: typeof R_VENUS_KM !== 'undefined' ? R_VENUS_KM : 6051.8,
+            Mars: typeof R_MARS_KM !== 'undefined' ? R_MARS_KM : 3389.5,
+            Jupiter: typeof R_JUPITER_KM !== 'undefined' ? R_JUPITER_KM : 69911.0,
+            Saturn: typeof R_SATURN_KM !== 'undefined' ? R_SATURN_KM : 58232.0,
+            Uranus: typeof R_URANUS_KM !== 'undefined' ? R_URANUS_KM : 25362.0,
+            Neptune: typeof R_NEPTUNE_KM !== 'undefined' ? R_NEPTUNE_KM : 24622.0,
+            Pluto: typeof R_PLUTO_KM !== 'undefined' ? R_PLUTO_KM : 1188.3,
+            Sun: typeof R_SUN_KM !== 'undefined' ? R_SUN_KM : 696340.0
+        };
+        return radii[bodyName] || R_EARTH_KM;
+    }
 
     function updateBodyConstraints() {
         const body = document.getElementById('m-body').value;
@@ -6856,7 +6883,7 @@
                 b.vy.push(pt.vy || 0);
                 b.vz.push(pt.vz || 0);
                 const r = Math.sqrt(pt.x * pt.x + pt.y * pt.y + pt.z * pt.z);
-                const parentR = (sat.parentBody === 'Moon' ? R_MOON_KM : R_EARTH_KM) * 1000.0;
+                const parentR = getParentBodyRadiusKm(sat.parentBody) * 1000.0;
                 b.alt_km.push(pt.alt_km !== undefined ? pt.alt_km : (r - parentR) / 1000.0);
             });
         } else {
@@ -7406,7 +7433,7 @@
             const t = Math.min(simTime, sat.buf.t[sat.buf.t.length - 1]);
             const idx = interpAt(sat.buf, t);
             const localPos = getLocalPos(sat.buf, idx);
-            const radiusKm = sat.parentBody === 'Moon' ? R_MOON_KM : R_EARTH_KM;
+            const radiusKm = getParentBodyRadiusKm(sat.parentBody);
             if (localPos.length() < radiusKm || (sat.reentry && sat.deorbitEpoch !== null && simTime >= sat.deorbitEpoch)) {
                 sat.mesh.visible = false;
                 if (sat.line) sat.line.visible = false;
@@ -7590,7 +7617,7 @@
                     ascIdx = i;
                 }
             }
-            const bodyR = sat.parentBody === 'Moon' ? R_MOON_KM : R_EARTH_KM;
+            const bodyR = getParentBodyRadiusKm(sat.parentBody);
             const apoPos = getLocalPos(b, apoIdx);
             const periPos = getLocalPos(b, periIdx);
 
@@ -12946,14 +12973,21 @@
     });
 
     function syncViewportResolution() {
-        const w = (window.visualViewport && window.visualViewport.width) ? Math.round(window.visualViewport.width) : (document.documentElement.clientWidth || window.innerWidth);
-        const h = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : (document.documentElement.clientHeight || window.innerHeight);
+        const canvas = renderer && renderer.domElement;
+        const rect = canvas ? canvas.getBoundingClientRect() : null;
+        const w = Math.round((rect && rect.width > 0 ? rect.width : 0) || document.documentElement.clientWidth || window.innerWidth);
+        const h = Math.round((rect && rect.height > 0 ? rect.height : 0) || document.documentElement.clientHeight || window.innerHeight);
         if (!w || !h) return;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         if (renderer) {
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.setSize(w, h, true);
+            renderer.setSize(w, h, false);
+            if (canvas) {
+                canvas.style.width = '100vw';
+                canvas.style.height = '100vh';
+                canvas.style.display = 'block';
+            }
         }
     }
     window.addEventListener('resize', syncViewportResolution);
