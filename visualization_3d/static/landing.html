@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     /* Immediate layout guard for embedded view (e.g. SIS /tools dashboard) */
     (function() {
@@ -645,25 +642,16 @@
 
       <div class="viewer-card">
         <div class="viewer-header">
-          <span id="modelTitle">ACTIVE MODEL: ORBITAL RELAY SATELLITE</span>
-          <span class="viewer-hint">DRAG TO ROTATE • SCROLL TO ZOOM</span>
+          <span>NANODYNAMICS v3 // LIVE ORBITAL FLIGHT DECK</span>
+          <span class="viewer-hint">SYMPLECTIC PINN &bull; ESP32-S3 HIL</span>
         </div>
-        <div class="viewer-stage" id="viewerStage">
-          <div class="canvas-hud">
-            <span class="hud-coords" id="hudCoords">X: 0491 Y: 0186</span>
-            <span class="hud-tag">PINN SYNC // LIVE</span>
-          </div>
-          <div class="viewer-status-overlay" id="viewerStatus">
-            <span>LOADING 3D SPACECRAFT TELEMETRY MESH...</span>
-          </div>
-          <canvas id="heroCanvas" aria-label="Interactive 3D Spacecraft Model"></canvas>
+        <div class="viewer-stage" id="viewerStage" style="display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;">
+          <img src="/images/docs/demo_01.gif" alt="NanoDynamics v3 Live Orbital Simulation Preview" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
-        <div class="model-tabs">
-          <button class="model-tab active" data-src="/static/models/satellite.glb" data-title="ORBITAL RELAY SATELLITE" onclick="switchModel(this)">🛰️ Satellite</button>
-          <button class="model-tab" data-src="/static/models/cubesat_club.glb" data-title="ENDUROSAT 3U CUBESAT" onclick="switchModel(this)">📦 3U CubeSat</button>
-          <button class="model-tab" data-src="/static/models/space_station.glb" data-title="LOW EARTH ORBIT STATION" onclick="switchModel(this)">🏗️ Space Station</button>
-          <button class="model-tab" data-src="/static/models/vega.glb" data-title="VEGA LAUNCH VEHICLE" onclick="switchModel(this)">🚀 Vega Rocket</button>
-          <button class="model-tab" data-src="/static/models/asteroids/eros.glb" data-title="433 EROS NEAR-EARTH ASTEROID" onclick="switchModel(this)">☄️ Asteroid Eros</button>
+        <div class="model-tabs" style="justify-content:space-between;align-items:center;">
+          <a href="/docs" class="model-tab active" style="text-decoration:none;">📖 Open Presentation Docs</a>
+          <a href="/dissertation" class="model-tab" style="text-decoration:none;">📄 Read Honours Dissertation (PDF)</a>
+          <a href="/simulator" class="model-tab" style="text-decoration:none;">🚀 Launch 3D Simulator</a>
         </div>
       </div>
     </section>

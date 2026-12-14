@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Honours Dissertation — NanoDynamics v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
+  <style>
+    :root {
+      --bg-0: #04070d;
+      --border: rgba(56, 189, 248, 0.22);
+      --cyan: #00f0ff;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --mono: "JetBrains Mono", monospace;
+      --sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .reader-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 24px;
+      background: #060b18;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .reader-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .reader-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .reader-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+    }
+    .reader-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .reader-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body class="es-space-service">
+  <header class="es-nav">
+    <div class="es-nav-inner">
+      <a href="/" class="es-brand"><span class="es-brand-dot"></span><span>NANODYNAMICS</span><span class="es-brand-tag">v3.0</span></a>
+      <nav class="es-nav-links" aria-label="Primary">
+        <a href="/">Overview</a>
+        <a href="/about">About &amp; Physics</a>
+        <a href="/download">Downloads</a>
+        <a href="/docs">Docs</a>
+        <a href="/dissertation" class="active">Dissertation</a>
+        <a href="/edge-console">HIL Console</a>
+      </nav>
+      <div class="es-nav-right">
+        <a href="/simulator" class="es-btn es-btn-primary">Launch 3D Simulator</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-bar">
+    <div class="reader-title">HONOURS DISSERTATION &mdash; Joachim Grobbelaar (2141922)</div>
+    <div class="reader-actions">
+      <a href="/docs#dissertation" class="reader-btn">Open in Docs Presentation</a>
+      <a href="/dissertation/raw" download="Joachim-Grobbelaar-Nanodynamics-Honours-Dissertation.pdf" class="reader-btn">&#11015; Download PDF</a>
+    </div>
+  </div>
+
+  <iframe
+    class="reader-frame"
+    src="/dissertation/raw#view=FitH"
+    title="Joachim Grobbelaar Honours Dissertation PDF">
+  </iframe>
+</body>
+</html>

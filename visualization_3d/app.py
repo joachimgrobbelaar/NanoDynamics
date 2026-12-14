@@ -151,6 +151,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+if os.path.isdir(os.path.join(BASE_DIR, "static", "images")):
+    app.mount("/images", StaticFiles(directory=os.path.join(BASE_DIR, "static", "images")), name="images")
+if os.path.isdir(os.path.join(BASE_DIR, "static", "videos")):
+    app.mount("/videos", StaticFiles(directory=os.path.join(BASE_DIR, "static", "videos")), name="videos")
 
 SAVED_SIMS_DIR = os.path.join(BASE_DIR, "saved_sims")
 os.makedirs(SAVED_SIMS_DIR, exist_ok=True)
@@ -546,6 +550,14 @@ def read_simulator():
 
 @app.get("/dissertation")
 def read_dissertation():
+    return FileResponse(
+        os.path.join(BASE_DIR, "static", "dissertation.html"),
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+    )
+
+
+@app.get("/dissertation/raw")
+def read_dissertation_raw():
     pdf_path = os.path.join(BASE_DIR, "static", "docs", "2141922-Joachim-Nanodynamics-Honours-Project-FINAL.pdf")
     if not os.path.exists(pdf_path):
         raise HTTPException(status_code=404, detail="Honours dissertation PDF not found")

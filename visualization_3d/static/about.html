@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
       --bg-0: #04070d;
@@ -72,12 +74,14 @@
       border-radius: 16px;
       padding: 24px;
     }
-    .pillar-card model-viewer {
+    .pillar-card .pillar-thumb {
       width: 100%;
-      height: 240px;
-      background: radial-gradient(circle, rgba(0, 240, 255, 0.12), transparent 70%);
+      height: 210px;
+      object-fit: cover;
       border-radius: 12px;
       margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: #020617;
     }
     .pillar-card h3 { font-family: var(--display); font-size: 1.3rem; margin-bottom: 8px; color: var(--cyan); }
     .pillar-card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 12px; }
@@ -161,30 +165,30 @@
 
     <section class="pillar-grid">
       <div class="pillar-card">
-        <model-viewer src="static/models/hubble.glb" auto-rotate camera-controls shadow-intensity="1" exposure="1.1"></model-viewer>
-        <h3>1. J2–J4 Zonal Harmonics &amp; Drag</h3>
+        <img class="pillar-thumb" src="/images/docs/3d_trajectory.png" alt="3D ECI Orbital Trajectory" loading="lazy" />
+        <h3>1. $J_2$–$J_4$ Zonal Harmonics &amp; Drag</h3>
         <p>
-          Full Earth oblateness perturbations (J2, J3, J4), exponential &amp; NRLMSISE-00 atmospheric drag, solar radiation pressure (SRP), and third-body Moon/Sun gravitational attraction integrated via adaptive RK45 and Velocity Verlet schemes.
+          Full Earth oblateness perturbations ($J_2, J_3, J_4$), exponential &amp; NRLMSISE-00 atmospheric drag, solar radiation pressure (SRP), and third-body Moon/Sun gravitational attraction integrated via adaptive RK45 and Velocity Verlet schemes.
         </p>
-        <div class="formula">a_total = -μ·r/|r|³ + a_J2..J4 + a_drag(ρ, Cd, A/m) + a_SRP + a_3body</div>
+        <div class="formula">$$\mathbf{a}_{\text{total}} = -\frac{\mu\mathbf{r}}{\|\mathbf{r}\|^3} + \mathbf{a}_{J_2..J_4} + \mathbf{a}_{\text{drag}} + \mathbf{a}_{\text{SRP}} + \mathbf{a}_{3\text{body}}$$</div>
       </div>
 
       <div class="pillar-card">
-        <model-viewer src="static/models/landsat_8.glb" auto-rotate camera-controls shadow-intensity="1" exposure="1.1"></model-viewer>
+        <img class="pillar-thumb" src="/images/docs/elements_evolution.png" alt="Orbital Elements & Energy Conservation" loading="lazy" />
         <h3>2. Symplectic Hamiltonian PINNs</h3>
         <p>
-          Standard neural networks suffer from secular energy drift over multi-orbit rollouts. Our Symplectic Hamiltonian Projection guarantees conservation of specific mechanical energy within &lt;10⁻⁶ relative drift while accelerating inference by 40×.
+          Standard neural networks suffer from secular energy drift over multi-orbit rollouts. Our Symplectic Hamiltonian Projection guarantees conservation of specific mechanical energy within $&lt;10^{-6}$ relative drift while accelerating inference by $40\times$.
         </p>
-        <div class="formula">E = ½|v|² - μ/|r| = const  •  v_proj = v_nn · √(2(E₀ + μ/|r_next|)) / |v_nn|</div>
+        <div class="formula">$$\mathcal{E} = \tfrac{1}{2}\|\mathbf{v}\|^2 - \frac{\mu}{\|\mathbf{r}\|}, \quad \mathbf{v}_{\text{proj}} = \mathbf{v}_{\text{nn}}\frac{\sqrt{2(\mathcal{E}_0 + \mu/\|\mathbf{r}_{\text{next}}\|)}}{\|\mathbf{v}_{\text{nn}}\|}$$</div>
       </div>
 
       <div class="pillar-card">
-        <model-viewer src="static/models/space_shuttle.glb" auto-rotate camera-controls shadow-intensity="1" exposure="1.1"></model-viewer>
+        <img class="pillar-thumb" src="/images/docs/altitude_decay.png" alt="Atmospheric Drag Decay & HIL Validation" loading="lazy" />
         <h3>3. ESP32-S3 Hardware-in-the-Loop &amp; Breakup Cascades</h3>
         <p>
           Real-time orbital state vectors stream over ESP-NOW / USB-Serial to physical ESP32-S3 nodes running quantized C++ PINN inference, paired with NASA Standard Breakup Model Keplerian debris cloud propagation.
         </p>
-        <div class="formula">HIL RTT &lt; 1.8 ms  •  NORAD SATCAT + Asterank Mining Catalog Integrated</div>
+        <div class="formula">$$\text{HIL Latency} = 1.85\,\text{ms} \;\bullet\; E_{\text{step}} = 0.584\,\text{mJ} \;\bullet\; \text{Arena} = 40\,\text{KB}$$</div>
       </div>
     </section>
 
@@ -203,5 +207,20 @@
       </div>
     </footer>
   </main>
+  <script>
+    (function renderAboutMath(){
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(renderAboutMath, 80);
+      }
+    })();
+  </script>
 </body>
 </html>

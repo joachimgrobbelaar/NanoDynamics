@@ -3,47 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NanoDynamics v3 | Astrodynamics & PINN Flight Manual</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <title>NanoDynamics v3 | Documentation & Live Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link rel="stylesheet" href="/static/css/endurosat_space_service.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
         :root {
             --bg: #040711;
             --surface: #0a1020;
             --surface-card: #0f172a;
             --border: rgba(56, 189, 248, 0.22);
-            --border-hover: rgba(56, 189, 248, 0.45);
+            --border-hover: rgba(56, 189, 248, 0.5);
             --cyan: #00E5FF;
             --blue: #38bdf8;
             --emerald: #10b981;
             --amber: #f59e0b;
             --rose: #f43f5e;
-            --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
-            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             background-color: var(--bg);
-            color: #e2e8f0;
+            color: var(--text);
             font-family: var(--font-sans);
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 15px;
+            line-height: 1.7;
             display: flex;
             min-height: 100vh;
         }
 
-        /* Sidebar Nav */
-        aside {
-            width: 280px;
+        /* Sidebar Navigation */
+        aside.docs-sidebar {
+            width: 296px;
+            flex-shrink: 0;
             background: #02040a;
             border-right: 1px solid var(--border);
             padding: 20px 16px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -56,6 +62,7 @@
             gap: 10px;
             padding-bottom: 14px;
             border-bottom: 1px solid var(--border);
+            text-decoration: none;
         }
 
         .brand-title {
@@ -63,67 +70,211 @@
             font-weight: 800;
             font-size: 14px;
             color: var(--cyan);
-            letter-spacing: 0.1em;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #64748b;
+            padding: 0 8px;
         }
 
         .nav-links {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
             list-style: none;
         }
 
         .nav-links a {
             color: #94a3b8;
             text-decoration: none;
-            font-size: 12px;
+            font-size: 12.5px;
             font-family: var(--font-mono);
-            padding: 6px 10px;
-            border-radius: 4px;
+            padding: 9px 10px;
+            border-radius: 6px;
+            border-left: 3px solid transparent;
             transition: all 0.15s ease;
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
         }
 
-        .nav-links a:hover, .nav-links a.active {
+        .nav-links a .chap-num {
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 20px;
+        }
+
+        .nav-links a:hover {
+            color: #f8fafc;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .nav-links a.active {
             color: var(--cyan);
-            background: rgba(56, 189, 248, 0.1);
-            border-left: 3px solid var(--cyan);
+            background: rgba(0, 229, 255, 0.12);
+            border-left-color: var(--cyan);
+            font-weight: 600;
         }
 
-        /* Content Container */
-        main {
+        .nav-links a.active .chap-num {
+            color: var(--cyan);
+        }
+
+        .sidebar-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+        }
+
+        .sidebar-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.7);
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .sidebar-btn:hover { border-color: var(--cyan); background: rgba(0, 229, 255, 0.1); }
+        .sidebar-btn.primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617; border: none; }
+
+        /* Main Presentation Stage */
+        main.docs-main {
             flex: 1;
-            padding: 30px 48px;
-            max-width: 1040px;
-            overflow-y: auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        h1 {
-            font-family: var(--font-mono);
-            font-size: 26px;
-            color: var(--cyan);
-            margin-bottom: 8px;
-            letter-spacing: 0.05em;
-        }
-
-        h2 {
-            font-family: var(--font-mono);
-            font-size: 18px;
-            color: #38bdf8;
-            margin-top: 36px;
-            margin-bottom: 14px;
-            padding-bottom: 6px;
+        .pres-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 36px;
+            background: rgba(4, 7, 17, 0.92);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
+        }
+
+        .pres-crumb {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .pres-badge {
+            background: rgba(0, 229, 255, 0.14);
+            color: var(--cyan);
+            border: 1px solid var(--border);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .pres-controls {
             display: flex;
             align-items: center;
             gap: 8px;
         }
+        .pres-btn {
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pres-btn:hover:not(:disabled) {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(0, 229, 255, 0.1);
+        }
+        .pres-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .page-stage {
+            flex: 1;
+            padding: 36px 48px 56px;
+            max-width: 1140px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Individual Chapter Pages */
+        .doc-page {
+            display: none;
+            animation: pageFade 0.2s ease-out;
+        }
+        .doc-page.active {
+            display: block;
+        }
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+            color: #f8fafc;
+            margin-bottom: 14px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            color: #38bdf8;
+            margin-top: 28px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
 
         h3 {
             font-family: var(--font-mono);
-            font-size: 14px;
+            font-size: 0.95rem;
             color: #f1f5f9;
-            margin-top: 20px;
+            margin-top: 18px;
             margin-bottom: 8px;
         }
 
@@ -131,187 +282,496 @@
             margin-bottom: 14px;
             color: #cbd5e1;
         }
-
-        ul, ol { padding-left: 24px; }
+        ul, ol { padding-left: 22px; }
         li { margin-bottom: 6px; }
 
         code {
             font-family: var(--font-mono);
-            background: rgba(15, 23, 42, 0.8);
+            background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 2px 6px;
-            border-radius: 3px;
+            border-radius: 4px;
             color: var(--cyan);
-            font-size: 12px;
+            font-size: 0.86em;
         }
 
         pre {
             background: #020617;
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 16px;
+            border-radius: 8px;
+            padding: 18px;
             overflow-x: auto;
-            margin-bottom: 18px;
+            margin: 16px 0;
         }
-
         pre code {
             background: transparent;
             border: none;
             padding: 0;
             color: #f8fafc;
-            font-size: 12px;
+            font-size: 12.5px;
         }
 
         .formula-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-left: 4px solid var(--cyan);
-            border-radius: 6px;
-            padding: 16px 20px;
-            margin: 16px 0;
-        }
-
-        .guide-banner {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(16, 185, 129, 0.08));
-            border: 1px solid var(--cyan);
             border-radius: 8px;
             padding: 18px 22px;
-            margin-bottom: 28px;
+            margin: 18px 0;
+            overflow-x: auto;
         }
 
-        .guide-banner h3 {
-            color: var(--cyan);
-            margin-top: 0;
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin: 20px 0;
         }
-
-        .step-pill {
-            display: inline-block;
-            background: var(--cyan);
-            color: #040711;
-            font-family: var(--font-mono);
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+        .kpi-val {
+            font-family: var(--font-display);
+            font-size: 1.65rem;
             font-weight: 700;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            margin-right: 6px;
+            color: var(--cyan);
         }
-        @media (max-width: 900px) {
-            body { flex-direction: column; overflow-x: hidden; }
-            aside { width: 100% !important; height: auto !important; position: relative !important; border-right: none !important; border-bottom: 1px solid var(--es-hairline); padding: 16px !important; }
-            main { padding: 20px 16px !important; max-width: 100% !important; }
-            aside a { min-height: 44px; display: flex; align-items: center; }
+        .kpi-lbl {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 4px;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .figure-card {
+            background: #060b18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 18px 0;
+        }
+        .media-grid .figure-card { margin: 0; }
+        .figure-card img,
+        .figure-card video {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #02040a;
+        }
+        .figure-caption {
+            padding: 10px 14px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--muted);
+            border-top: 1px solid rgba(56, 189, 248, 0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .gif-tag {
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            font-size: 10px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .diagram-box {
+            background: #060b18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        .diagram-box svg {
+            width: 100%;
+            max-width: 960px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .timeline-item {
+            border-left: 2px solid var(--border);
+            padding-left: 18px;
+            margin-left: 6px;
+            padding-bottom: 18px;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .pdf-embed-wrap {
+            width: 100%;
+            height: calc(100vh - 210px);
+            min-height: 620px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0b1120;
+        }
+        .pdf-embed-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .page-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        @media (max-width: 960px) {
+            body { flex-direction: column; }
+            aside.docs-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .pres-topbar { padding: 10px 16px; }
+            .page-stage { padding: 22px 16px 40px; }
+            .media-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body class="es-space-service">
 
-    <aside>
-        <div class="logo-box">
+    <aside class="docs-sidebar" aria-label="Documentation Chapters">
+        <a href="./" class="logo-box">
             <span style="font-size:20px;">🛰️</span>
             <div>
                 <div class="brand-title">NANODYNAMICS v3</div>
-                <div style="font-size:10px; color:#64748b; font-family:var(--font-mono);">ASTRODYNAMICS & PINN MANUAL</div>
+                <div style="font-size:10px; color:#64748b; font-family:var(--font-mono);">HONOURS PRESENTATION &amp; DOCS</div>
             </div>
-        </div>
+        </a>
 
-        <ul class="nav-links">
-            <li><a href="#quickstart" class="active">🚀 Quickstart & Walkthrough</a></li>
-            <li><a href="#evolution">📜 Evolution (v0 &rarr; v3)</a></li>
-            <li><a href="#orbit-physics">⚛️ Gravity & Perturbations</a></li>
-            <li><a href="#pinn-hamiltonian">🧠 Symplectic PINN Engine</a></li>
-            <li><a href="#cloud-hardware">⚡ GCP A100 & ESP32 Dual-HIL</a></li>
-            <li><a href="#maneuvers">🎯 Orbital Maneuver Planning</a></li>
-            <li><a href="#synthetic-aperture">🌐 Synthetic Aperture Mosaic</a></li>
-            <li><a href="#latex-export">📐 LaTeX / PGFPlots Export</a></li>
+        <div class="sidebar-label">Chapters (Click or &larr; / &rarr;)</div>
+        <ul class="nav-links" id="chapterNav">
+            <li><a href="#quickstart" data-page="quickstart" class="active"><span class="chap-num">01</span> Overview &amp; Live Demo</a></li>
+            <li><a href="#evolution" data-page="evolution"><span class="chap-num">02</span> Evolution (v0 &rarr; v3)</a></li>
+            <li><a href="#orbit-physics" data-page="orbit-physics"><span class="chap-num">03</span> Gravity &amp; Perturbations</a></li>
+            <li><a href="#orbital-decay" data-page="orbital-decay"><span class="chap-num">04</span> Decay &amp; Orbital Elements</a></li>
+            <li><a href="#pinn-hamiltonian" data-page="pinn-hamiltonian"><span class="chap-num">05</span> Symplectic PINN Engine</a></li>
+            <li><a href="#cloud-hardware" data-page="cloud-hardware"><span class="chap-num">06</span> GCP A100 &amp; ESP32 HIL</a></li>
+            <li><a href="#latex-export" data-page="latex-export"><span class="chap-num">07</span> LaTeX / PGFPlots Export</a></li>
+            <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">08</span> Honours Dissertation (PDF)</a></li>
         </ul>
 
-        <div style="margin-top:auto; font-size:10px; color:#64748b; font-family:var(--font-mono); border-top:1px solid var(--border); padding-top:12px;">
-            <div>Standard: WGS-84 / EGM96</div>
-            <div>Author: Joachim Grobbelaar</div>
+        <div class="sidebar-actions">
+            <a href="/simulator" class="sidebar-btn primary">Launch 3D Simulator &rarr;</a>
+            <a href="/about" class="sidebar-btn">About &amp; Physics</a>
+            <a href="/" class="sidebar-btn">Overview Home</a>
+            <div style="font-size:10px; color:#64748b; font-family:var(--font-mono); padding-top:6px;">
+                <div>Standard: WGS-84 / EGM96</div>
+                <div>Author: Joachim Grobbelaar</div>
+            </div>
         </div>
     </aside>
 
-    <main>
-        <div class="guide-banner" id="quickstart">
-            <h3>🚀 Interactive Simulator Walkthrough</h3>
-            <p>Welcome to <strong>NanoDynamics v3</strong>, the high-precision low-Earth and solar system astrodynamics workbench with Symplectic Hamiltonian Neural Operators and Dual-ESP32 Hardware-in-the-Loop.</p>
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:14px;">
-                <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:4px; border:1px solid rgba(255,255,255,0.06);">
-                    <span class="step-pill">1</span><strong>Orbit Trajectory & Burns</strong>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Left-click and drag on forward trajectory to create a 3D maneuver node gizmo. Drag V/N/R handles to shape target orbits.</div>
-                </div>
-                <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:4px; border:1px solid rgba(255,255,255,0.06);">
-                    <span class="step-pill">2</span><strong>Pinnable HUD Data Tag</strong>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Click the 📌 Pin button on the satellite stat card to lock telemetry to the top dock with dynamic vector tracking lines.</div>
-                </div>
-                <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:4px; border:1px solid rgba(255,255,255,0.06);">
-                    <span class="step-pill">3</span><strong>Pop-out Graphs & VCam</strong>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Launch <code>/graphs</code> for multi-channel Chart.js & LaTeX PGFPlots export, and <code>/vcam</code> for constellation optical mosaic stitching.</div>
-                </div>
+    <main class="docs-main">
+        <div class="pres-topbar">
+            <div class="pres-crumb">
+                <span class="pres-badge" id="slideCounter">01 / 08</span>
+                <span id="currentChapterTitle">Overview &amp; Live Demo</span>
+            </div>
+            <div class="pres-controls">
+                <button type="button" class="pres-btn" id="prevBtn">&larr; Prev</button>
+                <button type="button" class="pres-btn" id="nextBtn">Next &rarr;</button>
             </div>
         </div>
 
-        <section id="evolution">
-            <h2>📜 Chronological Evolution (NanoDynamics v0 &rarr; v3)</h2>
-            <div style="border-left:2px solid var(--border); padding-left:16px; margin-left:8px;">
-                <div style="margin-bottom:18px;">
-                    <strong style="color:var(--cyan);">NanoDynamics v0 (Foundation):</strong>
-                    <p style="font-size:12px; margin-top:2px;">Simple two-body Keplerian conic equations using Vis-Viva integrals ($v^2 = \mu (2/r - 1/a)$) and non-perturbed circular orbit approximations.</p>
+        <div class="page-stage">
+
+            <!-- CHAPTER 01: OVERVIEW & LIVE DEMO -->
+            <article class="doc-page active" id="page-quickstart" data-title="Overview & Live Demo">
+                <div class="page-eyebrow">Chapter 01 &bull; Executive Overview</div>
+                <h1>NanoDynamics v3: Symplectic Astrodynamics &amp; Edge HIL Workbench</h1>
+                <p>
+                    <strong>NanoDynamics v3</strong> is a high-precision low-Earth and heliocentric astrodynamics workbench combining
+                    analytical &amp; numerical perturbation propagation, <strong>Symplectic Hamiltonian Physics-Informed Neural Networks (PINNs)</strong>,
+                    and <strong>Dual-ESP32 Hardware-in-the-Loop (HIL)</strong> edge inference.
+                </p>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-val">&lt; 10<sup>&minus;6</sup></div>
+                        <div class="kpi-lbl">Relative Energy Drift (24h)</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-val">1.85 ms</div>
+                        <div class="kpi-lbl">ESP32-S3 INT8 Latency</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-val">40&times;</div>
+                        <div class="kpi-lbl">PINN Speedup vs RK45</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-val">40 KB</div>
+                        <div class="kpi-lbl">TFLite Micro Tensor Arena</div>
+                    </div>
                 </div>
-                <div style="margin-bottom:18px;">
-                    <strong style="color:#38bdf8;">NanoDynamics v1 (Astrodynamic Numerical Integrator):</strong>
-                    <p style="font-size:12px; margin-top:2px;">Introduction of adaptive Runge-Kutta-Fehlberg 4(5) numerical propagation, Earth $J_2$ oblateness second zonal harmonic, dynamic US-76 atmospheric density tables, and Three.js 3D Earth visualization.</p>
+
+                <h2>Live Simulator Captures (Auto-Playing Silent Video Loops)</h2>
+                <div class="media-grid">
+                    <figure class="figure-card">
+                        <video autoplay loop muted playsinline poster="/images/docs/demo_01.png">
+                            <source src="/videos/docs/demo_01.mp4" type="video/mp4">
+                            <img src="/images/docs/demo_01.gif" alt="NanoDynamics 3D orbital simulator overview loop">
+                        </video>
+                        <figcaption class="figure-caption">
+                            <span>3D Earth-Centered Inertial (ECI) orbital propagation &amp; telemetry HUD</span>
+                            <span class="gif-tag">AUTOPLAY VIDEO</span>
+                        </figcaption>
+                    </figure>
+                    <figure class="figure-card">
+                        <video autoplay loop muted playsinline poster="/images/docs/demo_02.png">
+                            <source src="/videos/docs/demo_02.mp4" type="video/mp4">
+                            <img src="/images/docs/demo_02.gif" alt="Satellite deployment and orbital parameter configuration">
+                        </video>
+                        <figcaption class="figure-caption">
+                            <span>Multi-satellite launch &amp; real-time Keplerian element tracking</span>
+                            <span class="gif-tag">AUTOPLAY VIDEO</span>
+                        </figcaption>
+                    </figure>
                 </div>
-                <div style="margin-bottom:18px;">
-                    <strong style="color:var(--emerald);">NanoDynamics v2 (Edge AI & Hardware-in-the-Loop):</strong>
-                    <p style="font-size:12px; margin-top:2px;">Integration of Symplectic Physics-Informed Neural Networks (PINNs) trained on Hamiltonian invariants ($\nabla_{\mathbf{q},\mathbf{p}}\mathcal{H}$). Dual-ESP32 edge hardware gateway with ESP-NOW wireless telemetry frames and sub-2ms INT8 micro-inference.</p>
+
+                <h2>Interactive Workbench Highlights</h2>
+                <div class="media-grid">
+                    <figure class="figure-card">
+                        <img src="/images/docs/1_initial.png" alt="Initial 3D simulator view" loading="lazy">
+                        <figcaption class="figure-caption"><span>Initial 3D Flight Deck &amp; Earth Geopotential Viewport</span></figcaption>
+                    </figure>
+                    <figure class="figure-card">
+                        <img src="/images/docs/3_satellite_launched.png" alt="Satellite launched with active trajectory" loading="lazy">
+                        <figcaption class="figure-caption"><span>Active LEO Trajectory, Ground Track &amp; Pinnable Telemetry HUD</span></figcaption>
+                    </figure>
                 </div>
-                <div>
-                    <strong style="color:var(--amber);">NanoDynamics v3 (Solar System & Synthetic Aperture):</strong>
-                    <p style="font-size:12px; margin-top:2px;">Heliocentric N-body Keplerian solar system (Mercury, Venus, Earth, Mars, Moon), higher-order zonal/tesseral harmonics ($J_3, J_4, J_{2,2}$), solid Earth body tides ($k_2$), Coriolis cyclone weather simulation, 3D interactive maneuver node dragging, multi-satellite synthetic aperture mosaic stitcher, and LaTeX/PGFPlots publication export.</p>
+            </article>
+
+            <!-- CHAPTER 02: EVOLUTION -->
+            <article class="doc-page" id="page-evolution" data-title="Evolution (v0 -> v3)">
+                <div class="page-eyebrow">Chapter 02 &bull; System Architecture Progression</div>
+                <h1>Chronological Evolution (NanoDynamics v0 &rarr; v3)</h1>
+                <p>
+                    Each iteration progressively expanded physical fidelity, computational efficiency, and hardware deployability
+                    from idealized two-body mechanics to an end-to-end cyber-physical astrodynamics platform.
+                </p>
+
+                <div style="margin-top: 24px;">
+                    <div class="timeline-item">
+                        <h3 style="margin-top:0; color:var(--cyan);">NanoDynamics v0 &mdash; Analytical Two-Body Foundation</h3>
+                        <p>
+                            Keplerian conic equations governed by the Vis-Viva energy integral
+                            $v^2 = \mu \left(\frac{2}{r} - \frac{1}{a}\right)$
+                            and unperturbed circular/elliptical orbit approximations.
+                        </p>
+                    </div>
+                    <div class="timeline-item">
+                        <h3 style="margin-top:0; color:var(--blue);">NanoDynamics v1 &mdash; Numerical Perturbation Integrator</h3>
+                        <p>
+                            Adaptive Runge-Kutta-Fehlberg 4(5) numerical propagation, Earth $J_2$ oblateness second zonal harmonic,
+                            US-76 / NRLMSISE-00 atmospheric density tables, and interactive Three.js 3D Earth visualization.
+                        </p>
+                    </div>
+                    <div class="timeline-item">
+                        <h3 style="margin-top:0; color:var(--emerald);">NanoDynamics v2 &mdash; Symplectic PINNs &amp; Edge HIL</h3>
+                        <p>
+                            Symplectic Physics-Informed Neural Networks enforcing canonical Hamiltonian invariants
+                            $\nabla_{\mathbf{q},\mathbf{p}}\mathcal{H}$, paired with a Dual-ESP32 wireless ESP-NOW gateway
+                            running quantized INT8 micro-inference in under $2\,\text{ms}$.
+                        </p>
+                    </div>
+                    <div class="timeline-item" style="border-left-color: transparent;">
+                        <h3 style="margin-top:0; color:var(--amber);">NanoDynamics v3 &mdash; High-Order Harmonics &amp; Scientific Export</h3>
+                        <p>
+                            Heliocentric $N$-body solar system dynamics, higher-order zonal &amp; tesseral harmonics ($J_3, J_4, J_{2,2}$),
+                            solid Earth body tides ($k_2$), interactive 3D maneuver node dragging, and publication-ready
+                            LaTeX / PGFPlots telemetry export.
+                        </p>
+                    </div>
                 </div>
-            </div>
-        </section>
 
-        <section id="orbit-physics">
-            <h2>⚛️ Astrodynamics & Perturbation Equations</h2>
-            <p>Every trajectory step integrates the sum of gravitational, atmospheric, radiative, and electrodynamic accelerations in the Earth-Centered Inertial (ECI) frame:</p>
-            $$\mathbf{a}_{\text{total}} = \mathbf{a}_{\text{central}} + \mathbf{a}_{J_2} + \mathbf{a}_{J_3} + \mathbf{a}_{J_4} + \mathbf{a}_{J_{2,2}} + \mathbf{a}_{\text{drag}} + \mathbf{a}_{\text{SRP}} + \mathbf{a}_{\text{moon}} + \mathbf{a}_{\text{sun}} + \mathbf{a}_{\text{tide}} + \mathbf{a}_{\text{mag}}$$
+                <figure class="figure-card">
+                    <video autoplay loop muted playsinline poster="/images/docs/demo_03.png">
+                        <source src="/videos/docs/demo_03.mp4" type="video/mp4">
+                        <img src="/images/docs/demo_03.gif" alt="NanoDynamics v3 multi-perturbation visualization loop">
+                    </video>
+                    <figcaption class="figure-caption">
+                        <span>NanoDynamics v3 real-time perturbation vector &amp; orbital evolution playback</span>
+                        <span class="gif-tag">AUTOPLAY VIDEO</span>
+                    </figcaption>
+                </figure>
+            </article>
 
-            <div class="formula-card">
-                <h3>1. Earth Higher-Order Geopotential Harmonics</h3>
-                <p><strong>$J_2$ Oblateness (Equatorial Bulge):</strong></p>
-                $$\mathbf{a}_{J_2} = -\frac{3}{2}\frac{J_2 \mu R_E^2}{r^5} \left[ x\left(1 - \frac{5z^2}{r^2}\right)\hat{\mathbf{i}} + y\left(1 - \frac{5z^2}{r^2}\right)\hat{\mathbf{j}} + z\left(3 - \frac{5z^2}{r^2}\right)\hat{\mathbf{k}} \right]$$
-                <p><strong>$J_3$ Pear-Shaped Asymmetry ($J_3 = -2.532 \times 10^{-6}$):</strong></p>
-                $$\mathbf{a}_{J_3} = -\frac{5}{2}\frac{J_3 \mu R_E^3}{r^7} \left[ x z \left(3 - \frac{7z^2}{r^2}\right)\hat{\mathbf{i}} + y z \left(3 - \frac{7z^2}{r^2}\right)\hat{\mathbf{j}} + \left(6z^2 - \frac{7z^4}{r^2} - \frac{3}{5}r^2\right)\hat{\mathbf{k}} \right]$$
-                <p><strong>$J_{2,2}$ Longitudinal Ellipticity ($C_{2,2}=1.57 \times 10^{-6}, S_{2,2}=-9.04 \times 10^{-7}$):</strong> Drives longitudinal GEO drift toward stable potential wells at $75.1^\circ\text{E}$ and $105.3^\circ\text{W}$.</p>
-            </div>
+            <!-- CHAPTER 03: GRAVITY & PERTURBATIONS -->
+            <article class="doc-page" id="page-orbit-physics" data-title="Gravity & Perturbations">
+                <div class="page-eyebrow">Chapter 03 &bull; Force Model</div>
+                <h1>Astrodynamics &amp; Perturbation Equations</h1>
+                <p>
+                    Every trajectory step integrates the total acceleration vector in the Earth-Centered Inertial (ECI) J2000 frame:
+                </p>
+                <div class="formula-card">
+                    $$\mathbf{a}_{\text{total}} = \mathbf{a}_{\text{central}} + \mathbf{a}_{J_2} + \mathbf{a}_{J_3} + \mathbf{a}_{J_4} + \mathbf{a}_{J_{2,2}} + \mathbf{a}_{\text{drag}} + \mathbf{a}_{\text{SRP}} + \mathbf{a}_{\text{moon}} + \mathbf{a}_{\text{sun}} + \mathbf{a}_{\text{tide}} + \mathbf{a}_{\text{mag}}$$
+                    $$\mathbf{a}_{\text{central}} = -\frac{\mu}{\|\mathbf{r}\|^3}\mathbf{r}, \qquad \mu = 3.986004418 \times 10^{14}\,\text{m}^3\text{s}^{-2}$$
+                </div>
 
-            <div class="formula-card">
-                <h3>2. Attitude-Dependent Aerodynamic Drag</h3>
-                <p>Satellite pitch ($\alpha$), yaw ($\beta$), and roll ($\gamma$) dynamic cross-sectional area scaling:</p>
-                $$A_{\text{eff}}(\alpha, \beta) = A_{\text{ram}} |\cos\alpha \cos\beta| + 2.5 A_{\text{side}} |\sin\alpha| + 2.0 A_{\text{top}} |\sin\beta|$$
-                $$\mathbf{a}_{\text{drag}} = -\frac{1}{2} \rho(h) C_D \frac{A_{\text{eff}}}{m} \|\mathbf{v}_{\text{rel}}\| \mathbf{v}_{\text{rel}}$$
-            </div>
+                <div class="formula-card">
+                    <h3 style="margin-top:0;">1. Earth Geopotential Zonal &amp; Tesseral Harmonics</h3>
+                    <p><strong>$J_2$ Oblateness ($J_2 = 1.08262668 \times 10^{-3}$):</strong> Drives secular nodal precession (RAAN regression) and apsidal rotation.</p>
+                    $$\mathbf{a}_{J_2} = -\frac{3}{2}\frac{J_2 \mu R_E^2}{r^5} \left[ x\left(1 - \frac{5z^2}{r^2}\right)\hat{\mathbf{i}} + y\left(1 - \frac{5z^2}{r^2}\right)\hat{\mathbf{j}} + z\left(3 - \frac{5z^2}{r^2}\right)\hat{\mathbf{k}} \right]$$
+                    <p><strong>$J_3$ Pear-Shaped Asymmetry ($J_3 = -2.53265648 \times 10^{-6}$):</strong></p>
+                    $$\mathbf{a}_{J_3} = -\frac{5}{2}\frac{J_3 \mu R_E^3}{r^7} \left[ x z \left(3 - \frac{7z^2}{r^2}\right)\hat{\mathbf{i}} + y z \left(3 - \frac{7z^2}{r^2}\right)\hat{\mathbf{j}} + \left(6z^2 - \frac{7z^4}{r^2} - \frac{3}{5}r^2\right)\hat{\mathbf{k}} \right]$$
+                    <p><strong>$J_{2,2}$ Longitudinal Ellipticity ($C_{2,2}=1.57 \times 10^{-6},\; S_{2,2}=-9.04 \times 10^{-7}$):</strong> Induces longitudinal GEO drift toward stable potential wells at $75.1^\circ\text{E}$ and $105.3^\circ\text{W}$.</p>
+                </div>
 
-            <div class="formula-card">
-                <h3>3. Solar Radiation Pressure (SRP) Ray-Tracing Shadow</h3>
-                <p>Ray-sphere cylindrical occultation factor $\nu \in [0, 1]$ (Umbra $\nu=0$, Penumbra $0 < \nu < 1$, Direct Sun $\nu=1$):</p>
-                $$\mathbf{a}_{\text{SRP}} = -P_{\text{sun}} \left(\frac{1\text{ AU}}{d_{\text{sun}}}\right)^2 \left(\frac{C_R A_{\text{eff}}}{m}\right) \nu \hat{\mathbf{u}}_{\text{sun}}$$
-            </div>
+                <div class="formula-card">
+                    <h3 style="margin-top:0;">2. Attitude-Dependent Aerodynamic Drag &amp; SRP</h3>
+                    $$A_{\text{eff}}(\alpha, \beta) = A_{\text{ram}} |\cos\alpha \cos\beta| + 2.5 A_{\text{side}} |\sin\alpha| + 2.0 A_{\text{top}} |\sin\beta|$$
+                    $$\mathbf{a}_{\text{drag}} = -\frac{1}{2} \rho(h) C_D \frac{A_{\text{eff}}}{m} \|\mathbf{v}_{\text{rel}}\| \mathbf{v}_{\text{rel}}, \qquad \mathbf{a}_{\text{SRP}} = -P_{\text{sun}} \left(\frac{1\,\text{AU}}{d_{\text{sun}}}\right)^2 \left(\frac{C_R A_{\text{eff}}}{m}\right) \nu \hat{\mathbf{u}}_{\text{sun}}$$
+                    <p style="margin-bottom:0;">Where $\nu \in [0, 1]$ is the cylindrical ray-sphere shadow occultation factor (Umbra $\nu = 0$, Penumbra $0 < \nu < 1$, Direct Sun $\nu = 1$).</p>
+                </div>
 
-            <div class="formula-card">
-                <h3>4. Geomagnetic Dipole & Lorentz Perturbation</h3>
-                $$\mathbf{B}(\mathbf{r}) = \frac{B_0 R_E^3}{r^3} \left[ 3(\hat{\mathbf{m}} \cdot \hat{\mathbf{r}})\hat{\mathbf{r}} - \hat{\mathbf{m}} \right], \quad \mathbf{a}_{\text{mag}} = \frac{q}{m} (\mathbf{v} \times \mathbf{B})$$
-            </div>
-        </section>
+                <div class="formula-card">
+                    <h3 style="margin-top:0;">3. Geomagnetic Dipole &amp; Lorentz Perturbation</h3>
+                    $$\mathbf{B}(\mathbf{r}) = \frac{B_0 R_E^3}{r^3} \left[ 3(\hat{\mathbf{m}} \cdot \hat{\mathbf{r}})\hat{\mathbf{r}} - \hat{\mathbf{m}} \right], \qquad \mathbf{a}_{\text{mag}} = \frac{q}{m} (\mathbf{v} \times \mathbf{B})$$
+                </div>
 
-        <section id="pinn-hamiltonian">
-            <h2>🧠 Symplectic Physics-Informed Neural Network (PINN)</h2>
-            <p>Standard deep neural networks incur secular orbital energy drift over multi-orbit horizons. NanoDynamics enforces a canonical Hamiltonian phase space structure:</p>
-            $$\mathcal{H}(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\mathbf{p}^T \mathbf{M}^{-1} \mathbf{p} + V(\mathbf{q}), \quad \frac{d\mathbf{q}}{dt} = \frac{\partial \mathcal{H}}{\partial \mathbf{p}}, \quad \frac{d\mathbf{p}}{dt} = -\frac{\partial \mathcal{H}}{\partial \mathbf{q}}$$
+                <h2>Generated Perturbation Validation Plots</h2>
+                <div class="media-grid">
+                    <figure class="figure-card">
+                        <img src="/images/docs/3d_trajectory.png" alt="3D ECI Orbital Trajectory Plot" loading="lazy">
+                        <figcaption class="figure-caption"><span>3D ECI Perturbed Orbital Trajectory (NanoDynamics Propagator)</span></figcaption>
+                    </figure>
+                    <figure class="figure-card">
+                        <img src="/images/docs/raan_regression.png" alt="RAAN Nodal Regression Plot" loading="lazy">
+                        <figcaption class="figure-caption"><span>Secular RAAN Regression $\dot{\Omega}$ Induced by $J_2$ Oblateness</span></figcaption>
+                    </figure>
+                </div>
+            </article>
 
-            <pre><code># PyTorch Symplectic Hamiltonian Loss Function
+            <!-- CHAPTER 04: ORBITAL DECAY & ELEMENTS -->
+            <article class="doc-page" id="page-orbital-decay" data-title="Decay & Orbital Elements">
+                <div class="page-eyebrow">Chapter 04 &bull; Secular Evolution</div>
+                <h1>Atmospheric Drag Decay &amp; Keplerian Element Evolution</h1>
+                <p>
+                    In Low Earth Orbit ($h < 600\,\text{km}$), non-conservative atmospheric drag dissipates specific orbital energy $\mathcal{E}$,
+                    shrinking the semi-major axis $a$ and circularizing eccentricity $e$, while $J_2$ drives secular nodal regression:
+                </p>
+
+                <div class="formula-card">
+                    $$\dot{\Omega}_{J_2} = -\frac{3}{2} n J_2 \left(\frac{R_E}{p}\right)^2 \cos i, \qquad \dot{\omega}_{J_2} = \frac{3}{4} n J_2 \left(\frac{R_E}{p}\right)^2 (5\cos^2 i - 1)$$
+                    $$\frac{da}{dt} = -\frac{2 a^2 v}{\mu} \left(\frac{1}{2} \rho(h) C_D \frac{A_{\text{eff}}}{m} v^2\right), \qquad p = a(1 - e^2)$$
+                </div>
+
+                <div class="media-grid">
+                    <figure class="figure-card">
+                        <img src="/images/docs/altitude_decay.png" alt="Altitude Decay Curve" loading="lazy">
+                        <figcaption class="figure-caption"><span>LEO Altitude Decay Profile under Atmospheric Drag</span></figcaption>
+                    </figure>
+                    <figure class="figure-card">
+                        <img src="/images/docs/elements_evolution.png" alt="Classical Orbital Elements Evolution" loading="lazy">
+                        <figcaption class="figure-caption"><span>Time Evolution of Classical Orbital Elements $(a, e, i, \Omega, \omega, \nu)$</span></figcaption>
+                    </figure>
+                </div>
+
+                <figure class="figure-card">
+                    <video autoplay loop muted playsinline poster="/images/docs/demo_04.png">
+                        <source src="/videos/docs/demo_04.mp4" type="video/mp4">
+                        <img src="/images/docs/demo_04.gif" alt="Orbital telemetry and element tracking loop">
+                    </video>
+                    <figcaption class="figure-caption">
+                        <span>Real-time orbital element evolution &amp; live telemetry inspection</span>
+                        <span class="gif-tag">AUTOPLAY VIDEO</span>
+                    </figcaption>
+                </figure>
+            </article>
+
+            <!-- CHAPTER 05: SYMPLECTIC PINN ENGINE -->
+            <article class="doc-page" id="page-pinn-hamiltonian" data-title="Symplectic PINN Engine">
+                <div class="page-eyebrow">Chapter 05 &bull; Physics-Informed Deep Learning</div>
+                <h1>Symplectic Physics-Informed Neural Network (PINN)</h1>
+                <p>
+                    Standard black-box neural networks accumulate secular orbital energy drift over multi-orbit rollouts.
+                    NanoDynamics enforces canonical Hamiltonian phase-space conservation and symplectic energy projection:
+                </p>
+
+                <div class="formula-card">
+                    $$\mathcal{H}(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\mathbf{p}^T \mathbf{M}^{-1} \mathbf{p} + V(\mathbf{q}), \qquad \frac{d\mathbf{q}}{dt} = \frac{\partial \mathcal{H}}{\partial \mathbf{p}}, \qquad \frac{d\mathbf{p}}{dt} = -\frac{\partial \mathcal{H}}{\partial \mathbf{q}}$$
+                    $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{data}} + \lambda_{\text{PDE}}\mathcal{L}_{\text{ODE}} + \lambda_{\mathcal{H}}\left\|\mathcal{H}(\hat{\mathbf{q}}, \hat{\mathbf{p}}) - \mathcal{H}(\mathbf{q}, \mathbf{p})\right\|_2^2$$
+                    $$\mathbf{v}_{\text{proj}} = \mathbf{v}_{\text{nn}} \cdot \frac{\sqrt{2\left(\mathcal{E}_0 + \mu / \|\mathbf{r}_{\text{next}}\|\right)}}{\|\mathbf{v}_{\text{nn}}\|}$$
+                </div>
+
+                <h2>Symplectic PINN Training &amp; Inference Pipeline</h2>
+                <div class="diagram-box">
+                    <svg viewBox="0 0 920 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symplectic PINN Pipeline Diagram">
+                        <defs>
+                            <marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#00E5FF"/>
+                            </marker>
+                        </defs>
+                        <rect x="10" y="38" width="165" height="96" rx="10" fill="#0a1020" stroke="#38bdf8" stroke-width="1.5"/>
+                        <text x="92" y="72" fill="#00E5FF" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">ECI STATE INPUT</text>
+                        <text x="92" y="96" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">(r(t), v(t), dt)</text>
+                        <text x="92" y="116" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">6-DOF Phase Space</text>
+
+                        <line x1="175" y1="86" x2="225" y2="86" stroke="#00E5FF" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+                        <rect x="230" y="28" width="200" height="116" rx="10" fill="#0f172a" stroke="#00E5FF" stroke-width="1.8"/>
+                        <text x="330" y="60" fill="#00E5FF" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">SYMPLECTIC PINN</text>
+                        <text x="330" y="84" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">MLP + Fourier Features</text>
+                        <text x="330" y="106" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle">Loss: MSE + ODE + H(q,p)</text>
+                        <text x="330" y="126" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Trained on GCP A100</text>
+
+                        <line x1="430" y1="86" x2="480" y2="86" stroke="#00E5FF" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+                        <rect x="485" y="38" width="190" height="96" rx="10" fill="#0a1020" stroke="#10b981" stroke-width="1.5"/>
+                        <text x="580" y="70" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">ENERGY PROJECTION</text>
+                        <text x="580" y="94" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">v_proj Manifold Clamp</text>
+                        <text x="580" y="114" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">&lt; 10^-6 Rel. Drift</text>
+
+                        <line x1="675" y1="86" x2="725" y2="86" stroke="#00E5FF" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+                        <rect x="730" y="38" width="180" height="96" rx="10" fill="#0a1020" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="820" y="70" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">INT8 QUANTIZATION</text>
+                        <text x="820" y="94" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">TFLite Micro (40 KB)</text>
+                        <text x="820" y="114" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">1.85 ms on ESP32-S3</text>
+                    </svg>
+                </div>
+
+                <pre><code># PyTorch Symplectic Hamiltonian Loss Function
 import torch
 import torch.nn as nn
 
@@ -322,38 +782,87 @@ class SymplecticLoss(nn.Module):
         self.lambda_ham = lambda_ham
         self.mse = nn.MSELoss()
 
-    def forward(self, q_pred, p_pred, q_true, p_true, mu=3.986e14):
+    def forward(self, q_pred, p_pred, q_true, p_true, mu=3.986004418e14):
         loss_data = self.mse(q_pred, q_true) + self.mse(p_pred, p_true)
-        # Hamiltonian H = 0.5 * |p|^2 - mu / |q|
+        # Specific Orbital Hamiltonian H = 0.5 * |p|^2 - mu / |q|
         h_pred = 0.5 * torch.sum(p_pred**2, dim=-1) - mu / torch.norm(q_pred, dim=-1)
         h_true = 0.5 * torch.sum(p_true**2, dim=-1) - mu / torch.norm(q_true, dim=-1)
         loss_hamiltonian = self.mse(h_pred, h_true)
-        return loss_data + self.lambda_ham * loss_hamiltonian
-</code></pre>
-        </section>
+        return loss_data + self.lambda_ham * loss_hamiltonian</code></pre>
+            </article>
 
-        <section id="cloud-hardware">
-            <h2>⚡ Google Cloud Compute Engine (A100) & Dual-ESP32 HIL</h2>
-            <p>Training and quantization were executed on Google Cloud Compute Engine infrastructure:</p>
-            <ul>
-                <li><strong>Instance Tier:</strong> <code>a2-highgpu-1g</code> (Google Cloud us-central1)</li>
-                <li><strong>Accelerator:</strong> 1x NVIDIA A100 Tensor Core GPU (40 GB SXM4, 312 TFLOPS TF32)</li>
-                <li><strong>Compute Environment:</strong> Ubuntu 22.04 LTS, CUDA 12.2, PyTorch 2.3.0+cu121, TensorRT 8.6</li>
-                <li><strong>Quantization Pipeline:</strong> PyTorch FP32 &rarr; ONNX &rarr; TensorFlow Graph &rarr; TFLite Post-Training Quantization (PTQ INT8)</li>
-            </ul>
+            <!-- CHAPTER 06: GCP A100 & ESP32 HIL -->
+            <article class="doc-page" id="page-cloud-hardware" data-title="GCP A100 & ESP32 HIL">
+                <div class="page-eyebrow">Chapter 06 &bull; Cloud Training &amp; Edge Deployment</div>
+                <h1>GCP A100 Training &amp; Dual-ESP32 Hardware-in-the-Loop</h1>
+                <p>
+                    Model training and post-training INT8 quantization were executed on Google Cloud Compute Engine,
+                    then deployed directly to a dual-node ESP32 edge flight computer for real-time closed-loop verification.
+                </p>
 
-            <p><strong>Dual-ESP32 Edge Deployment:</strong></p>
-            <ul>
-                <li><strong>Node 1 (Gateway):</strong> ESP32-WROOM-32 running ESP-NOW to UART bridge and WebSocket proxy.</li>
-                <li><strong>Node 2 (Inference Core):</strong> ESP32-S3 (Xtensa Dual-Core 240 MHz, 512 KB SRAM) hosting TensorFlow Lite for Microcontrollers within a <strong>40 KB Tensor Arena</strong>.</li>
-                <li><strong>Measured Benchmark:</strong> 1.85 ms inference latency, 0.584 mJ step energy consumption, zero secular energy drift over 24-hour simulation cycles.</li>
-            </ul>
-        </section>
+                <div class="diagram-box">
+                    <svg viewBox="0 0 920 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual ESP32 HIL Architecture">
+                        <defs>
+                            <marker id="arrowEm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+                            </marker>
+                        </defs>
+                        <rect x="10" y="34" width="215" height="104" rx="10" fill="#0a1020" stroke="#38bdf8" stroke-width="1.5"/>
+                        <text x="117" y="64" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">GCP A100 (a2-highgpu-1g)</text>
+                        <text x="117" y="88" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">PyTorch FP32 &rarr; ONNX</text>
+                        <text x="117" y="108" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">&rarr; TFLite PTQ INT8 (.h)</text>
 
-        <section id="latex-export">
-            <h2>📐 LaTeX / PGFPlots Scientific Export</h2>
-            <p>Clicking <strong>"Export LaTeX"</strong> in <code>/graphs</code> generates compilable TikZ/PGFPlots code matching AIAA and IEEE conference formatting:</p>
-            <pre><code>\documentclass{standalone}
+                        <line x1="225" y1="86" x2="275" y2="86" stroke="#10b981" stroke-width="2" marker-end="url(#arrowEm)"/>
+
+                        <rect x="280" y="34" width="200" height="104" rx="10" fill="#0a1020" stroke="#00E5FF" stroke-width="1.5"/>
+                        <text x="380" y="64" fill="#00E5FF" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">HOST SIMULATOR</text>
+                        <text x="380" y="88" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">FastAPI + WebSocket</text>
+                        <text x="380" y="108" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">USB-Serial / UART Bridge</text>
+
+                        <line x1="480" y1="86" x2="530" y2="86" stroke="#10b981" stroke-width="2" marker-end="url(#arrowEm)"/>
+
+                        <rect x="535" y="34" width="165" height="104" rx="10" fill="#0a1020" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="617" y="64" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">ESP32 GATEWAY</text>
+                        <text x="617" y="88" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">ESP-NOW Radio</text>
+                        <text x="617" y="108" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">2.4 GHz Peer Link</text>
+
+                        <line x1="700" y1="86" x2="745" y2="86" stroke="#10b981" stroke-width="2" marker-end="url(#arrowEm)"/>
+
+                        <rect x="750" y="34" width="160" height="104" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+                        <text x="830" y="64" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">ESP32-S3 CORE</text>
+                        <text x="830" y="88" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">TFLite Micro INT8</text>
+                        <text x="830" y="108" fill="#00E5FF" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">1.85 ms | 0.584 mJ</text>
+                    </svg>
+                </div>
+
+                <ul>
+                    <li><strong>Cloud Instance:</strong> <code>a2-highgpu-1g</code> (1&times; NVIDIA A100 40 GB SXM4, 312 TFLOPS TF32, CUDA 12.2, PyTorch 2.3).</li>
+                    <li><strong>Node 1 (Gateway):</strong> ESP32-WROOM-32 running ESP-NOW to UART bridge and WebSocket proxy.</li>
+                    <li><strong>Node 2 (Inference Core):</strong> ESP32-S3 (Xtensa Dual-Core 240 MHz, 512 KB SRAM) hosting TFLite Micro within a <strong>40 KB Tensor Arena</strong>.</li>
+                    <li><strong>Measured HIL Benchmark:</strong> $1.85\,\text{ms}$ inference latency, $0.584\,\text{mJ}$ energy per step, and zero secular energy drift over 24-hour cycles.</li>
+                </ul>
+
+                <figure class="figure-card">
+                    <video autoplay loop muted playsinline poster="/images/docs/demo_05.png">
+                        <source src="/videos/docs/demo_05.mp4" type="video/mp4">
+                        <img src="/images/docs/demo_05.gif" alt="Hardware-in-the-Loop and full system telemetry loop">
+                    </video>
+                    <figcaption class="figure-caption">
+                        <span>Closed-loop edge telemetry &amp; NanoDynamics HIL verification playback</span>
+                        <span class="gif-tag">AUTOPLAY VIDEO</span>
+                    </figcaption>
+                </figure>
+            </article>
+
+            <!-- CHAPTER 07: LATEX EXPORT -->
+            <article class="doc-page" id="page-latex-export" data-title="LaTeX / PGFPlots Export">
+                <div class="page-eyebrow">Chapter 07 &bull; Publication Pipeline</div>
+                <h1>LaTeX / PGFPlots Scientific Export</h1>
+                <p>
+                    Clicking <strong>&ldquo;Export LaTeX&rdquo;</strong> in <code>/graphs</code> generates standalone, compilable
+                    TikZ/PGFPlots vector figures formatted directly for AIAA, IEEE, and honours dissertation manuscripts:
+                </p>
+                <pre><code>\documentclass{standalone}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \begin{document}
@@ -361,9 +870,10 @@ class SymplecticLoss(nn.Module):
   \begin{axis}[
     title={NanoDynamics v3 Perturbation Telemetry},
     xlabel={Epoch $t$ [s]},
-    ylabel={Force [N]},
+    ylabel={Acceleration Magnitude [$\mathrm{m\,s^{-2}}$]},
     ymode=log,
-    grid=major
+    grid=major,
+    legend pos=south east
   ]
   \addplot[color=red, thick] table[x=time, y=f_drag] {telemetry.dat};
   \addlegendentry{Aerodynamic Drag $F_{\mathrm{drag}}$}
@@ -372,8 +882,114 @@ class SymplecticLoss(nn.Module):
   \end{axis}
 \end{tikzpicture}
 \end{document}</code></pre>
-        </section>
+            </article>
+
+            <!-- CHAPTER 08: EMBEDDED DISSERTATION PDF -->
+            <article class="doc-page" id="page-dissertation" data-title="Honours Dissertation (PDF)">
+                <div class="page-eyebrow">Chapter 08 &bull; Full Manuscript</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                    <h1 style="margin-bottom:0;">Honours Dissertation (Embedded Reader)</h1>
+                    <a href="/static/docs/2141922-Joachim-Nanodynamics-Honours-Project-FINAL.pdf" download class="pres-btn" style="text-decoration:none;">&#11015; Download PDF</a>
+                </div>
+                <div class="pdf-embed-wrap">
+                    <iframe
+                        src="/static/docs/2141922-Joachim-Nanodynamics-Honours-Project-FINAL.pdf#view=FitH"
+                        title="Joachim Grobbelaar Honours Dissertation PDF">
+                    </iframe>
+                </div>
+            </article>
+
+            <div class="page-footer-nav">
+                <button type="button" class="pres-btn" id="footerPrevBtn">&larr; Previous Chapter</button>
+                <span style="font-family:var(--font-mono); font-size:11.5px; color:#64748b;">Tip: Use &larr; and &rarr; arrow keys to present</span>
+                <button type="button" class="pres-btn" id="footerNextBtn">Next Chapter &rarr;</button>
+            </div>
+        </div>
     </main>
 
+    <script>
+        (function () {
+            const navLinks = Array.from(document.querySelectorAll('#chapterNav a[data-page]'));
+            const pages = Array.from(document.querySelectorAll('.doc-page'));
+            const slideCounter = document.getElementById('slideCounter');
+            const currentChapterTitle = document.getElementById('currentChapterTitle');
+            const prevBtns = [document.getElementById('prevBtn'), document.getElementById('footerPrevBtn')];
+            const nextBtns = [document.getElementById('nextBtn'), document.getElementById('footerNextBtn')];
+
+            const order = navLinks.map(a => a.dataset.page);
+            let currentIdx = 0;
+
+            function showPage(pageId, pushHash) {
+                const idx = order.indexOf(pageId);
+                currentIdx = idx >= 0 ? idx : 0;
+                const activeId = order[currentIdx];
+
+                pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + activeId));
+                navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === activeId));
+
+                const activePage = document.getElementById('page-' + activeId);
+                const title = activePage ? activePage.dataset.title : activeId;
+                const num = String(currentIdx + 1).padStart(2, '0');
+                const total = String(order.length).padStart(2, '0');
+
+                if (slideCounter) slideCounter.textContent = `${num} / ${total}`;
+                if (currentChapterTitle) currentChapterTitle.textContent = title;
+
+                prevBtns.forEach(b => { if (b) b.disabled = currentIdx === 0; });
+                nextBtns.forEach(b => { if (b) b.disabled = currentIdx === order.length - 1; });
+
+                if (pushHash && location.hash !== '#' + activeId) {
+                    history.replaceState(null, '', '#' + activeId);
+                }
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+
+            navLinks.forEach(a => {
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage(a.dataset.page, true);
+                });
+            });
+
+            prevBtns.forEach(b => b && b.addEventListener('click', () => {
+                if (currentIdx > 0) showPage(order[currentIdx - 1], true);
+            }));
+            nextBtns.forEach(b => b && b.addEventListener('click', () => {
+                if (currentIdx < order.length - 1) showPage(order[currentIdx + 1], true);
+            }));
+
+            document.addEventListener('keydown', (e) => {
+                if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+                if (e.key === 'ArrowRight' && currentIdx < order.length - 1) showPage(order[currentIdx + 1], true);
+                if (e.key === 'ArrowLeft' && currentIdx > 0) showPage(order[currentIdx - 1], true);
+            });
+
+            window.addEventListener('hashchange', () => {
+                const target = location.hash.replace('#', '');
+                if (order.includes(target)) showPage(target, false);
+            });
+
+            const initial = location.hash.replace('#', '');
+            showPage(order.includes(initial) ? initial : order[0], false);
+
+            // Render all LaTeX formulas (both $$...$$ and $...$) once KaTeX loads
+            function renderAllMath() {
+                if (typeof renderMathInElement === 'function') {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                            { left: '\\[', right: '\\]', display: true },
+                            { left: '\\(', right: '\\)', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } else {
+                    setTimeout(renderAllMath, 80);
+                }
+            }
+            window.addEventListener('DOMContentLoaded', renderAllMath);
+        })();
+    </script>
 </body>
 </html>
