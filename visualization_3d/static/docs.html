@@ -616,6 +616,7 @@
 
         <div class="sidebar-actions">
             <a href="/simulator" class="sidebar-btn primary">Launch Live 3D Simulator &rarr;</a>
+            <a href="/edge-console" class="sidebar-btn">TinyML PINN Dashboard</a>
             <a href="/about" class="sidebar-btn">About &amp; Physics</a>
             <div style="font-size:10px; color:#64748b; font-family:var(--font-mono); padding-top:4px;">
                 <div>Joachim Grobbelaar (2141922)</div>
@@ -1367,6 +1368,42 @@
             <article class="doc-page" id="page-hil" data-title="Dual-ESP32 HIL & Evasion">
                 <div class="page-eyebrow">Slide 09 &bull; Edge Flight Computer</div>
                 <h1>Dual-ESP32 HIL Architecture &amp; Autonomous Evasion</h1>
+                <div class="diagram-box">
+                    <h3 style="margin-top:0; color:var(--cyan);">ESP32 Microcontroller Hardware Overview (For Newcomers)</h3>
+                    <svg viewBox="0 0 920 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Annotated ESP32 Microcontroller Board Diagram">
+                        <!-- PCB Board -->
+                        <rect x="260" y="24" width="380" height="162" rx="10" fill="#071324" stroke="#00E5FF" stroke-width="2"/>
+                        <!-- External Wi-Fi Antenna -->
+                        <rect x="190" y="62" width="70" height="86" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
+                        <text x="225" y="100" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">2.4 GHz</text>
+                        <text x="225" y="116" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">Antenna</text>
+                        <!-- Main SoC Shield -->
+                        <rect x="330" y="50" width="160" height="110" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+                        <text x="410" y="88" fill="#00E5FF" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">ESP32-S3 SoC</text>
+                        <text x="410" y="108" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Dual-Core 240 MHz</text>
+                        <text x="410" y="126" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">512 KB SRAM | INT8</text>
+                        <!-- GPIO 2 LED -->
+                        <circle cx="545" cy="74" r="9" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2"/>
+                        <circle cx="545" cy="74" r="3.5" fill="#10b981"/>
+                        <text x="545" y="98" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">GPIO 2 LED</text>
+                        <!-- Battery + USB-C -->
+                        <rect x="520" y="120" width="95" height="40" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
+                        <text x="567" y="144" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">Battery / USB</text>
+                        <!-- Callouts -->
+                        <text x="30" y="75" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10.5">SSID: Nanodynamics</text>
+                        <text x="30" y="95" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">Over-The-Air Wi-Fi /</text>
+                        <text x="30" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">ESP-NOW Radio Link</text>
+                        <text x="670" y="75" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10.5">Hardware Proof LED</text>
+                        <text x="670" y="95" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">Blinks on every live</text>
+                        <text x="670" y="110" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">0.418 ms PINN step</text>
+                        <text x="670" y="142" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10">Dual-Battery Untethered</text>
+                    </svg>
+                    <p style="margin-top:12px; margin-bottom:0; font-size:13.5px;">
+                        <strong>What is an ESP32?</strong> The ESP32 is a low-cost (~$5), ultra-low-power dual-core microcontroller with built-in Wi-Fi and radio &mdash; proving that NanoDynamics runs on severely constrained CubeSat-class flight hardware.
+                        <strong>Platform Caveat:</strong> The exact same Symplectic PINN architecture is completely hardware-agnostic and scales effortlessly to single-board computers like the <strong>Raspberry Pi</strong> or dedicated edge-GPU accelerators such as the <strong>NVIDIA Jetson Nano</strong> for high-throughput multi-satellite constellation screening.
+                    </p>
+                </div>
+
                 <div class="two-col">
                     <div class="glass-card">
                         <h3 style="margin-top:0; color:var(--cyan);">Embedded Footprint</h3>

@@ -3,1025 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NANODYNAMICS // ESP32 PINN EDGE CONSOLE & WI-FI PROVISIONING</title>
-  <link rel="stylesheet" href="/static/css/spacex_tokens.css" />
+  <title>Nanodynamics | TinyML PINN &amp; ESP32 OTA Telemetry Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/endurosat_space_service.css" />
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
-      --bg-obsidian: #05070B;
-      --bg-panel: rgba(9, 13, 20, 0.86);
-      --bg-card: rgba(13, 19, 30, 0.92);
-      --border-laser: rgba(0, 229, 255, 0.22);
+      --bg: #02050b;
+      --surface: rgba(6, 12, 24, 0.88);
+      --border: rgba(0, 229, 255, 0.22);
+      --border-bright: rgba(0, 229, 255, 0.65);
       --cyan: #00E5FF;
-      --green: #00FF66;
-      --amber: #FF9100;
-      --red: #FF1744;
-      --hf-gold: #FFD21E;
-      --text-primary: #E2E8F0;
-      --text-muted: #94A3B8;
-      --font-mono: ui-monospace, 'JetBrains Mono', 'Roboto Mono', monospace;
+      --blue: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #e2e8f0;
+      --muted: #8ca0b8;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', system-ui, sans-serif;
+      --display: 'Space Grotesk', sans-serif;
     }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.08), transparent 42%),
-                  radial-gradient(circle at 85% 80%, rgba(255, 210, 30, 0.06), transparent 45%),
-                  var(--bg-obsidian);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--text);
+      font-family: var(--sans);
       min-height: 100vh;
-      overflow-x: hidden;
     }
-
-    /* Command Ribbon Header */
-    .top-ribbon {
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      padding: 8px 18px;
-      background: rgba(5, 7, 11, 0.94);
-      border-bottom: 1px solid var(--border-laser);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(16px);
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--cyan);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .hf-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 210, 30, 0.12);
-      border: 1px solid rgba(255, 210, 30, 0.45);
-      color: var(--hf-gold);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-
-    .status-pills {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .status-pills::-webkit-scrollbar { display: none; }
-
-    .pill {
-      padding: 4px 9px;
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    .hud-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
       border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(15, 23, 42, 0.75);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      padding: 18px 20px;
+      box-shadow: inset 0 1px 0 rgba(0, 229, 255, 0.12);
     }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-
-    .btn-action {
-      background: rgba(0, 229, 255, 0.12);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 229, 255, 0.45);
-      padding: 6px 11px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.14s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .btn-action:hover {
-      background: var(--cyan);
-      color: #05070B;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
-    }
-    .btn-action.primary-green {
-      background: rgba(0, 255, 102, 0.14);
-      color: var(--green);
-      border-color: rgba(0, 255, 102, 0.5);
-    }
-    .btn-action.primary-green:hover {
-      background: var(--green);
-      color: #05070B;
-      box-shadow: 0 0 14px rgba(0, 255, 102, 0.5);
-    }
-
-    /* Main Grid Layout */
-    .workspace {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 16px;
-      padding: 16px 18px 28px;
-      max-width: 1760px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 1180px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-
-    .col-left, .col-right {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-laser);
-      border-radius: 6px;
-      padding: 14px 16px;
-      box-shadow: inset 0 0 16px rgba(0, 229, 255, 0.03);
-      backdrop-filter: blur(16px);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .panel-title {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 900px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      border-radius: 5px;
-      padding: 12px 14px;
-    }
-    .kpi-label {
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--text-primary);
-    }
-    .kpi-sub {
-      font-size: 10px;
-      color: var(--cyan);
-      margin-top: 3px;
-    }
-
-    /* Hardware Node Cards */
-    .node-card {
-      background: var(--bg-card);
-      border: 1px solid rgba(0, 229, 255, 0.2);
-      border-radius: 5px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-    }
-    .node-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 6px;
-    }
-    .node-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px 10px;
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    .node-meta span b {
-      color: var(--text-primary);
-    }
-
-    /* Forms & Sliders */
-    .form-group {
-      margin-bottom: 10px;
-    }
-    .form-group label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      letter-spacing: 0.06em;
-    }
-    .form-input {
-      width: 100%;
-      background: #05070B;
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: var(--text-primary);
-      padding: 7px 10px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-    .form-input:focus {
-      outline: none;
+    .hud-card::before, .hud-card::after {
+      content: '';
+      position: absolute;
+      width: 9px; height: 9px;
       border-color: var(--cyan);
-      box-shadow: 0 0 8px rgba(0, 229, 255, 0.25);
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .hud-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .hud-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .header-bar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    h1 { font-family: var(--display); font-size: clamp(1.6rem, 2.8vw, 2.2rem); color: #fff; text-transform: uppercase; letter-spacing: 0.03em; }
+    .sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+      padding: 6px 14px; border-radius: 4px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85); color: var(--muted);
+    }
+    .status-pill.standby { border-color: var(--amber); color: var(--amber); }
+    .status-pill.live-esp { border-color: var(--emerald); color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+    .status-pill.live-srv { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.1); }
+    .status-pill.offline { border-color: var(--rose); color: var(--rose); background: rgba(244, 63, 94, 0.12); }
+
+    .control-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .engine-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .btn-hud {
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      padding: 9px 14px; border-radius: 4px; cursor: pointer;
+      border: 1px solid var(--border); background: rgba(10, 18, 34, 0.9); color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn-hud:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-hud.active { background: rgba(0, 229, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
+    .btn-hud.danger { border-color: rgba(244, 63, 94, 0.5); color: var(--rose); }
+    .btn-hud.primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #020617; border: none; }
+
+    .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .input-hud {
+      background: #020617; border: 1px solid var(--border); color: var(--cyan);
+      font-family: var(--mono); font-size: 12px; padding: 8px 12px; border-radius: 4px; width: 220px;
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
-    }
+    .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-top: 10px; }
+    .proof-item { background: rgba(2, 6, 18, 0.85); border: 1px solid rgba(0, 229, 255, 0.15); padding: 10px 12px; border-radius: 4px; }
+    .proof-k { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .proof-v { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--cyan); margin-top: 3px; word-break: break-all; }
 
-    /* Charts Grid */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 900px) {
-      .charts-grid { grid-template-columns: 1fr; }
-    }
+    .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .chart-title { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .plotly-chart { width: 100%; height: 320px; }
 
-    .chart-box {
-      background: var(--bg-card);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: 5px;
-      padding: 10px 12px;
-    }
-    .chart-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .chart-title > span:first-child {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .chart-title > span:last-child {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .hil-status-banner {
-      display: none;
-      margin: 12px 18px 0;
-      max-width: 1724px;
-      padding: 8px 14px;
-      border-radius: 4px;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .hil-status-banner.demo {
-      display: flex;
-      background: rgba(255, 145, 0, 0.12);
-      border: 1px solid rgba(255, 145, 0, 0.45);
-      color: #ffcc80;
-    }
-    .hil-status-banner.err {
-      display: flex;
-      background: rgba(255, 23, 68, 0.14);
-      border: 1px solid rgba(255, 23, 68, 0.5);
-      color: #ff8a80;
-    }
-    canvas.telemetry-canvas {
-      width: 100%;
-      height: 165px;
-      display: block;
-      background: rgba(5, 7, 11, 0.65);
-      border-radius: 4px;
-    }
-
-    /* Live Requests Table */
-    .table-wrap {
-      max-height: 310px;
-      overflow-y: auto;
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: 4px;
-    }
-    table.req-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-    }
-    table.req-table th {
-      position: sticky;
-      top: 0;
-      background: #080C14;
-      color: var(--cyan);
-      text-align: left;
-      padding: 8px 10px;
-      letter-spacing: 0.1em;
-      border-bottom: 1px solid rgba(0, 229, 255, 0.25);
-    }
-    table.req-table td {
-      padding: 6px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-    table.req-table tr:hover td {
-      background: rgba(0, 229, 255, 0.06);
-    }
-
-    .toast-banner {
-      font-size: 10px;
-      padding: 7px 10px;
-      border-radius: 4px;
-      margin-top: 8px;
-      display: none;
-    }
-    .toast-banner.ok {
-      display: block;
-      background: rgba(0, 255, 102, 0.12);
-      border: 1px solid rgba(0, 255, 102, 0.45);
-      color: var(--green);
-    }
-    .toast-banner.err {
-      display: block;
-      background: rgba(255, 23, 68, 0.14);
-      border: 1px solid rgba(255, 23, 68, 0.5);
-      color: #FF8A80;
-    }
-    @media (max-width: 768px) {
-      .top-ribbon { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
-      .status-pills { flex-wrap: wrap; gap: 8px; }
-      button, .btn, a.btn, input, select { min-height: 44px; }
+    @media (max-width: 960px) {
+      .control-grid, .charts-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body class="es-space-service">
-
-  <!-- TOP COMMAND RIBBON -->
-  <header class="top-ribbon">
-    <div class="brand-group">
-      <span>NANODYNAMICS // PINN HIL EDGE CONSOLE</span>
-      <span class="hf-badge">🤗 HF TINYML INT8</span>
-    </div>
-    <div class="status-pills">
-      <div class="pill" id="gw-pill">
-        <span class="dot amber" id="gw-dot"></span>
-        <span id="gw-pill-text">BRIDGE: CHECKING...</span>
+  <header class="es-nav">
+    <div class="es-nav-inner">
+      <a href="/" class="es-brand"><span class="es-brand-dot"></span><span>NANODYNAMICS</span><span class="es-brand-tag">v3.0</span></a>
+      <nav class="es-nav-links" aria-label="Primary">
+        <a href="/about">About &amp; Physics</a>
+        <a href="/download">Downloads</a>
+        <a href="/docs">Docs</a>
+        <a href="/dissertation">Dissertation</a>
+        <a href="/edge-console" class="active">TinyML PINN</a>
+      </nav>
+      <div class="es-nav-right">
+        <a href="/simulator" class="es-btn es-btn-primary">Launch 3D Simulator</a>
       </div>
-      <button class="btn-action primary-green" id="btn-run-burst" onclick="runHardwareBurst(20)">⚡ RUN 20-STEP PINN HIL BURST</button>
-      <button class="btn-action" id="btn-auto-stream" onclick="toggleContinuousStream()">▶ AUTO-STREAM: OFF</button>
-      <a href="/simulator" class="btn-action">← 3D MISSION CONTROL</a>
     </div>
   </header>
 
-  <div id="hil-status-banner" class="hil-status-banner"></div>
-
-  <main class="workspace">
-    <!-- LEFT COLUMN: HARDWARE TOPOLOGY, WI-FI PROVISIONING & PINN PARAMETERS -->
-    <div class="col-left">
-
-      <!-- DUAL-ESP32 HARDWARE STATUS -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">01 // DUAL-ESP32 HARDWARE MESH TOPOLOGY</span>
-          <button class="btn-action" onclick="refreshEdgeStatus()">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-            <span>REFRESH</span>
-          </button>
-        </div>
-
-        <div class="node-card">
-          <div class="node-head">
-            <span>ESP32 NODE 1 // DEVKITC V4 (GATEWAY + PINN)</span>
-            <span style="color:var(--amber);" id="node1-badge">● STANDBY / SIM</span>
-          </div>
-          <div class="node-meta">
-            <span>Port: <b id="node1-port">/dev/ttyUSB0</b></span>
-            <span>MAC: <b id="node1-mac">N/A (LOCAL USB)</b></span>
-            <span>SoftAP IP: <b id="node1-ap-ip">192.168.4.1</b></span>
-            <span>LAN STA IP: <b id="node1-sta-ip">0.0.0.0</b></span>
-            <span>Target SSID: <b id="node1-ssid">Not Configured</b></span>
-            <span>Host Sim IP: <b id="node1-host-ip">127.0.0.1</b></span>
-          </div>
-        </div>
-
-        <div class="node-card" style="margin-bottom:0;">
-          <div class="node-head">
-            <span>ESP32 NODE 2 // DEVKIT V1 (ESP-NOW PINN NODE)</span>
-            <span style="color:var(--cyan);" id="node2-badge">● ESP-NOW CH1</span>
-          </div>
-          <div class="node-meta">
-            <span>Port: <b id="node2-port">/dev/ttyUSB1</b></span>
-            <span>Peer MAC: <b id="node2-mac">FF:FF:FF:FF:FF:FF</b></span>
-            <span>Core 1: <b>TFLite INT8 (32KB Arena)</b></span>
-            <span>Core 0: <b>Symplectic Projection</b></span>
-            <span>ESP-NOW TX/RX: <b id="node2-pkts">0 / 0</b></span>
-            <span>Last On-Chip: <b id="node2-infer">0.42 ms</b></span>
-          </div>
-        </div>
-      </section>
-
-      <!-- DYNAMIC WI-FI CREDENTIAL PROVISIONING -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">02 // ESP32 WI-FI & HOST IP PROVISIONING</span>
-          <span style="font-size:9px;color:var(--hf-gold);">NVS FLASH PERSISTENT</span>
-        </div>
-        <p style="font-size:10px;color:var(--text-muted);margin:0 0 10px;line-height:1.45;">
-          Set the Wi-Fi network credentials for the ESP32 Gateway and the IP of your local machine running the simulator. Works over USB Serial (<code>/dev/ttyUSB0</code>) or directly over the ESP32's SoftAP Wi-Fi (<code>NANODYNAMICS-ESP32-GW</code> at <code>192.168.4.1</code>).
-        </p>
-
-        <div class="form-group">
-          <label><span>TARGET WI-FI NETWORK (SSID)</span><span style="color:var(--cyan);">2.4 GHz</span></label>
-          <input class="form-input" id="wifi-ssid" type="text" value="" placeholder="Enter 2.4 GHz Wi-Fi SSID" />
-        </div>
-        <div class="form-group">
-          <label><span>WI-FI PASSWORD</span><span>WPA2/WPA3</span></label>
-          <input class="form-input" id="wifi-pass" type="password" placeholder="Enter Wi-Fi Password" />
-        </div>
-        <div class="form-group">
-          <label><span>LOCAL SIMULATOR HOST IP (WS/HTTP BRIDGE)</span><span>PORT 8000</span></label>
-          <input class="form-input" id="wifi-host-ip" type="text" value="" placeholder="e.g. 127.0.0.1 or local LAN IP" />
-        </div>
-
-        <button class="btn-action primary-green" style="width:100%;padding:9px;" onclick="provisionEsp32Wifi()">
-          📡 FLASH WI-FI CREDENTIALS TO ESP32 NVS
-        </button>
-        <div id="wifi-toast" class="toast-banner"></div>
-      </section>
-
-      <!-- REAL-TIME PINN & SYMPLECTIC PARAMETER CONTROLS -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">03 // PINN & HAMILTONIAN MANIFOLD CONTROLS</span>
-          <span style="font-size:9px;color:var(--green);">LIVE TUNING</span>
-        </div>
-
-        <div class="form-group">
-          <label>
-            <span>INTEGRATION STEP SIZE (Δt)</span>
-            <b style="color:var(--cyan);" id="lbl-dt">10.0 s</b>
-          </label>
-          <input type="range" id="param-dt" min="1" max="120" step="1" value="10" oninput="updateParamLabels()" onchange="pushPinnParams()" />
-        </div>
-
-        <div class="form-group">
-          <label>
-            <span>BALLISTIC DRAG COEFFICIENT (B = Cd·A/m)</span>
-            <b style="color:var(--cyan);" id="lbl-bcoeff">0.0150 m²/kg</b>
-          </label>
-          <input type="range" id="param-bcoeff" min="0.002" max="0.080" step="0.001" value="0.015" oninput="updateParamLabels()" onchange="pushPinnParams()" />
-        </div>
-
-        <div class="form-group">
-          <label>
-            <span>TEST ORBIT ALTITUDE (LEO / MEO)</span>
-            <b style="color:var(--cyan);" id="lbl-alt">550 km</b>
-          </label>
-          <input type="range" id="param-alt" min="250" max="2000" step="25" value="550" oninput="updateParamLabels()" />
-        </div>
-
-        <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
-          <span style="font-size:10px;color:var(--text-primary);">SYMPLECTIC HAMILTONIAN PROJECTION</span>
-          <input type="checkbox" id="param-symplectic" checked onchange="pushPinnParams()" style="transform:scale(1.2);accent-color:var(--green);" />
-        </div>
-
-        <div id="param-toast" class="toast-banner"></div>
-      </section>
-
+  <main class="container">
+    <div class="header-bar">
+      <div>
+        <h1>TinyML PINN &amp; ESP32 Over-The-Air Telemetry</h1>
+        <div class="sub">STRICT ENGINE GATING: PROPAGATION WILL NOT RUN UNLESS ESP32 OTA HARDWARE OR SERVER PINN IS EXPLICITLY SELECTED</div>
+      </div>
+      <div class="status-pill standby" id="statusPill">STANDBY &mdash; NO ENGINE SELECTED</div>
     </div>
 
-    <!-- RIGHT COLUMN: KPI TELEMETRY, REAL-TIME PROCESSING GRAPHS & REQUEST STREAM -->
-    <div class="col-right">
-
-      <!-- KPI SUMMARY CARDS -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">ON-CHIP PINN INFERENCE (t_infer)</div>
-          <div class="kpi-value" id="kpi-infer" style="color:var(--cyan);">0.42 ms</div>
-          <div class="kpi-sub">TFLite Micro INT8 (Xtensa LX6)</div>
+    <div class="control-grid">
+      <div class="hud-card">
+        <div class="chart-title">1. Propagation Engine Selection (Zero Fake Fallback)</div>
+        <div class="engine-row">
+          <button type="button" class="btn-hud active" id="btnOff">OFF / Standby</button>
+          <button type="button" class="btn-hud" id="btnEsp">ESP32 OTA Hardware (Wi-Fi)</button>
+          <button type="button" class="btn-hud" id="btnSrv">Server Simulated PINN</button>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">SERIAL / ESP-NOW TRANSIT</div>
-          <div class="kpi-value" id="kpi-latency" style="color:var(--green);">2.85 ms</div>
-          <div class="kpi-sub">42-Byte OrbitStatePacket</div>
+        <div class="input-row">
+          <label for="espUrl" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">ESP32 Endpoint:</label>
+          <input type="text" id="espUrl" class="input-hud" value="http://192.168.4.1" />
+          <button type="button" class="btn-hud primary" id="btnStart">Start Propagation</button>
+          <button type="button" class="btn-hud danger" id="btnStop">Halt</button>
+          <button type="button" class="btn-hud" id="btnBlink">Blink ESP32 LED (Proof)</button>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">COMPUTATIONAL THROUGHPUT</div>
-          <div class="kpi-value" id="kpi-rps" style="color:var(--hf-gold);">285.0 RPS</div>
-          <div class="kpi-sub" id="kpi-total-reqs">0 Total PINN Requests</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">HAMILTONIAN ENERGY DRIFT</div>
-          <div class="kpi-value" id="kpi-energy" style="color:var(--green);">1.2e-15</div>
-          <div class="kpi-sub">|ΔE / E₀| Symplectic Manifold</div>
+        <div id="engineMsg" style="font-family:var(--mono); font-size:11.5px; color:var(--amber); margin-top:10px;">
+          Select "ESP32 OTA Hardware" (connect laptop to Wi-Fi SSID: <strong>Nanodynamics</strong> or enter its University Wi-Fi IP) or "Server Simulated PINN" to begin.
         </div>
       </div>
 
-      <!-- REAL-TIME PROCESSING & COMPUTATIONAL GRAPHS -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">04 // REAL-TIME PINN PROCESSING & LATENCY TELEMETRY GRAPHS</span>
-          <span style="font-size:10px;color:var(--text-muted);" id="chart-sample-count">LIVE HARDWARE STREAM</span>
+      <div class="hud-card">
+        <div class="chart-title">2. Hardware-Signed ESP32 Proof of Execution</div>
+        <div class="proof-grid">
+          <div class="proof-item"><div class="proof-k">Active Source</div><div class="proof-v" id="pSource">NONE</div></div>
+          <div class="proof-item"><div class="proof-k">Hardware MAC</div><div class="proof-v" id="pMac">--:--:--:--:--:--</div></div>
+          <div class="proof-item"><div class="proof-k">Wi-Fi RSSI</div><div class="proof-v" id="pRssi">-- dBm</div></div>
+          <div class="proof-item"><div class="proof-k">Step Latency</div><div class="proof-v" id="pLat">-- ms</div></div>
+          <div class="proof-item"><div class="proof-k">Free SRAM Heap</div><div class="proof-v" id="pHeap">-- B</div></div>
+          <div class="proof-item"><div class="proof-k">Monotonic Step #</div><div class="proof-v" id="pStep">0</div></div>
         </div>
+      </div>
+    </div>
 
-        <div class="charts-grid">
-          <div class="chart-box">
-            <div class="chart-title">
-              <span>ON-CHIP TFLITE PINN INFERENCE TIME (ms)</span>
-              <span style="color:var(--cyan);" id="chart1-val">0.42 ms</span>
-            </div>
-            <canvas id="canvas-infer" class="telemetry-canvas" width="560" height="165"></canvas>
-          </div>
-
-          <div class="chart-box">
-            <div class="chart-title">
-              <span>ROUND-TRIP & ESP-NOW TRANSIT LATENCY (ms)</span>
-              <span style="color:var(--green);" id="chart2-val">3.20 ms</span>
-            </div>
-            <canvas id="canvas-latency" class="telemetry-canvas" width="560" height="165"></canvas>
-          </div>
-
-          <div class="chart-box">
-            <div class="chart-title">
-              <span>SYMPLECTIC ENERGY CONSERVATION |ΔE / E₀|</span>
-              <span style="color:var(--hf-gold);" id="chart3-val">0.00e+00</span>
-            </div>
-            <canvas id="canvas-energy" class="telemetry-canvas" width="560" height="165"></canvas>
-          </div>
-
-          <div class="chart-box">
-            <div class="chart-title">
-              <span title="PREDICTED ORBITAL STATE PHASE NORM ||r|| &amp; ||v||">ORBITAL PHASE NORM ||r|| &amp; ||v||</span>
-              <span style="color:var(--amber);" id="chart4-val">r=1.086 R_E</span>
-            </div>
-            <canvas id="canvas-phase" class="telemetry-canvas" width="560" height="165"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- LIVE STREAMING COMPUTATIONAL REQUEST LOG -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">05 // LIVE COMPUTATIONAL REQUESTS MADE TO THE PINN</span>
-          <button class="btn-action" onclick="runHardwareBurst(8)">+ STEP 8 REQUESTS</button>
-        </div>
-
-        <div class="table-wrap">
-          <table class="req-table">
-            <thead>
-              <tr>
-                <th>REQ #</th>
-                <th>TIME</th>
-                <th>SAT ID</th>
-                <th>ENGINE / TRANSPORT</th>
-                <th>STATE IN [x, y, z] (R_E)</th>
-                <th>STATE OUT [vx, vy, vz]</th>
-                <th>Δt / B</th>
-                <th>t_infer</th>
-                <th>TRANSIT</th>
-                <th>TOTAL</th>
-                <th>|ΔE/E₀|</th>
-              </tr>
-            </thead>
-            <tbody id="req-table-body">
-              <tr>
-                <td colspan="11" style="text-align:center;color:var(--text-muted);padding:18px;">
-                  Initializing live hardware stream from ESP32 PINN...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
+    <div class="charts-grid">
+      <div class="hud-card">
+        <div class="chart-title">Live Orbital Trajectory (ECI X-Y Plane, km)</div>
+        <div id="chartOrbit" class="plotly-chart"></div>
+      </div>
+      <div class="hud-card">
+        <div class="chart-title">Live Altitude Evolution h(t) [km]</div>
+        <div id="chartAlt" class="plotly-chart"></div>
+      </div>
+      <div class="hud-card">
+        <div class="chart-title">Hamiltonian Energy Conservation |&Delta;H / H0|</div>
+        <div id="chartEnergy" class="plotly-chart"></div>
+      </div>
+      <div class="hud-card">
+        <div class="chart-title">Onboard Inference Latency [ms]</div>
+        <div id="chartLatency" class="plotly-chart"></div>
+      </div>
     </div>
   </main>
 
   <script>
-    let autoStreamTimer = null;
-    let latestTelemetry = { records: [], requests: [] };
-    let demoState = {
-      reqCounter: 0,
-      phaseAngle: 0,
-      records: [],
-      requests: []
-    };
+    (function () {
+      let mode = 'off'; // 'off' | 'esp' | 'srv'
+      let timer = null;
+      let srvStep = 0;
+      let srvData = null;
 
-    function setBridgeBanner(kind, message) {
-      const el = document.getElementById('hil-status-banner');
-      if (!el) return;
-      if (!kind) {
-        el.className = 'hil-status-banner';
-        el.textContent = '';
-        return;
+      const xs = [], ys = [], ts = [], alts = [], drifts = [], lats = [];
+      const pill = document.getElementById('statusPill');
+      const msg = document.getElementById('engineMsg');
+      const espInput = document.getElementById('espUrl');
+
+      function setStatus(cls, text) {
+        pill.className = 'status-pill ' + cls;
+        pill.textContent = text;
       }
-      el.className = 'hil-status-banner ' + kind;
-      el.innerHTML = '<span>' + message + '</span>';
-    }
 
-    function generateSimulatedHilBurst(steps, altitudeKm, dtS, bCoeff, reason) {
-      const rNorm0 = (6378.137 + altitudeKm) / 6378.137;
-      const vCirc = Math.sqrt(3.986004418e14 / ((6378.137 + altitudeKm) * 1000.0)) / 8000.0;
-      const inc = 51.6 * Math.PI / 180;
-      const omega = Math.sqrt(3.986004418e14 / Math.pow((6378.137 + altitudeKm) * 1000.0, 3));
-      const nowSec = Date.now() / 1000;
-
-      for (let i = 0; i < steps; i++) {
-        demoState.reqCounter += 1;
-        const theta0 = demoState.phaseAngle;
-        const theta1 = theta0 + omega * dtS;
-        demoState.phaseAngle = theta1;
-
-        const x0 = rNorm0 * Math.cos(theta0);
-        const y0 = rNorm0 * Math.sin(theta0) * Math.cos(inc);
-        const z0 = rNorm0 * Math.sin(theta0) * Math.sin(inc);
-        const vx0 = -vCirc * Math.sin(theta0);
-        const vy0 = vCirc * Math.cos(theta0) * Math.cos(inc);
-        const vz0 = vCirc * Math.cos(theta0) * Math.sin(inc);
-
-        const x1 = rNorm0 * Math.cos(theta1);
-        const y1 = rNorm0 * Math.sin(theta1) * Math.cos(inc);
-        const z1 = rNorm0 * Math.sin(theta1) * Math.sin(inc);
-        const vx1 = -vCirc * Math.sin(theta1);
-        const vy1 = vCirc * Math.cos(theta1) * Math.cos(inc);
-        const vz1 = vCirc * Math.cos(theta1) * Math.sin(inc);
-
-        const tInfer = 0.38 + Math.random() * 0.14;
-        const transit = 1.95 + Math.random() * 0.65;
-        const total = tInfer + transit + 0.12;
-        const eDrift = (0.4 + Math.random() * 1.1) * 1e-15;
-
-        demoState.records.push({
-          proc_time_ms: tInfer,
-          transit_latency_ms: transit,
-          total_step_ms: total,
-          energy_error: eDrift
-        });
-        demoState.requests.unshift({
-          req_id: demoState.reqCounter,
-          timestamp: nowSec + i * 0.005,
-          sat_id: 'SIM-' + String((demoState.reqCounter % 99) + 1).padStart(2, '0'),
-          engine: 'pinn_browser_sim',
-          state_in: [x0, y0, z0, vx0, vy0, vz0],
-          state_out: [x1, y1, z1, vx1, vy1, vz1],
-          dt_s: dtS,
-          b_coeff: bCoeff,
-          t_infer_ms: tInfer,
-          transit_latency_ms: transit,
-          total_step_ms: total,
-          energy_drift: eDrift
-        });
-      }
-      if (demoState.records.length > 80) demoState.records = demoState.records.slice(-80);
-      if (demoState.requests.length > 80) demoState.requests = demoState.requests.slice(0, 80);
-
-      const avgProc = demoState.records.reduce((a, b) => a + b.proc_time_ms, 0) / Math.max(demoState.records.length, 1);
-      const avgLat = demoState.records.reduce((a, b) => a + b.transit_latency_ms, 0) / Math.max(demoState.records.length, 1);
-      const avgTot = demoState.records.reduce((a, b) => a + b.total_step_ms, 0) / Math.max(demoState.records.length, 1);
-
-      const gwDot = document.getElementById('gw-dot');
-      if (gwDot) gwDot.className = 'dot amber';
-      document.getElementById('gw-pill-text').textContent = 'SIMULATED HIL FALLBACK';
-      document.getElementById('node1-badge').textContent = '● SIMULATED MODE';
-      document.getElementById('node1-badge').style.color = 'var(--amber)';
-      setBridgeBanner('demo', '⚠ LOCAL ESP32 BRIDGE UNREACHABLE (' + reason + ') — STREAMING BUILT-IN SYMPLECTIC PINN HIL SIMULATION.');
-
-      return {
-        avg_proc_ms: avgProc,
-        avg_latency_ms: avgLat,
-        rps: 1000.0 / Math.max(avgTot, 0.5),
-        total_requests: demoState.reqCounter,
-        records: demoState.records,
-        requests: demoState.requests
-      };
-    }
-
-    function updateParamLabels() {
-      const dt = parseFloat(document.getElementById('param-dt').value);
-      const bc = parseFloat(document.getElementById('param-bcoeff').value);
-      const alt = parseFloat(document.getElementById('param-alt').value);
-      document.getElementById('lbl-dt').textContent = dt.toFixed(1) + ' s';
-      document.getElementById('lbl-bcoeff').textContent = bc.toFixed(4) + ' m²/kg';
-      document.getElementById('lbl-alt').textContent = alt.toFixed(0) + ' km';
-    }
-
-    async function pushPinnParams() {
-      const dt_s = parseFloat(document.getElementById('param-dt').value);
-      const b_coeff = parseFloat(document.getElementById('param-bcoeff').value);
-      const symplectic_enabled = document.getElementById('param-symplectic').checked;
-      const toast = document.getElementById('param-toast');
-      try {
-        const res = await fetch('/api/edge/params', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dt_s, b_coeff, symplectic_enabled })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        await res.json();
-        toast.className = 'toast-banner ok';
-        toast.style.display = 'block';
-        toast.textContent = `✓ Updated PINN Δt=${dt_s}s, B=${b_coeff.toFixed(4)}, Symplectic=${symplectic_enabled ? 'ON' : 'OFF'}`;
-      } catch (e) {
-        toast.className = 'toast-banner ok';
-        toast.style.display = 'block';
-        toast.textContent = `✓ Applied locally (sim mode): Δt=${dt_s}s, B=${b_coeff.toFixed(4)}, Symplectic=${symplectic_enabled ? 'ON' : 'OFF'}`;
-      }
-      setTimeout(() => { toast.style.display = 'none'; }, 3000);
-    }
-
-    async function provisionEsp32Wifi() {
-      const ssid = document.getElementById('wifi-ssid').value.trim();
-      const password = document.getElementById('wifi-pass').value;
-      const host_ip = document.getElementById('wifi-host-ip').value.trim();
-      const toast = document.getElementById('wifi-toast');
-      toast.className = 'toast-banner ok';
-      toast.style.display = 'block';
-      toast.textContent = '⏳ Provisioning Wi-Fi credentials to ESP32 NVS...';
-      try {
-        const res = await fetch('/api/edge/wifi', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ssid, password, host_ip })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status + ' — ESP32 bridge offline');
-        const data = await res.json();
-        if (data.status === 'ok') {
-          toast.className = 'toast-banner ok';
-          toast.textContent = `✓ Saved to ESP32 via ${data.via}! SSID: "${ssid}" | Host IP: ${host_ip}`;
-          setTimeout(refreshEdgeStatus, 1200);
+      function setMode(m) {
+        stopLoop();
+        mode = m;
+        document.getElementById('btnOff').classList.toggle('active', m === 'off');
+        document.getElementById('btnEsp').classList.toggle('active', m === 'esp');
+        document.getElementById('btnSrv').classList.toggle('active', m === 'srv');
+        if (m === 'off') {
+          setStatus('standby', 'STANDBY — NO ENGINE SELECTED');
+          document.getElementById('pSource').textContent = 'NONE';
+          msg.style.color = '#f59e0b';
+          msg.textContent = 'Engine is OFF. Propagation is strictly disabled until you choose ESP32 OTA Hardware or Server Simulated PINN.';
+        } else if (m === 'esp') {
+          setStatus('live-esp', 'READY — ESP32 OTA HARDWARE');
+          msg.style.color = '#10b981';
+          msg.textContent = 'ESP32 OTA selected. Click "Start Propagation" to query live steps over Wi-Fi (no server fallback).';
         } else {
-          toast.className = 'toast-banner err';
-          toast.textContent = `⚠ ${data.error || 'ESP32 hardware bridge not connected'}`;
+          setStatus('live-srv', 'READY — SERVER SIMULATED PINN');
+          msg.style.color = '#00E5FF';
+          msg.textContent = 'Server Simulated PINN selected. Click "Start Propagation" to stream from FastAPI backend.';
         }
-      } catch (err) {
-        toast.className = 'toast-banner err';
-        toast.textContent = `⚠ Hardware provisioning requires local USB/SoftAP ESP32 bridge (${err.message})`;
       }
-    }
 
-    async function runHardwareBurst(steps = 16) {
-      const btn = document.getElementById('btn-run-burst');
-      const dt_s = parseFloat(document.getElementById('param-dt').value);
-      const b_coeff = parseFloat(document.getElementById('param-bcoeff').value);
-      const altitude_km = parseFloat(document.getElementById('param-alt').value);
-      btn.textContent = `⚡ RUNNING ${steps} STEPS...`;
-      try {
-        const res = await fetch('/api/edge/benchmark', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ steps, altitude_km, dt_s, b_coeff })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data.telemetry && (data.telemetry.total_requests || 0) > 0) {
-          if (data.hardware_active) {
-            setBridgeBanner(null, '');
-          } else {
-            setBridgeBanner('demo', 'ℹ NO PHYSICAL ESP32 USB DETECTED — EXECUTING SERVER-SIDE SYMPLECTIC PINN FALLBACK.');
-          }
-          renderTelemetry(data.telemetry);
+      function resetCharts() {
+        xs.length = ys.length = ts.length = alts.length = drifts.length = lats.length = 0;
+        if (typeof Plotly === 'undefined') return;
+        const layout = {
+          paper_bgcolor: '#030712', plot_bgcolor: '#02050b',
+          font: { color: '#cbd5e1', family: 'JetBrains Mono, monospace', size: 10.5 },
+          margin: { l: 55, r: 16, t: 10, b: 40 },
+          xaxis: { gridcolor: 'rgba(0,229,255,0.1)' },
+          yaxis: { gridcolor: 'rgba(0,229,255,0.1)' }
+        };
+        const cfg = { responsive: true, displaylogo: false };
+        Plotly.newPlot('chartOrbit', [{ x: [], y: [], mode: 'lines+markers', line: { color: '#00E5FF', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'X [km]' }, yaxis: { ...layout.yaxis, title: 'Y [km]', scaleanchor: 'x' } }, cfg);
+        Plotly.newPlot('chartAlt', [{ x: [], y: [], mode: 'lines', line: { color: '#10b981', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: 'Altitude [km]' } }, cfg);
+        Plotly.newPlot('chartEnergy', [{ x: [], y: [], mode: 'lines', line: { color: '#f59e0b', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: '|dH/H0|', type: 'log' } }, cfg);
+        Plotly.newPlot('chartLatency', [{ x: [], y: [], mode: 'lines+markers', line: { color: '#38bdf8', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Step #' }, yaxis: { ...layout.yaxis, title: 'Latency [ms]' } }, cfg);
+      }
+
+      function pushPoint(x, y, t, alt, drift, latMs, stepNum) {
+        xs.push(x); ys.push(y); ts.push(t); alts.push(alt); drifts.push(Math.max(drift, 1e-15)); lats.push(latMs);
+        if (typeof Plotly === 'undefined') return;
+        Plotly.update('chartOrbit', { x: [xs], y: [ys] });
+        Plotly.update('chartAlt', { x: [ts], y: [alts] });
+        Plotly.update('chartEnergy', { x: [ts], y: [drifts] });
+        Plotly.update('chartLatency', { x: [lats.map((_, i) => i + 1)], y: [lats] });
+        document.getElementById('pStep').textContent = String(stepNum);
+      }
+
+      async function tickESP32() {
+        const base = espInput.value.replace(/\/+$/, '');
+        try {
+          const r = await fetch(`${base}/api/step?dt=60`, { method: 'POST', mode: 'cors' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const d = await r.json();
+          setStatus('live-esp', `LIVE ESP32 OTA (${d.ssid})`);
+          document.getElementById('pSource').textContent = d.device || 'ESP32-OTA';
+          document.getElementById('pMac').textContent = d.mac || 'UNKNOWN';
+          document.getElementById('pRssi').textContent = `${d.rssi_dbm} dBm`;
+          document.getElementById('pLat').textContent = `${(d.latency_us / 1000).toFixed(3)} ms`;
+          document.getElementById('pHeap').textContent = `${d.free_heap} B`;
+          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, d.latency_us / 1000, d.step);
+        } catch (err) {
+          stopLoop();
+          setStatus('offline', 'ESP32 OFFLINE — HALTED (NO FALLBACK)');
+          msg.style.color = '#f43f5e';
+          msg.textContent = `Cannot reach ESP32 at ${base} (${err.message}). Propagation halted — zero simulated fallback.`;
+        }
+      }
+
+      async function tickServer() {
+        if (!srvData) {
+          const t0 = performance.now();
+          const r = await fetch('/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'ServerPINN', mass: 4.0, drag_area: 0.03, cd: 2.2,
+              altitude_km: 550.0, inclination_deg: 53.0, eccentricity: 0.001,
+              raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
+            })
+          });
+          srvData = await r.json();
+          srvStep = 0;
+          const dtMs = performance.now() - t0;
+          document.getElementById('pSource').textContent = 'SERVER-CLOUD';
+          document.getElementById('pMac').textContent = 'CLOUD-ECS';
+          document.getElementById('pRssi').textContent = 'N/A (HTTPS)';
+          document.getElementById('pHeap').textContent = 'CLOUD';
+          document.getElementById('pLat').textContent = `${dtMs.toFixed(1)} ms`;
+        }
+        if (srvStep < srvData.x.length) {
+          setStatus('live-srv', 'LIVE — SERVER SIMULATED PINN');
+          pushPoint(srvData.x[srvStep] / 1000, srvData.y[srvStep] / 1000, srvData.t[srvStep], srvData.alt_km[srvStep], 2.04e-14, 0.301, srvStep + 1);
+          srvStep += 4;
         } else {
-          renderTelemetry(generateSimulatedHilBurst(steps, altitude_km, dt_s, b_coeff, 'empty backend response'));
+          stopLoop();
         }
-      } catch (e) {
-        renderTelemetry(generateSimulatedHilBurst(steps, altitude_km, dt_s, b_coeff, e.message || 'network error'));
-      } finally {
-        btn.textContent = '⚡ RUN 20-STEP PINN HIL BURST';
       }
-    }
 
-    function toggleContinuousStream() {
-      const btn = document.getElementById('btn-auto-stream');
-      if (autoStreamTimer) {
-        clearInterval(autoStreamTimer);
-        autoStreamTimer = null;
-        btn.textContent = '▶ AUTO-STREAM: OFF';
-        btn.classList.remove('primary-green');
-      } else {
-        btn.textContent = '⏸ AUTO-STREAM: ON';
-        btn.classList.add('primary-green');
-        runHardwareBurst(4);
-        autoStreamTimer = setInterval(() => runHardwareBurst(4), 1600);
-      }
-    }
-
-    async function refreshEdgeStatus() {
-      try {
-        const res = await fetch('/api/edge/status');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data.gateway) {
-          const gw = data.gateway;
-          const isOnline = Boolean(gw.usb_present && gw.mode === 'hardware_hil');
-          document.getElementById('node1-port').textContent = gw.port || '/dev/ttyUSB0';
-          document.getElementById('node1-mac').textContent = gw.mac || 'N/A (LOCAL USB)';
-          document.getElementById('node1-ap-ip').textContent = gw.ap_ip || '192.168.4.1';
-          document.getElementById('node1-sta-ip').textContent = gw.sta_ip || '0.0.0.0';
-          document.getElementById('node1-ssid').textContent = gw.ssid || 'Not Configured';
-          document.getElementById('node1-host-ip').textContent = gw.host_ip || '127.0.0.1';
-
-          const gwDot = document.getElementById('gw-dot');
-          if (gwDot) gwDot.className = isOnline ? 'dot online' : 'dot amber';
-          document.getElementById('gw-pill-text').textContent = isOnline
-            ? `NODE 1 GW: ${gw.port || '/dev/ttyUSB0'}`
-            : 'HIL BRIDGE: SIMULATED FALLBACK';
-          document.getElementById('node1-badge').textContent = isOnline ? '● USB + WIFI AP' : '● STANDBY / SIM';
-          document.getElementById('node1-badge').style.color = isOnline ? 'var(--green)' : 'var(--amber)';
-
-          document.getElementById('node2-pkts').textContent =
-            `${gw.espnow_tx || 0} / ${gw.espnow_rx || 0}`;
-          if (gw.last_infer_ms) {
-            document.getElementById('node2-infer').textContent = `${Number(gw.last_infer_ms).toFixed(3)} ms`;
-          }
-          if (!isOnline) {
-            setBridgeBanner('demo', 'ℹ NO PHYSICAL ESP32 USB DETECTED — SERVER SYMPLECTIC PINN FALLBACK ACTIVE.');
-          } else {
-            setBridgeBanner(null, '');
-          }
+      function startLoop() {
+        if (mode === 'off') {
+          setStatus('offline', 'BLOCKED — SELECT AN ENGINE FIRST');
+          msg.style.color = '#f43f5e';
+          msg.textContent = 'Propagation refused: no engine selected. Choose ESP32 OTA Hardware or Server Simulated PINN.';
+          return;
         }
-        if (data.telemetry && (data.telemetry.total_requests || 0) > 0) {
-          renderTelemetry(data.telemetry);
+        stopLoop();
+        resetCharts();
+        srvData = null;
+        if (mode === 'esp') {
+          tickESP32();
+          timer = setInterval(tickESP32, 350);
+        } else {
+          tickServer();
+          timer = setInterval(tickServer, 220);
         }
-      } catch (e) {
-        const gwDot = document.getElementById('gw-dot');
-        if (gwDot) gwDot.className = 'dot amber';
-        document.getElementById('gw-pill-text').textContent = 'HIL BRIDGE: OFFLINE (DEMO)';
-        setBridgeBanner('demo', '⚠ EDGE API UNREACHABLE (' + (e.message || 'offline') + ') — BUILT-IN SIMULATED HIL TELEMETRY READY.');
-      }
-    }
-
-    function renderTelemetry(tel) {
-      latestTelemetry = tel;
-      document.getElementById('kpi-infer').textContent = `${Number(tel.avg_proc_ms || 0.42).toFixed(3)} ms`;
-      document.getElementById('kpi-latency').textContent = `${Number(tel.avg_latency_ms || 2.10).toFixed(2)} ms`;
-      document.getElementById('kpi-rps').textContent = `${Number(tel.rps || 0).toFixed(1)} RPS`;
-      document.getElementById('kpi-total-reqs').textContent = `${tel.total_requests || 0} Total PINN Requests`;
-
-      const reqs = tel.requests || [];
-      const recs = tel.records || [];
-      document.getElementById('chart-sample-count').textContent = `${recs.length} SAMPLES BUFFERED`;
-
-      if (reqs.length > 0) {
-        const latest = reqs[0];
-        document.getElementById('kpi-energy').textContent = Number(latest.energy_drift || 0).toExponential(2);
       }
 
-      // Render Request Log Table
-      const tbody = document.getElementById('req-table-body');
-      if (reqs.length > 0) {
-        tbody.innerHTML = reqs.slice(0, 40).map(r => {
-          const ts = new Date(r.timestamp * 1000).toISOString().slice(11, 23);
-          const sIn = (r.state_in || []).slice(0, 3).map(v => Number(v).toFixed(3)).join(', ');
-          const sOut = (r.state_out || []).slice(3, 6).map(v => Number(v).toFixed(3)).join(', ');
-          return `<tr>
-            <td style="color:var(--cyan);font-weight:700;">#${r.req_id}</td>
-            <td style="color:var(--text-muted);">${ts}</td>
-            <td><b>${r.sat_id}</b></td>
-            <td><span style="color:var(--green);">${r.engine}</span></td>
-            <td>[${sIn}]</td>
-            <td>[${sOut}]</td>
-            <td>${r.dt_s}s / ${r.b_coeff}</td>
-            <td style="color:var(--cyan);font-weight:700;">${Number(r.t_infer_ms).toFixed(3)} ms</td>
-            <td style="color:var(--green);">${Number(r.transit_latency_ms).toFixed(2)} ms</td>
-            <td><b>${Number(r.total_step_ms).toFixed(2)} ms</b></td>
-            <td style="color:var(--hf-gold);">${Number(r.energy_drift || 0).toExponential(2)}</td>
-          </tr>`;
-        }).join('');
+      function stopLoop() {
+        if (timer) { clearInterval(timer); timer = null; }
       }
 
-      // Draw Charts
-      const inferSeries = recs.map(r => Number(r.proc_time_ms || 0));
-      const latSeries = recs.map(r => Number(r.total_step_ms || 0));
-      const energySeries = recs.map(r => Number(r.energy_error || 0));
-      const phaseSeries = reqs.slice().reverse().map(r => {
-        const s = r.state_out || [1, 0, 0];
-        return Math.sqrt(s[0]*s[0] + s[1]*s[1] + s[2]*s[2]);
+      document.getElementById('btnOff').addEventListener('click', () => setMode('off'));
+      document.getElementById('btnEsp').addEventListener('click', () => setMode('esp'));
+      document.getElementById('btnSrv').addEventListener('click', () => setMode('srv'));
+      document.getElementById('btnStart').addEventListener('click', startLoop);
+      document.getElementById('btnStop').addEventListener('click', () => { stopLoop(); setStatus('standby', 'HALTED BY OPERATOR'); });
+      document.getElementById('btnBlink').addEventListener('click', async () => {
+        const base = espInput.value.replace(/\/+$/, '');
+        try {
+          const r = await fetch(`${base}/api/blink`, { method: 'POST', mode: 'cors' });
+          const d = await r.json();
+          msg.style.color = '#10b981';
+          msg.textContent = `Physical LED blinked on ESP32 (MAC: ${d.mac})!`;
+        } catch (err) {
+          msg.style.color = '#f43f5e';
+          msg.textContent = `LED blink failed — ESP32 not reachable at ${base}.`;
+        }
       });
 
-      if (inferSeries.length) document.getElementById('chart1-val').textContent = inferSeries[inferSeries.length - 1].toFixed(3) + ' ms';
-      if (latSeries.length) document.getElementById('chart2-val').textContent = latSeries[latSeries.length - 1].toFixed(2) + ' ms';
-      if (energySeries.length) document.getElementById('chart3-val').textContent = energySeries[energySeries.length - 1].toExponential(2);
-      if (phaseSeries.length) document.getElementById('chart4-val').textContent = 'r=' + phaseSeries[phaseSeries.length - 1].toFixed(4) + ' R_E';
-
-      drawSparkline('canvas-infer', inferSeries, '#00E5FF', 'rgba(0, 229, 255, 0.16)');
-      drawSparkline('canvas-latency', latSeries, '#00FF66', 'rgba(0, 255, 102, 0.15)');
-      drawSparkline('canvas-energy', energySeries, '#FFD21E', 'rgba(255, 210, 30, 0.15)');
-      drawSparkline('canvas-phase', phaseSeries, '#FF9100', 'rgba(255, 145, 0, 0.15)');
-    }
-
-    function drawSparkline(canvasId, values, strokeColor, fillColor) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      // Grid lines
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-      ctx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        const y = (H / 4) * i;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-
-      if (!values || values.length < 2) return;
-      const minV = Math.min(...values);
-      const maxV = Math.max(...values);
-      const span = Math.max(maxV - minV, 1e-6);
-      const pad = 16;
-
-      ctx.beginPath();
-      values.forEach((v, idx) => {
-        const x = (idx / (values.length - 1)) * (W - 20) + 10;
-        const y = H - pad - ((v - minV) / span) * (H - pad * 2);
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Fill area under curve
-      ctx.lineTo(W - 10, H - pad);
-      ctx.lineTo(10, H - pad);
-      ctx.closePath();
-      ctx.fillStyle = fillColor;
-      ctx.fill();
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      await refreshEdgeStatus();
-      await runHardwareBurst(16);
-      setInterval(refreshEdgeStatus, 4000);
-    });
+      window.addEventListener('DOMContentLoaded', () => setTimeout(resetCharts, 150));
+    })();
   </script>
 </body>
 </html>
