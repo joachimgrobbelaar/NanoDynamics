@@ -2057,27 +2057,27 @@
                 // 1. 100-Orbit Energy Drift (Log Scale)
                 const orbits = [0, 1, 5, 10, 15.05, 25, 50, 75, 100];
                 Plotly.newPlot('plotEnergy100', [
-                    { x: orbits, y: [1e-14, 0.12, 3.8, 18.4, 42.1, 88.5, 162.0, 224.0, 279.0], name: 'Standard MLP (FP32)', line: { color: '#f43f5e', width: 2.5 } },
-                    { x: orbits, y: [1e-14, 1.8e-12, 2.1e-12, 2.3e-12, 2.4e-12, 2.5e-12, 2.6e-12, 2.7e-12, 2.78e-12], name: 'DOP853 (Reference)', line: { color: '#94a3b8', width: 2, dash: 'dot' } },
-                    { x: orbits, y: [1e-14, 1.9e-14, 2.2e-14, 2.5e-14, 2.6e-14, 2.8e-14, 2.9e-14, 3.0e-14, 3.12e-14], name: 'Symplectic PINN (INT8)', line: { color: '#f59e0b', width: 2.2 } },
-                    { x: orbits, y: [1e-14, 1.4e-14, 1.6e-14, 1.7e-14, 1.8e-14, 1.85e-14, 1.92e-14, 1.98e-14, 2.04e-14], name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2.8 } }
+                    { x: orbits, y: [1e-14, 0.12, 3.8, 18.4, 42.1, 88.5, 162.0, 224.0, 279.0], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
+                    { x: orbits, y: [1e-14, 1.8e-12, 2.1e-12, 2.3e-12, 2.4e-12, 2.5e-12, 2.6e-12, 2.7e-12, 2.78e-12], name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } },
+                    { x: orbits, y: [1e-14, 1.9e-14, 2.2e-14, 2.5e-14, 2.6e-14, 2.8e-14, 2.9e-14, 3.0e-14, 3.12e-14], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
+                    { x: orbits, y: [1e-14, 1.4e-14, 1.6e-14, 1.7e-14, 1.8e-14, 1.85e-14, 1.92e-14, 1.98e-14, 2.04e-14], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
                 ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: '|dH / H0| (Log)', type: 'log' } }, cfg);
 
                 // 2. 100-Orbit Position Error
                 Plotly.newPlot('plotPos100', [
-                    { x: orbits, y: [0, 51.76, 1480, 5113.9, 12568.9, 28400, 58900, 88200, 116907.4], name: 'Standard MLP (FP32)', line: { color: '#f43f5e', width: 2.5 } },
-                    { x: orbits, y: [0, 5.69, 26.2, 54.47, 79.53, 134.0, 265.0, 396.0, 524.39], name: 'Symplectic PINN (INT8)', line: { color: '#f59e0b', width: 2.2 } },
-                    { x: orbits, y: [0, 2.70, 6.8, 10.51, 10.62, 13.4, 16.8, 19.7, 22.51], name: 'Symplectic PINN (FP32)', line: { color: '#10b981', width: 2.8 } },
-                    { x: orbits, y: [0, 0, 0, 0, 0, 0, 0, 0, 0], name: 'DOP853 (Reference)', line: { color: '#94a3b8', width: 1.8, dash: 'dot' } }
+                    { x: orbits, y: [0, 51.76, 1480, 5113.9, 12568.9, 28400, 58900, 88200, 116907.4], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
+                    { x: orbits, y: [0, 5.69, 26.2, 54.47, 79.53, 134.0, 265.0, 396.0, 524.39], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
+                    { x: orbits, y: [0, 2.70, 6.8, 10.51, 10.62, 13.4, 16.8, 19.7, 22.51], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } },
+                    { x: orbits, y: [0, 0, 0, 0, 0, 0, 0, 0, 0], name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } }
                 ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: 'Position Error ||dr|| [km]', type: 'log' } }, cfg);
 
                 // 3. 24-Hour Along-Track RTN Residuals
                 const hrs = Array.from({ length: 25 }, (_, i) => i);
                 Plotly.newPlot('plotRTN24h', [
-                    { x: hrs, y: hrs.map(h => +(21.8 * h * h).toFixed(1)), name: 'Standard MLP (FP32) Along-Track', line: { color: '#f43f5e', width: 2.5 } },
-                    { x: hrs, y: hrs.map(h => +(3.31 * h).toFixed(2)), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#f59e0b', width: 2.2 } },
-                    { x: hrs, y: hrs.map(h => +(0.44 * h + 0.8 * Math.sin(h)).toFixed(2)), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#10b981', width: 2.8 } },
-                    { x: hrs, y: hrs.map(() => 0), name: 'DOP853 (Reference)', line: { color: '#94a3b8', width: 1.8, dash: 'dot' } }
+                    { x: hrs, y: hrs.map(h => +(21.8 * h * h).toFixed(1)), name: 'Standard MLP (FP32) Along-Track', line: { color: '#ff4d6d', width: 3.5 } },
+                    { x: hrs, y: hrs.map(h => +(3.31 * h).toFixed(2)), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#fde047', width: 3.2 } },
+                    { x: hrs, y: hrs.map(h => +(0.44 * h + 0.8 * Math.sin(h)).toFixed(2)), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#34d399', width: 3.6 } },
+                    { x: hrs, y: hrs.map(() => 0), name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } }
                 ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' }, yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]' } }, cfg);
 
                 // 4. Individual Orbital Elements (SMA, ECC, INC, RAAN)
@@ -2211,12 +2211,91 @@
                 draw();
             })();
 
-            // Live Evasion Zone Rendering (Old Trajectory, Impulsive Burn, New Trajectory & 5 km Keep-Out Zone)
+            // Interactive Maneuver Burn & Evasion Zone Canvas (Click Trajectory to Place Node, Drag Δv Vector, Labeled Forces)
             (function initEvasionZoneCanvas() {
                 const c = document.getElementById('evasionZoneCanvas');
                 if (!c) return;
                 const ctx = c.getContext('2d');
                 let p = 0;
+                let burnT = 0.28; // Position along base trajectory (0.1 -> 0.55)
+                let dvMag = 3.2;  // Prograde/radial delta-v magnitude [m/s]
+                let dvAngle = -0.35; // Direction angle of burn vector
+                let dragging = false;
+
+                function basePt(u) {
+                    // Smooth unperturbed trajectory from (36, 240) through (365, 175) to (492, 149)
+                    const x = 36 + u * (492 - 36);
+                    const y = 240 - u * 91;
+                    return { x, y };
+                }
+
+                function newPt(u) {
+                    if (u <= burnT) return basePt(u);
+                    const k = (u - burnT) / (1 - burnT);
+                    const b = basePt(burnT);
+                    const endBase = basePt(1);
+                    const liftY = Math.sin(dvAngle) * dvMag * 34;
+                    const shiftX = Math.cos(dvAngle) * dvMag * 6;
+                    const cx1 = b.x + (endBase.x - b.x) * 0.45 + shiftX;
+                    const cy1 = b.y + (endBase.y - b.y) * 0.45 + liftY * 0.85;
+                    const ex = endBase.x;
+                    const ey = endBase.y + liftY;
+                    const t1 = 1 - k;
+                    return {
+                        x: t1 * t1 * b.x + 2 * t1 * k * cx1 + k * k * ex,
+                        y: t1 * t1 * b.y + 2 * t1 * k * cy1 + k * k * ey
+                    };
+                }
+
+                function drawArrow(x1, y1, x2, y2, color, label) {
+                    const ang = Math.atan2(y2 - y1, x2 - x1);
+                    ctx.strokeStyle = color;
+                    ctx.fillStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(x2, y2);
+                    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+                    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+                    ctx.closePath();
+                    ctx.fill();
+                    if (label) {
+                        ctx.font = 'bold 10px JetBrains Mono, monospace';
+                        ctx.fillText(label, x2 + 6, y2 + 3);
+                    }
+                }
+
+                function getMousePos(e) {
+                    const r = c.getBoundingClientRect();
+                    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+                }
+
+                c.style.cursor = 'crosshair';
+                c.addEventListener('mousedown', (e) => {
+                    const m = getMousePos(e);
+                    const b = basePt(burnT);
+                    const hx = b.x + Math.cos(dvAngle) * (24 + dvMag * 9);
+                    const hy = b.y + Math.sin(dvAngle) * (24 + dvMag * 9);
+                    if (Math.hypot(m.x - hx, m.y - hy) < 22) {
+                        dragging = true;
+                    } else {
+                        // Click along trajectory to reposition burn node
+                        const u = Math.max(0.12, Math.min(0.56, (m.x - 36) / (492 - 36)));
+                        burnT = u;
+                    }
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!dragging) return;
+                    const m = getMousePos(e);
+                    const b = basePt(burnT);
+                    dvAngle = Math.atan2(m.y - b.y, m.x - b.x);
+                    dvMag = Math.max(0.5, Math.min(6.0, (Math.hypot(m.x - b.x, m.y - b.y) - 24) / 9));
+                });
+                window.addEventListener('mouseup', () => { dragging = false; });
+
                 function draw() {
                     const w = c.width, h = c.height;
                     ctx.fillStyle = '#02050b';
@@ -2246,50 +2325,61 @@
                     ctx.font = '10px JetBrains Mono, monospace';
                     ctx.fillText('DEBRIS (5.0 km KOZ)', kozX - 58, kozY + kozR + 16);
 
+                    // Old Trajectory (Red dashed)
                     ctx.beginPath();
-                    ctx.moveTo(36, 240);
-                    ctx.quadraticCurveTo(210, 200, 488, 154);
-                    ctx.strokeStyle = 'rgba(244,63,94,0.75)';
+                    for (let i = 0; i <= 40; i++) {
+                        const pt = basePt(i / 40);
+                        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = 'rgba(244,63,94,0.72)';
                     ctx.setLineDash([6, 5]);
                     ctx.lineWidth = 2;
                     ctx.stroke();
                     ctx.setLineDash([]);
 
-                    const bx = 148, by = 216;
+                    // New Deflected Trajectory (Emerald solid - exact curve!)
+                    let minDistPx = 9999;
                     ctx.beginPath();
-                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
-                    ctx.fillStyle = '#f59e0b';
-                    ctx.fill();
-                    ctx.fillStyle = '#fbbf24';
-                    ctx.fillText('IMPULSIVE BURN (+3.2 m/s)', bx - 54, by + 22);
-
-                    ctx.beginPath();
-                    ctx.moveTo(36, 240);
-                    ctx.quadraticCurveTo(100, 226, bx, by);
-                    ctx.bezierCurveTo(240, 175, 310, 86, 488, 66);
-                    ctx.strokeStyle = '#10b981';
+                    for (let i = 0; i <= 60; i++) {
+                        const pt = newPt(i / 60);
+                        minDistPx = Math.min(minDistPx, Math.hypot(pt.x - kozX, pt.y - kozY));
+                        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+                    }
+                    const missKm = Math.max(0.18, (minDistPx / kozR) * 5.0);
+                    const safe = missKm >= 5.0;
+                    ctx.strokeStyle = safe ? '#10b981' : '#f59e0b';
                     ctx.lineWidth = 2.6;
                     ctx.stroke();
 
-                    const u = (p % 1);
-                    let sx, sy;
-                    if (u < 0.28) {
-                        const k = u / 0.28;
-                        sx = 36 + (bx - 36) * k;
-                        sy = 240 + (by - 240) * k;
-                    } else {
-                        const k = (u - 0.28) / 0.72;
-                        const t1 = 1 - k;
-                        sx = t1*t1*t1*bx + 3*t1*t1*k*240 + 3*t1*k*k*310 + k*k*k*488;
-                        sy = t1*t1*t1*by + 3*t1*t1*k*175 + 3*t1*k*k*86 + k*k*k*66;
-                    }
-                    ctx.fillStyle = '#00E5FF';
-                    ctx.fillRect(sx - 5, sy - 5, 10, 10);
+                    // Burn Node + Draggable Δv Vector Handle + Labeled Force Vectors
+                    const b = basePt(burnT);
+                    const hx = b.x + Math.cos(dvAngle) * (24 + dvMag * 9);
+                    const hy = b.y + Math.sin(dvAngle) * (24 + dvMag * 9);
+                    drawArrow(b.x, b.y, b.x, b.y + 44, '#38bdf8', 'F_grav');
+                    drawArrow(b.x, b.y, b.x - 36, b.y + 7, '#a78bfa', 'F_drag');
+                    drawArrow(b.x, b.y, hx, hy, '#f59e0b', `Δv (+${dvMag.toFixed(1)} m/s)`);
 
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 6.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.strokeStyle = '#02050b';
+                    ctx.lineWidth = 1.5;
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Satellite aligned exactly on newPt(u)
+                    const sat = newPt(p % 1);
                     ctx.fillStyle = '#00E5FF';
-                    ctx.font = '11px JetBrains Mono, monospace';
-                    ctx.fillText('OLD MISS: 0.180 km (COLLISION)  ->  NEW MISS: 6.671 km (SAFE)', 16, 24);
-                    p += 0.0045;
+                    ctx.fillRect(sat.x - 5, sat.y - 5, 10, 10);
+
+                    ctx.fillStyle = safe ? '#10b981' : '#f43f5e';
+                    ctx.font = 'bold 11px JetBrains Mono, monospace';
+                    ctx.fillText(`PREDICTED MISS: ${missKm.toFixed(2)} km (${safe ? 'SAFE' : 'KOZ BREACH'}) | CLICK PATH OR DRAG Δv`, 14, 22);
+                    p += 0.004;
                     requestAnimationFrame(draw);
                 }
                 draw();
