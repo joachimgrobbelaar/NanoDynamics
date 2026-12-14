@@ -137,7 +137,8 @@
         <div class="chart-title">1. Propagation Engine Selection (Zero Fake Fallback)</div>
         <div class="engine-row">
           <button type="button" class="btn-hud active" id="btnOff">OFF / Standby</button>
-          <button type="button" class="btn-hud" id="btnEsp">ESP32 OTA Hardware (Wi-Fi)</button>
+          <button type="button" class="btn-hud" id="btnEsp">ESP32 OTA Wi-Fi</button>
+          <button type="button" class="btn-hud" id="btnUsb">ESP32 USB Cable (Web Serial)</button>
           <button type="button" class="btn-hud" id="btnSrv">Server Simulated PINN</button>
         </div>
         <div class="input-row">
@@ -187,10 +188,11 @@
 
   <script>
     (function () {
-      let mode = 'off'; // 'off' | 'esp' | 'srv'
+      let mode = 'off'; // 'off' | 'esp' | 'usb' | 'srv'
       let timer = null;
       let srvStep = 0;
       let srvData = null;
+      let serialPort = null, serialWriter = null, serialReader = null, serialBuf = '';
 
       const xs = [], ys = [], ts = [], alts = [], drifts = [], lats = [];
       const pill = document.getElementById('statusPill');
@@ -207,16 +209,21 @@
         mode = m;
         document.getElementById('btnOff').classList.toggle('active', m === 'off');
         document.getElementById('btnEsp').classList.toggle('active', m === 'esp');
+        document.getElementById('btnUsb').classList.toggle('active', m === 'usb');
         document.getElementById('btnSrv').classList.toggle('active', m === 'srv');
         if (m === 'off') {
           setStatus('standby', 'STANDBY — NO ENGINE SELECTED');
           document.getElementById('pSource').textContent = 'NONE';
           msg.style.color = '#f59e0b';
-          msg.textContent = 'Engine is OFF. Propagation is strictly disabled until you choose ESP32 OTA Hardware or Server Simulated PINN.';
+          msg.textContent = 'Engine is OFF. Propagation is strictly disabled until you choose ESP32 OTA Wi-Fi, ESP32 USB Cable, or Server Simulated PINN.';
         } else if (m === 'esp') {
-          setStatus('live-esp', 'READY — ESP32 OTA HARDWARE');
+          setStatus('live-esp', 'READY — ESP32 OTA WI-FI');
           msg.style.color = '#10b981';
-          msg.textContent = 'ESP32 OTA selected. Click "Start Propagation" to query live steps over Wi-Fi (no server fallback).';
+          msg.textContent = 'ESP32 OTA Wi-Fi selected. Note: Browsers block HTTP (192.168.4.1) from HTTPS pages — for OTA Wi-Fi, open http://localhost:8001/edge-console, or use "ESP32 USB Cable" right here on HTTPS.';
+        } else if (m === 'usb') {
+          setStatus('live-esp', 'READY — ESP32 USB SERIAL');
+          msg.style.color = '#10b981';
+          msg.textContent = 'ESP32 USB Cable (Web Serial) selected. Works directly over HTTPS! Click "Start Propagation" to pick /dev/ttyUSB0.';
         } else {
           setStatus('live-srv', 'READY — SERVER SIMULATED PINN');
           msg.style.color = '#00E5FF';
@@ -302,11 +309,60 @@
         }
       }
 
+      async function ensureUSB() {
+        if (!('serial' in navigator)) throw new Error('Web Serial requires Chrome/Edge/Brave');
+        if (!serialPort) {
+          serialPort = await navigator.serial.requestPort();
+          await serialPort.open({ baudRate: 115200 });
+          const enc = new TextEncoderStream();
+          enc.readable.pipeTo(serialPort.writable);
+          serialWriter = enc.writable.getWriter();
+          const dec = new TextDecoderStream();
+          serialPort.readable.pipeTo(dec.writable);
+          serialReader = dec.readable.getReader();
+        }
+      }
+
+      async function sendUSBCmd(cmd) {
+        await ensureUSB();
+        await serialWriter.write(cmd + '\n');
+        while (true) {
+          const { value, done } = await serialReader.read();
+          if (done) break;
+          serialBuf += value;
+          const nl = serialBuf.indexOf('\n');
+          if (nl >= 0) {
+            const line = serialBuf.slice(0, nl).trim();
+            serialBuf = serialBuf.slice(nl + 1);
+            if (line.startsWith('{')) return JSON.parse(line);
+          }
+        }
+        throw new Error('Serial stream closed');
+      }
+
+      async function tickUSB() {
+        try {
+          const d = await sendUSBCmd('STEP 60');
+          setStatus('live-esp', 'LIVE ESP32 USB SERIAL');
+          document.getElementById('pSource').textContent = d.device || 'ESP32-USB';
+          document.getElementById('pMac').textContent = d.mac || 'UNKNOWN';
+          document.getElementById('pRssi').textContent = `${d.rssi_dbm} dBm`;
+          document.getElementById('pLat').textContent = `${(d.latency_us / 1000).toFixed(3)} ms`;
+          document.getElementById('pHeap').textContent = `${d.free_heap} B`;
+          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, d.latency_us / 1000, d.step);
+        } catch (err) {
+          stopLoop();
+          setStatus('offline', 'ESP32 USB DISCONNECTED — HALTED');
+          msg.style.color = '#f43f5e';
+          msg.textContent = `USB Serial error: ${err.message}. Propagation halted — zero simulated fallback.`;
+        }
+      }
+
       function startLoop() {
         if (mode === 'off') {
           setStatus('offline', 'BLOCKED — SELECT AN ENGINE FIRST');
           msg.style.color = '#f43f5e';
-          msg.textContent = 'Propagation refused: no engine selected. Choose ESP32 OTA Hardware or Server Simulated PINN.';
+          msg.textContent = 'Propagation refused: no engine selected. Choose ESP32 OTA Wi-Fi, ESP32 USB Cable, or Server Simulated PINN.';
           return;
         }
         stopLoop();
@@ -315,6 +371,9 @@
         if (mode === 'esp') {
           tickESP32();
           timer = setInterval(tickESP32, 350);
+        } else if (mode === 'usb') {
+          tickUSB();
+          timer = setInterval(tickUSB, 350);
         } else {
           tickServer();
           timer = setInterval(tickServer, 220);
@@ -327,10 +386,22 @@
 
       document.getElementById('btnOff').addEventListener('click', () => setMode('off'));
       document.getElementById('btnEsp').addEventListener('click', () => setMode('esp'));
+      document.getElementById('btnUsb').addEventListener('click', () => setMode('usb'));
       document.getElementById('btnSrv').addEventListener('click', () => setMode('srv'));
       document.getElementById('btnStart').addEventListener('click', startLoop);
       document.getElementById('btnStop').addEventListener('click', () => { stopLoop(); setStatus('standby', 'HALTED BY OPERATOR'); });
       document.getElementById('btnBlink').addEventListener('click', async () => {
+        if (mode === 'usb') {
+          try {
+            const d = await sendUSBCmd('BLINK');
+            msg.style.color = '#10b981';
+            msg.textContent = `Physical LED blinked via USB on ESP32 (MAC: ${d.mac})!`;
+          } catch (err) {
+            msg.style.color = '#f43f5e';
+            msg.textContent = `USB LED blink failed: ${err.message}`;
+          }
+          return;
+        }
         const base = espInput.value.replace(/\/+$/, '');
         try {
           const r = await fetch(`${base}/api/blink`, { method: 'POST', mode: 'cors' });
@@ -339,7 +410,7 @@
           msg.textContent = `Physical LED blinked on ESP32 (MAC: ${d.mac})!`;
         } catch (err) {
           msg.style.color = '#f43f5e';
-          msg.textContent = `LED blink failed — ESP32 not reachable at ${base}.`;
+          msg.textContent = `LED blink failed — ESP32 not reachable at ${base}. (If on HTTPS, use "ESP32 USB Cable" or open http://localhost:8001/edge-console for Wi-Fi OTA.)`;
         }
       });
 
