@@ -791,8 +791,60 @@
                     </div>
                     <div id="plotEvolution" class="plotly-box" style="height:310px;"></div>
                     <div class="graph-analysis">
-                        <strong>Evolution Trend:</strong> Each engineering milestone expanded both physical scope (from 2-body LEO to full Solar System, Cis-Lunar, and Kuiper Belt/Comet dynamics) and computational throughput (from desktop Python scripts to 0.418 ms INT8 ESP32 edge inference).
+                        <strong>Evolution Trend:</strong> Each engineering milestone expanded both physical scope (from 2-body Earth-only LEO to Cis-Lunar, Earth&ndash;Moon&ndash;Sun, full Solar System, and Kuiper Belt/Comet dynamics) and computational throughput (from desktop Python scripts to 0.418 ms INT8 ESP32 edge inference).
                     </div>
+                </div>
+
+                <h2>Git-Verified Chronological Feature History</h2>
+                <div class="data-table-wrap">
+                    <table class="sci-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Milestone / Version</th>
+                                <th>Celestial Scope</th>
+                                <th>Key Features Added (from Repository History)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>2026-09-17</code></td>
+                                <td class="cell-cyan">Stage 1 (v1)</td>
+                                <td>Earth-Only LEO</td>
+                                <td>Initial LEO nanosatellite simulator, <code>RK45</code> integrator, $J_2$ oblateness, numerical input validation.</td>
+                            </tr>
+                            <tr>
+                                <td><code>2026-09-18</code></td>
+                                <td>Stage 2</td>
+                                <td>Earth + Lunar Perturbation</td>
+                                <td>3D Multi-Satellite Three.js UI, initial PINN integration, lunar third-body perturbation, WebGL fallbacks.</td>
+                            </tr>
+                            <tr>
+                                <td><code>2026-09-20</code></td>
+                                <td>v12&ndash;v18 Alpha</td>
+                                <td>Earth &ndash; Moon &ndash; Sun &amp; Cis-Lunar</td>
+                                <td>Full Earth&ndash;Moon&ndash;Sun multi-body loop, real-scale 384,400 km Cis-Lunar system, Parametric Experiment Lab, US-76 atmosphere, monotonic <strong>CSV export with Run_IDs</strong>, right-click maneuver nodes, single-orbit fading trails.</td>
+                            </tr>
+                            <tr>
+                                <td><code>2026-09-21</code></td>
+                                <td>v23 Alpha</td>
+                                <td>Multi-Shell Constellations</td>
+                                <td>Constellation / cluster generator, aero-heating model, atmospheric shells, 50k-epoch continuous PINN training, Firebase Cloud Functions &amp; <code>/ai/pairs</code> dataset pipeline.</td>
+                            </tr>
+                            <tr>
+                                <td><code>2026-09-25</code></td>
+                                <td class="cell-good">v1.0-Beta</td>
+                                <td>Dual-Engine + Collisions</td>
+                                <td>Dual-engine propagation (<code>RK45</code> vs ML PINN), <strong>Hamiltonian energy projection</strong>, 3D orbital collision simulation &amp; momentum-exchange breakup.</td>
+                            </tr>
+                            <tr>
+                                <td><code>2026-12</code></td>
+                                <td class="cell-amber">Production Suite</td>
+                                <td>Full Solar System, Kuiper Belt &amp; Comets</td>
+                                <td>All planets, asteroid/Kuiper belt &amp; comet trajectories, 3D <code>.glb</code> spacecraft models, <code>DOP853</code> 100-orbit benchmarks, Dual-ESP32 INT8 HIL ($0.418\,\text{ms}$), and AWS ECS deployment.</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
                 <h2>Step-by-Step Visual Development Timeline (Click Any Image to Enlarge)</h2>
@@ -970,11 +1022,21 @@
                         </ul>
                         <div class="var-legend">
                             <span class="var-chip" data-tip="Mean motion error induced by semi-major axis drift [rad/s]">$\Delta n$</span>
-                            <span class="var-chip" data-tip="Cumulative along-track (in-track) position divergence over time t [m]">$\Delta s_T(t)$</span>
-                            <span class="var-chip" data-tip="Relative specific Hamiltonian energy drift from initial orbit energy H0">$\Delta\mathcal{H}/\mathcal{H}_0$</span>
+                            <span class="var-chip" data-tip="Nominal mean orbital angular velocity n = sqrt(mu / a^3) [rad/s]">$n$</span>
                             <span class="var-chip" data-tip="Semi-major axis of the reference orbit [m]">$a$</span>
+                            <span class="var-chip" data-tip="Unconstrained drift in semi-major axis caused by energy error [m]">$\Delta a$</span>
+                            <span class="var-chip" data-tip="Cumulative along-track (in-track) position divergence over time t [m]">$\Delta s_T(t)$</span>
+                            <span class="var-chip" data-tip="Specific Hamiltonian energy error from initial orbit energy H0 [J/kg]">$\Delta\mathcal{H}, \mathcal{H}_0$</span>
+                            <span class="var-chip" data-tip="Elapsed propagation time since epoch [s]">$t$</span>
                         </div>
                     </div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom: 20px;">
+                    <h3 style="margin-top:0; color:var(--emerald);">Findings &amp; Physical Meaning</h3>
+                    <p style="margin-bottom:0;">
+                        Because $\Delta s_T(t)$ grows linearly with both $\Delta\mathcal{H}/\mathcal{H}_0$ and time $t$ (and $\Delta\mathcal{H}$ itself grows over autoregressive steps in an unconstrained MLP), position error compounds <strong>quadratically</strong>. Clamping $\Delta\mathcal{H}/\mathcal{H}_0$ to $\sim 10^{-14}$ completely severs this runaway feedback loop.
+                    </p>
                 </div>
 
                 <div class="plot-card">
@@ -1003,19 +1065,28 @@
 
                 <div class="two-col">
                     <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--cyan);">Dataset Generation &amp; Normalization</h3>
-                        <ul style="margin-bottom:0;">
-                            <li><strong>Source:</strong> CSV state logs exported directly from NanoDynamics <code>RK45</code> &amp; <code>DOP853</code> runs ($\Delta t = 60\,\text{s}$).</li>
-                            <li><strong>Canonical Scaling:</strong> Positions normalized by $R_E$ and velocities by $\sqrt{\mu/R_E}$ so gradients stay well-conditioned across all orbital regimes.</li>
-                            <li><strong>Train / Validation Split:</strong> $N = 8$ unseen initial conditions held out for 100-orbit ($159.42\,\text{h}$) out-of-distribution testing.</li>
-                        </ul>
+                        <h3 style="margin-top:0; color:var(--cyan);">Sample Exported CSV Trajectory Snippet</h3>
+                        <div class="data-table-wrap" style="margin:10px 0 0;">
+                            <table class="sci-table" style="font-size:11.5px;">
+                                <thead>
+                                    <tr><th>t [s]</th><th>x [km]</th><th>y [km]</th><th>z [km]</th><th>vx [km/s]</th><th>H0 [MJ/kg]</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>0</td><td>6928.14</td><td>0.00</td><td>0.00</td><td>0.000</td><td>-28.767</td></tr>
+                                    <tr><td>60</td><td>6912.31</td><td>273.84</td><td>363.21</td><td>-0.526</td><td>-28.767</td></tr>
+                                    <tr><td>120</td><td>6864.89</td><td>546.42</td><td>724.75</td><td>-1.050</td><td>-28.767</td></tr>
+                                    <tr><td>180</td><td>6786.10</td><td>816.48</td><td>1082.96</td><td>-1.569</td><td>-28.767</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <div class="glass-card">
-                        <h3 style="margin-top:0; color:var(--emerald);">Google Cloud Training &amp; Serving Stack</h3>
-                        <ul style="margin-bottom:0;">
-                            <li><strong>Cloud Training:</strong> Executed on Google Cloud Compute Engine (<code>a2-highgpu-1g</code>, NVIDIA A100 40 GB) with PyTorch &amp; Hamiltonian conservation loss.</li>
-                            <li><strong>Quantization:</strong> Exported via ONNX &rarr; TensorFlow Lite for Microcontrollers (PTQ INT8, $8{,}836\,\text{B}$ FlatBuffer).</li>
-                            <li><strong>Live Serving:</strong> Deployed via <strong>FastAPI</strong> on AWS ECS (<code>af-south-1</code>) and streamed to <strong>Dual-ESP32</strong> HIL hardware.</li>
+                        <h3 style="margin-top:0; color:var(--emerald);">Symplectic PINN Layer Architecture (1,478 Params)</h3>
+                        <ul style="margin-bottom:0; font-size:13.5px;">
+                            <li><strong>Input Layer (6 neurons):</strong> Canonical-scaled state $(\mathbf{r}/R_E,\; \mathbf{v}/v_c)$ at step $k$.</li>
+                            <li><strong>Hidden Layer 1 (32 neurons, <code>tanh</code>):</strong> Smooth $C^\infty$ activation preserving symplectic Jacobian differentiability.</li>
+                            <li><strong>Hidden Layer 2 (32 neurons, <code>tanh</code>):</strong> Residual Taylor-expansion skip connection predicting $\Delta\mathbf{r}, \Delta\mathbf{v}$.</li>
+                            <li><strong>Output Layer (6 neurons) + Manifold Clamp:</strong> 1,408 MACs total, quantized to INT8 ($8{,}836\,\text{B}$ TFLM FlatBuffer) followed by closed-form velocity projection.</li>
                         </ul>
                     </div>
                 </div>
@@ -1187,26 +1258,35 @@
                     </table>
                 </div>
 
-                <div class="two-col">
-                    <div class="plot-card" style="margin:0;">
-                        <div class="plot-header">
-                            <span>FIGURE 1A: 100-ORBIT ENERGY DRIFT $|\Delta\mathcal{H}/\mathcal{H}_0|$</span>
-                            <span class="plot-hint">Hover &bull; Zoom</span>
-                        </div>
-                        <div id="plotEnergy100" class="plotly-box"></div>
-                        <div class="graph-analysis">
-                            <strong>Energy Conservation Trend:</strong> Standard MLP drifts 16 orders of magnitude above the symplectic floor, whereas both FP32 and INT8 Symplectic PINNs lock onto $\sim 10^{-14}$ (FP64) across all 100 orbits.
-                        </div>
+                <div class="glass-card" style="margin: 18px 0;">
+                    <h3 style="margin-top:0; color:var(--cyan);">Benchmark Metric Definitions &amp; Key Findings</h3>
+                    <ul style="margin-bottom:0;">
+                        <li><strong>$N = 8$ Initial Conditions:</strong> Eight unseen orbital states held out from training to prove out-of-distribution generalization ($\pm$ values are $1\sigma$ standard deviations across all 8 orbits).</li>
+                        <li><strong><code>rtol = atol = 10⁻¹²</code>:</strong> Relative and absolute numerical integration tolerances for the 8th-order Dormand&ndash;Prince (<code>DOP853</code>) ground-truth solver, ensuring sub-millimeter reference accuracy.</li>
+                        <li><strong>Max / RMS $|\Delta\mathcal{H}/\mathcal{H}_0|$:</strong> Peak and root-mean-square relative Hamiltonian energy drift. Symplectic PINN achieves $2.04\times 10^{-14}$ (FP64) and $9.59\times 10^{-8}$ (ESP32 FP32/INT8) &mdash; beating the $10^{-6}$ flight target.</li>
+                        <li><strong>Edge Latency &amp; Footprint:</strong> $1{,}728\,\text{B}$ tensor weights ($8{,}836\,\text{B}$ total FlatBuffer) execute in <strong>$0.390\,\text{ms}$</strong> ($0.418\,\text{ms}$ including manifold projection) on Dual-ESP32, where <code>DOP853</code> is computationally infeasible.</li>
+                    </ul>
+                </div>
+
+                <div class="plot-card">
+                    <div class="plot-header">
+                        <span>FIGURE 1A: 100-ORBIT ENERGY DRIFT $|\Delta\mathcal{H}/\mathcal{H}_0|$ (DRAG TO ZOOM &bull; HOVER FOR EXACT VALUES)</span>
+                        <span class="plot-hint">Full-Width Interactive Plot</span>
                     </div>
-                    <div class="plot-card" style="margin:0;">
-                        <div class="plot-header">
-                            <span>FIGURE 1B: 100-ORBIT POSITION ERROR $\|\Delta\mathbf{r}\|_2$</span>
-                            <span class="plot-hint">Hover &bull; Zoom</span>
-                        </div>
-                        <div id="plotPos100" class="plotly-box"></div>
-                        <div class="graph-analysis">
-                            <strong>Trajectory Stability Trend:</strong> Eliminating energy drift prevents quadratic phase runaway, keeping 100-orbit error at <strong>22.51 km</strong> (FP32) vs. <strong>116,907 km</strong> for the Standard MLP.
-                        </div>
+                    <div id="plotEnergy100" class="plotly-box" style="height:450px;"></div>
+                    <div class="graph-analysis">
+                        <strong>Energy Conservation Trend:</strong> The Standard MLP (red) drifts 16 orders of magnitude above the symplectic floor, whereas both FP32 (green) and INT8 (amber) Symplectic PINNs lock onto $\sim 10^{-14}$ (FP64) across all 100 orbits &mdash; matching <code>DOP853</code>.
+                    </div>
+                </div>
+
+                <div class="plot-card">
+                    <div class="plot-header">
+                        <span>FIGURE 1B: 100-ORBIT POSITION ERROR $\|\Delta\mathbf{r}\|_2$ (DRAG TO ZOOM &bull; HOVER FOR EXACT VALUES)</span>
+                        <span class="plot-hint">Full-Width Interactive Plot</span>
+                    </div>
+                    <div id="plotPos100" class="plotly-box" style="height:450px;"></div>
+                    <div class="graph-analysis">
+                        <strong>Trajectory Stability Trend:</strong> Eliminating energy drift prevents quadratic phase runaway, keeping 24h error at <strong>10.62 km</strong> (vs. <strong>12,568.9 km</strong> MLP) and 100-orbit error at <strong>22.51 km</strong> (vs. <strong>116,907.4 km</strong> MLP).
                     </div>
                 </div>
 
@@ -1531,21 +1611,23 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // Precessing orbital plane angle (RAAN regression)
-                    const raan = -t * 0.22;
-                    const rx = 178, ry = 76;
+                    // Precessing orbital plane angle (RAAN regression) + multi-orbit persistent trajectory trail
+                    const raan = -t * 0.24;
+                    const rx = 182, ry = 78;
 
-                    // Previous orbit ghost ring to make nodal regression visually obvious
-                    ctx.save();
-                    ctx.translate(cx, cy);
-                    ctx.rotate(raan + 0.35);
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
-                    ctx.setLineDash([5, 5]);
-                    ctx.lineWidth = 1.2;
-                    ctx.stroke();
-                    ctx.restore();
+                    // Draw 5 previous precessing orbital trajectory rings so precession is unmistakable
+                    for (let k = 5; k >= 1; k--) {
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(raan + k * 0.22);
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 + (5 - k) * 0.08})`;
+                        ctx.setLineDash(k > 2 ? [4, 4] : []);
+                        ctx.lineWidth = 1.3;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
 
                     // Active precessing orbit ring
                     ctx.save();

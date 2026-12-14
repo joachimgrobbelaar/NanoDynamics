@@ -12029,8 +12029,26 @@
                             f.orbitLine.visible = true;
                             f.orbitLine.material.opacity = Math.min(0.75, tExp * 2.2);
 
-                            // Disperse fragment meshes smoothly along their propagating trajectories
-                            f.mesh.position.set(f.dv.x * tExp * 520.0, f.dv.y * tExp * 520.0, f.dv.z * tExp * 520.0);
+                            // Interpolate fragment mesh exactly along its computed Keplerian orbitPts trajectory
+                            if (f.orbitPts && f.orbitPts.length > 1) {
+                                const maxIdx = Math.min(f.orbitPts.length - 1, Math.floor(f.orbitPts.length * 0.45));
+                                const fIdx = tExp * maxIdx;
+                                const i0 = Math.floor(fIdx);
+                                const i1 = Math.min(f.orbitPts.length - 1, i0 + 1);
+                                const alpha = fIdx - i0;
+                                const p0 = f.orbitPts[i0];
+                                const p1 = f.orbitPts[i1];
+                                const wx = p0.x + (p1.x - p0.x) * alpha;
+                                const wy = p0.y + (p1.y - p0.y) * alpha;
+                                const wz = p0.z + (p1.z - p0.z) * alpha;
+                                f.mesh.position.set(
+                                    wx - collisionSimGroup.position.x,
+                                    wy - collisionSimGroup.position.y,
+                                    wz - collisionSimGroup.position.z
+                                );
+                            } else {
+                                f.mesh.position.set(f.dv.x * tExp * 520.0, f.dv.y * tExp * 520.0, f.dv.z * tExp * 520.0);
+                            }
 
                             f.mesh.rotation.x += f.rotSpeed.x * wallDt;
                             f.mesh.rotation.y += f.rotSpeed.y * wallDt;
