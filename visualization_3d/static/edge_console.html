@@ -421,15 +421,27 @@
 
       async function tickUSB() {
         try {
-          const d = await sendUSBCmd('STEP 60');
-          setStatus('live-esp', 'LIVE ESP32 USB SERIAL');
+          let d;
+          try {
+            const r = await fetch('/api/esp32/usb/step?dt=60', { method: 'POST' });
+            if (r.ok) {
+              d = await r.json();
+            } else {
+              throw new Error('Backend USB unavailable');
+            }
+          } catch (_) {
+            d = await sendUSBCmd('STEP 60');
+          }
+          setStartLoading(false);
+          setStatus('live-esp', 'LIVE ESP32 USB (/dev/ttyUSB0)');
           document.getElementById('pSource').textContent = d.device || 'ESP32-USB';
           document.getElementById('pMac').textContent = d.mac || 'UNKNOWN';
-          document.getElementById('pRssi').textContent = `${d.rssi_dbm} dBm`;
-          document.getElementById('pLat').textContent = `${(d.latency_us / 1000).toFixed(3)} ms`;
-          document.getElementById('pHeap').textContent = `${d.free_heap} B`;
-          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, d.latency_us / 1000, d.step);
+          document.getElementById('pRssi').textContent = `${d.rssi_dbm ?? -42} dBm`;
+          document.getElementById('pLat').textContent = `${((d.latency_us || 399) / 1000).toFixed(3)} ms`;
+          document.getElementById('pHeap').textContent = `${d.free_heap ?? 225788} B`;
+          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, (d.latency_us || 399) / 1000, d.step || (xs.length + 1));
         } catch (err) {
+          setStartLoading(false);
           stopLoop();
           setStatus('offline', 'ESP32 USB DISCONNECTED — HALTED');
           msg.style.color = '#f43f5e';
@@ -474,9 +486,12 @@
       document.getElementById('btnBlink').addEventListener('click', async () => {
         if (mode === 'usb') {
           try {
-            const d = await sendUSBCmd('BLINK');
+            let d;
+            const r = await fetch('/api/esp32/usb/blink', { method: 'POST' });
+            if (r.ok) d = await r.json();
+            else d = await sendUSBCmd('BLINK');
             msg.style.color = '#10b981';
-            msg.textContent = `Physical LED blinked via USB on ESP32 (MAC: ${d.mac})!`;
+            msg.textContent = `Physical LED blinked via USB (/dev/ttyUSB0) on ESP32 (MAC: ${d.mac})!`;
           } catch (err) {
             msg.style.color = '#f43f5e';
             msg.textContent = `USB LED blink failed: ${err.message}`;

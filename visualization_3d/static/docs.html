@@ -718,6 +718,7 @@
     </style>
 </head>
 <body class="es-space-service">
+    <canvas id="starfieldCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;"></canvas>
 
     <aside class="docs-sidebar" aria-label="Presentation Chapters">
         <a href="/simulator" class="logo-box">
@@ -874,18 +875,10 @@
                         <span>LEO Congestion &amp; High-Density Constellation Propagation (Live Capture)</span>
                         <span class="tag-pill">AUTOPLAY GIF</span>
                     </figcaption>
-                </figure>
-
-                <div class="figure-card">
-                    <canvas id="constellation500Canvas" width="960" height="420" style="width:100%;height:auto;display:block;background:#02050b;"></canvas>
-                    <figcaption class="figure-caption">
-                        <span>Live 500-Body Dual-Constellation Propagation (Shell A: 250 @ 53&deg; | Shell B: 250 @ 97.6&deg; SSO) with Conjunction Proximity Screening</span>
-                        <span class="tag-pill">500 BODIES LIVE</span>
-                    </figcaption>
                     <div class="graph-analysis">
-                        <strong>Trend &amp; Operational Significance:</strong> Crossing Walker shells create continuous high-velocity nodal intersections over mid-to-high latitudes. At 500+ simultaneously propagated bodies, ground-only screening bottlenecks &mdash; motivating sub-millisecond onboard Symplectic PINN inference.
+                        <strong>Trend &amp; Operational Significance:</strong> Crossing Walker shells create continuous high-velocity nodal intersections over mid-to-high latitudes. At mega-constellation scale, ground-only screening bottlenecks &mdash; motivating sub-millisecond onboard Symplectic PINN inference.
                     </div>
-                </div>
+                </figure>
             </article>
 
             <!-- 03: PLATFORM DEVELOPMENT FLOWCHART & COMPLETE TIMELINE GALLERY -->
@@ -1114,24 +1107,15 @@
                     </div>
                 </div>
 
-                <div class="two-col">
-                    <div class="figure-card">
-                        <canvas id="precessionCanvas" width="520" height="330" style="width:100%;height:auto;display:block;background:#02050d;"></canvas>
-                        <figcaption class="figure-caption">
-                            <span>Live Satellite $J_2$ Nodal Precession &mdash; Oblate Earth Bulge Torquing the Orbital Plane</span>
-                            <span class="tag-pill">LIVE ANIMATION</span>
-                        </figcaption>
-                    </div>
-                    <figure class="figure-card">
-                        <video autoplay loop muted playsinline poster="/images/docs/01_j2_precession_demo_poster.png">
-                            <source src="/videos/docs/01_j2_precession_demo.mp4" type="video/mp4">
-                        </video>
-                        <figcaption class="figure-caption">
-                            <span>3D Simulator Replay: $J_2$ Oblateness Nodal Precession</span>
-                            <span class="tag-pill">AUTOPLAY VIDEO</span>
-                        </figcaption>
-                    </figure>
-                </div>
+                <figure class="figure-card">
+                    <video autoplay loop muted playsinline poster="/images/docs/01_j2_precession_demo_poster.png">
+                        <source src="/videos/docs/01_j2_precession_demo.mp4" type="video/mp4">
+                    </video>
+                    <figcaption class="figure-caption">
+                        <span>3D Simulator Replay: $J_2$ Oblateness Nodal Precession &amp; Orbital Plane Regression</span>
+                        <span class="tag-pill">AUTOPLAY VIDEO</span>
+                    </figcaption>
+                </figure>
 
                 <h2>Interactive Orbital Element Evolution (Hover &amp; Zoom)</h2>
                 <div class="gallery-shell" data-gallery="elements">
@@ -2419,6 +2403,34 @@
                     setTimeout(renderAllMath, 80);
                 }
             }
+            // Animated Deep-Space Starfield Background (matching 3D Simulator)
+            (function initStarfield() {
+                const c = document.getElementById('starfieldCanvas');
+                if (!c) return;
+                const ctx = c.getContext('2d');
+                let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+                window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+                const stars = Array.from({ length: 140 }, () => ({
+                    x: Math.random() * w, y: Math.random() * h,
+                    r: Math.random() * 1.4 + 0.3,
+                    vy: Math.random() * 0.14 + 0.03,
+                    a: Math.random() * 0.65 + 0.25
+                }));
+                function tick() {
+                    ctx.clearRect(0, 0, w, h);
+                    for (const s of stars) {
+                        s.y += s.vy;
+                        if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+                        ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(tick);
+                }
+                tick();
+            })();
+
             window.addEventListener('DOMContentLoaded', () => { renderAllMath(); initPlotlyCharts(); });
         })();
     </script>

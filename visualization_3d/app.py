@@ -571,6 +571,38 @@ def read_dissertation_raw():
     )
 
 
+def _send_usb_esp32(cmd: str, port: str = "/dev/ttyUSB0"):
+    import json as _json
+    try:
+        import serial
+    except ImportError:
+        raise HTTPException(status_code=503, detail="pyserial not installed on this host")
+    if not os.path.exists(port):
+        raise HTTPException(status_code=503, detail=f"ESP32 USB port {port} not connected on this host")
+    try:
+        with serial.Serial(port, 115200, timeout=2.5) as ser:
+            ser.reset_input_buffer()
+            ser.write((cmd + "\n").encode())
+            line = ser.readline().decode(errors="ignore").strip()
+            if not line.startswith("{"):
+                raise HTTPException(status_code=502, detail=f"Unexpected ESP32 serial response: {line[:120]}")
+            return _json.loads(line)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"ESP32 USB serial error: {exc}")
+
+
+@app.post("/api/esp32/usb/step")
+def esp32_usb_step(dt: float = 60.0):
+    return _send_usb_esp32(f"STEP {dt}")
+
+
+@app.post("/api/esp32/usb/blink")
+def esp32_usb_blink():
+    return _send_usb_esp32("BLINK")
+
+
 @app.get("/about")
 def read_about():
     return FileResponse(

@@ -14576,6 +14576,62 @@
             fleetGroup.add(lbl);
           });
 
+          // 5. Jupiter & Saturn Visible Moon Dots + Orbital Rings, and Bright Mars Orbital Path
+          const planetMoonActors = [];
+          function attachMoons(planetObj, moonDefs) {
+            if (!planetObj) return;
+            moonDefs.forEach(md => {
+              const pts = [];
+              for (let k = 0; k <= 72; k++) {
+                const a = (k / 72) * Math.PI * 2;
+                pts.push(new THREE.Vector3(md.r * Math.cos(a), 0, md.r * Math.sin(a)));
+              }
+              const ring = new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints(pts),
+                new THREE.LineBasicMaterial({ color: md.color, transparent: true, opacity: 0.65 })
+              );
+              planetObj.add(ring);
+              const dot = new THREE.Mesh(
+                new THREE.SphereGeometry(md.size, 12, 12),
+                new THREE.MeshBasicMaterial({ color: md.color })
+              );
+              planetObj.add(dot);
+              planetMoonActors.push({ dot, r: md.r, nu: Math.random() * Math.PI * 2, speed: md.speed });
+            });
+          }
+          if (typeof planetMeshes !== 'undefined') {
+            if (planetMeshes.Jupiter) {
+              attachMoons(planetMeshes.Jupiter, [
+                { name: 'Io',       r: 421700,  size: 18000, color: 0xfef08a, speed: 0.014 },
+                { name: 'Europa',   r: 671100,  size: 16000, color: 0xbae6fd, speed: 0.010 },
+                { name: 'Ganymede', r: 1070400, size: 22000, color: 0xe2e8f0, speed: 0.007 },
+                { name: 'Callisto', r: 1882700, size: 20000, color: 0xcbd5e1, speed: 0.004 }
+              ]);
+            }
+            if (planetMeshes.Saturn) {
+              attachMoons(planetMeshes.Saturn, [
+                { name: 'Enceladus', r: 238000,  size: 14000, color: 0xe0f2fe, speed: 0.016 },
+                { name: 'Rhea',      r: 527100,  size: 16000, color: 0xcbd5e1, speed: 0.010 },
+                { name: 'Titan',     r: 1221870, size: 24000, color: 0xfdba74, speed: 0.005 }
+              ]);
+            }
+            if (planetMeshes.Mars && typeof sun !== 'undefined') {
+              const marsDist = planetMeshes.Mars.position.distanceTo(sun.position);
+              if (marsDist > 1000) {
+                const mPts = [];
+                for (let k = 0; k <= 180; k++) {
+                  const a = (k / 180) * Math.PI * 2;
+                  mPts.push(new THREE.Vector3(sun.position.x + marsDist * Math.cos(a), sun.position.y, sun.position.z + marsDist * Math.sin(a)));
+                }
+                const marsOrbit = new THREE.Line(
+                  new THREE.BufferGeometry().setFromPoints(mPts),
+                  new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 })
+                );
+                scene.add(marsOrbit);
+              }
+            }
+          }
+
           function animateFleet() {
             const ep = earth.position;
             leoActors.forEach(a => {
@@ -14590,6 +14646,10 @@
               const x0 = s.r * Math.cos(s.nu), y0 = s.r * Math.sin(s.nu);
               const y1 = y0 * Math.cos(s.incRad), z1 = y0 * Math.sin(s.incRad);
               s.m.position.set(ep.x + x0 * Math.cos(s.raan) - y1 * Math.sin(s.raan), ep.y + z1, ep.z + x0 * Math.sin(s.raan) + y1 * Math.cos(s.raan));
+            });
+            planetMoonActors.forEach(m => {
+              m.nu += m.speed;
+              m.dot.position.set(m.r * Math.cos(m.nu), 0, m.r * Math.sin(m.nu));
             });
             // Place JWST anti-sunward at L2 (between Earth and Mars orbit)
             jwstGroup.position.set(ep.x + 26000, ep.y + 1200, ep.z + 9000);
