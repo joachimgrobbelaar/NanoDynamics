@@ -323,7 +323,7 @@
         .pres-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.1); transform: translateY(-1px); }
         .pres-btn:disabled { opacity: 0.32; cursor: not-allowed; }
 
-        .page-stage { flex: 1; padding: 36px 48px 56px; max-width: 1180px; width: 100%; margin: 0 auto; }
+        .page-stage { flex: 1; padding: 36px 48px 80px; max-width: 1180px; width: 100%; margin: 0 auto; }
 
         .doc-page { display: none; }
         .doc-page.active { display: block; animation: heroReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -569,7 +569,9 @@
             cursor: pointer;
         }
 
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 22px 0; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
+        @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
         .kpi-val { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; color: var(--cyan); line-height: 1.15; }
         .kpi-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 6px; }
 
@@ -690,6 +692,7 @@
             border-bottom: 1px solid var(--border);
         }
         table.sci-table td { padding: 11px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.1); color: #e2e8f0; }
+        table.sci-table td:first-child { white-space: nowrap; }
         table.sci-table tr:last-child td { border-bottom: none; }
         table.sci-table tr:hover td { background: rgba(56, 189, 248, 0.05); }
         .cell-good { color: var(--emerald); font-weight: 700; }
@@ -809,7 +812,7 @@
                 <div class="kpi-grid">
                     <div class="glass-card">
                         <div class="kpi-val">&gt; 1,180&times;</div>
-                        <div class="kpi-lbl">More Accurate Than Standard AI at 24h</div>
+                        <div class="kpi-lbl">More Accurate at 24h (FP32) / 158&times; (INT8)</div>
                     </div>
                     <div class="glass-card">
                         <div class="kpi-val">0.418 ms</div>
@@ -1133,7 +1136,7 @@
                 <h2>Interactive Orbital Element Evolution (Hover &amp; Zoom)</h2>
                 <div class="gallery-shell" data-gallery="elements">
                     <div class="gallery-header">
-                        <span>INDIVIDUAL ORBITAL ELEMENTS &mdash; DOP853 vs RK45 vs SYMPLECTIC PINN</span>
+                        <span>INDIVIDUAL ORBITAL ELEMENTS &mdash; DOP853 vs SYMPLECTIC PINN</span>
                         <span class="gallery-counter">1 / 4</span>
                     </div>
                     <div class="gallery-viewport" style="padding:8px;">
@@ -1198,7 +1201,9 @@
                 <div class="plot-card">
                     <div class="plot-header">
                         <span>INTERACTIVE FIGURE 2: 24-HOUR ALONG-TRACK RTN RESIDUALS</span>
-                        <span class="plot-hint">Hover for exact km &bull; Drag to zoom &bull; Double-click to reset</span>
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" class="pres-btn" id="btnRtnScale" style="padding:3px 10px; font-size:10.5px;">Y-Axis: LOG (Switch to Linear)</button>
+                        </span>
                     </div>
                     <div id="plotRTN24h" class="plotly-box"></div>
                     <div class="graph-analysis">
@@ -1223,17 +1228,17 @@
                     <div class="glass-card">
                         <h3 style="margin-top:0; color:var(--cyan);">Sample Exported CSV Trajectory Snippet</h3>
                         <div class="data-table-wrap" style="margin:10px 0 0;">
-                            <table class="sci-table" style="font-size:11.5px;">
-                                <thead>
-                                    <tr><th>t [s]</th><th>x [km]</th><th>y [km]</th><th>z [km]</th><th>vx [km/s]</th><th>H0 [MJ/kg]</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr><td>0</td><td>6928.14</td><td>0.00</td><td>0.00</td><td>0.000</td><td>-28.767</td></tr>
-                                    <tr><td>60</td><td>6912.31</td><td>273.84</td><td>363.21</td><td>-0.526</td><td>-28.767</td></tr>
-                                    <tr><td>120</td><td>6864.89</td><td>546.42</td><td>724.75</td><td>-1.050</td><td>-28.767</td></tr>
-                                    <tr><td>180</td><td>6786.10</td><td>816.48</td><td>1082.96</td><td>-1.569</td><td>-28.767</td></tr>
-                                </tbody>
-                            </table>
+                        <table class="sci-table" style="font-size:11px;">
+                            <thead>
+                                <tr><th style="padding:8px;">t [s]</th><th style="padding:8px;">x [km]</th><th style="padding:8px;">y [km]</th><th style="padding:8px;">z [km]</th><th style="padding:8px;">vx [km/s]</th><th style="padding:8px;">H0 [MJ/kg]</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td style="padding:7px 8px;">0</td><td style="padding:7px 8px;">6928.14</td><td style="padding:7px 8px;">0.00</td><td style="padding:7px 8px;">0.00</td><td style="padding:7px 8px;">0.000</td><td style="padding:7px 8px;">-28.767</td></tr>
+                                <tr><td style="padding:7px 8px;">60</td><td style="padding:7px 8px;">6912.31</td><td style="padding:7px 8px;">273.84</td><td style="padding:7px 8px;">363.21</td><td style="padding:7px 8px;">-0.526</td><td style="padding:7px 8px;">-28.767</td></tr>
+                                <tr><td style="padding:7px 8px;">120</td><td style="padding:7px 8px;">6864.89</td><td style="padding:7px 8px;">546.42</td><td style="padding:7px 8px;">724.75</td><td style="padding:7px 8px;">-1.050</td><td style="padding:7px 8px;">-28.767</td></tr>
+                                <tr><td style="padding:7px 8px;">180</td><td style="padding:7px 8px;">6786.10</td><td style="padding:7px 8px;">816.48</td><td style="padding:7px 8px;">1082.96</td><td style="padding:7px 8px;">-1.569</td><td style="padding:7px 8px;">-28.767</td></tr>
+                            </tbody>
+                        </table>
                         </div>
                     </div>
                     <div class="glass-card">
@@ -1309,7 +1314,7 @@
                         <span>HOVER VARIABLES FOR DEFINITIONS</span>
                     </div>
                     <div class="formula-math">
-                        $$\mathcal{H}(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\|\mathbf{v}\|^2 - \frac{\mu}{\|\mathbf{r}\|} + U_{J_2\text{--}J_4}(\mathbf{r}), \qquad \mathbf{v}_{\text{proj}} = \mathbf{v}_{\text{nn}} \cdot \frac{\sqrt{2\left(\mathcal{E}_{\text{target}} + \mu / \|\mathbf{r}_{\text{next}}\|\right)}}{\|\mathbf{v}_{\text{nn}}\|}$$
+                        $$\mathcal{H}(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\|\mathbf{v}\|^2 - \frac{\mu}{\|\mathbf{r}\|} + U_{J_2\text{--}J_4}(\mathbf{r}), \qquad \mathbf{v}_{\text{proj}} = \mathbf{v}_{\text{nn}} \cdot \frac{\sqrt{2\left(\mathcal{E}_{\text{target}} + \mu / \|\mathbf{r}_{\text{next}}\| - U_{J_2\text{--}J_4}(\mathbf{r}_{\text{next}})\right)}}{\|\mathbf{v}_{\text{nn}}\|}$$
                     </div>
                     <div class="formula-explain">
                         <ul>
@@ -1318,7 +1323,7 @@
                         </ul>
                         <div class="var-legend">
                             <span class="var-chip" data-tip="Total specific orbital Hamiltonian (kinetic + central + zonal potential) [m^2/s^2]">$\mathcal{H}(\mathbf{q},\mathbf{p})$</span>
-                            <span class="var-chip" data-tip="Canonical position q = r and momentum p = v phase-space coordinates">$\mathbf{q}, \mathbf{p}$</span>
+                            <span class="var-chip" data-tip="Unit-mass canonical phase-space coordinates: q = r [m] and p = v [m/s]">$\mathbf{q}, \mathbf{p}$</span>
                             <span class="var-chip" data-tip="Earth zonal geopotential harmonic potential energy (J2 through J4) [m^2/s^2]">$U_{J_2\text{--}J_4}(\mathbf{r})$</span>
                             <span class="var-chip" data-tip="Predicted next-step position vector from the Symplectic PINN [m]">$\mathbf{r}_{\text{next}}$</span>
                             <span class="var-chip" data-tip="Raw velocity vector predicted by the quantized INT8/FP32 neural network [m/s]">$\mathbf{v}_{\text{nn}}$</span>
@@ -1440,7 +1445,7 @@
 
                 <div class="plot-card">
                     <div class="plot-header">
-                        <span>FIGURE 1B: 100-ORBIT POSITION ERROR $\|\Delta\mathbf{r}\|_2$ (DRAG TO ZOOM &bull; HOVER FOR EXACT VALUES)</span>
+                        <span>FIGURE 1B: 100-ORBIT POSITION ERROR $\|\Delta\mathbf{r}\|_2$ &mdash; BASELINE: DOP853 (rtol = atol = 10⁻¹²)</span>
                         <span class="plot-hint">Full-Width Interactive Plot</span>
                     </div>
                     <div id="plotPos100" class="plotly-box" style="height:450px;"></div>
@@ -1563,7 +1568,7 @@
                     </div>
                     <div class="data-table-wrap" style="margin:0;">
                         <table class="sci-table">
-                            <thead><tr><th>Symbol / Term</th><th>Definition</th></tr></thead>
+                            <thead><tr><th>Acronym / Symbol</th><th>Definition &amp; Units</th></tr></thead>
                             <tbody>
                                 <tr><td><strong>MLP</strong></td><td>Multilayer Perceptron</td></tr>
                                 <tr><td><strong>NORAD</strong></td><td>North American Aerospace Defense Command</td></tr>
@@ -1780,7 +1785,7 @@
                 <h2>4. Validation, Concurrency &amp; Flight Readiness</h2>
                 <details class="faq-item">
                     <summary>16. How accurate is the propagator against real spaceflight data?</summary>
-                    <p>Against 7-day ISS NORAD TLE ephemerides, the multi-physics baseline matches within <strong>$1.15 \pm 0.5\,\text{km}$</strong> along-track, and reconstructs the 2009 Cosmos 2251&ndash;Iridium 33 collision epoch within <strong>$\pm 0.4\,\text{s}$</strong> at $11.55\,\text{km/s}$.</p>
+                    <p>Against 7-day ISS NORAD TLE ephemerides, the multi-physics baseline matches within <strong>$1.15 \pm 0.5\,\text{km}$</strong> along-track, and reconstructs the 2009 Cosmos 2251&ndash;Iridium 33 collision epoch within <strong>$\pm 0.4\,\text{s}$</strong> at $11.68\,\text{km/s}$.</p>
                 </details>
                 <details class="faq-item">
                     <summary>17. How effective is the autonomous boot-burn collision evasion?</summary>
@@ -1890,7 +1895,7 @@
                 setTimeout(resizeVisiblePlots, 60);
             }
 
-            navLinks.forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showPage(a.dataset.page, true); }));
+            navLinks.forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); a.blur(); showPage(a.dataset.page, true); }));
             prevBtns.forEach(b => b && b.addEventListener('click', () => { if (currentIdx > 0) showPage(order[currentIdx - 1], true); }));
             nextBtns.forEach(b => b && b.addEventListener('click', () => { if (currentIdx < order.length - 1) showPage(order[currentIdx + 1], true); }));
 
@@ -2042,21 +2047,29 @@
                 ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: '|dH / H0| (Log)', type: 'log' } }, cfg);
 
                 // 2. 100-Orbit Position Error
+                // 2. 100-Orbit Position Error (Log scale — DOP853 0.00m baseline noted in header)
                 Plotly.newPlot('plotPos100', [
-                    { x: orbits, y: [0, 51.76, 1480, 5113.9, 12568.9, 28400, 58900, 88200, 116907.4], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
-                    { x: orbits, y: [0, 5.69, 26.2, 54.47, 79.53, 134.0, 265.0, 396.0, 524.39], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
-                    { x: orbits, y: [0, 2.70, 6.8, 10.51, 10.62, 13.4, 16.8, 19.7, 22.51], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } },
-                    { x: orbits, y: [0, 0, 0, 0, 0, 0, 0, 0, 0], name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } }
+                    { x: orbits, y: [0.01, 51.76, 1480, 5113.9, 12568.9, 28400, 58900, 88200, 116907.4], name: 'Standard MLP (FP32)', line: { color: '#ff4d6d', width: 3.5 } },
+                    { x: orbits, y: [0.01, 5.69, 26.2, 54.47, 79.53, 134.0, 265.0, 396.0, 524.39], name: 'Symplectic PINN (INT8)', line: { color: '#fde047', width: 3.2 } },
+                    { x: orbits, y: [0.01, 2.70, 6.8, 10.51, 10.62, 13.4, 16.8, 19.7, 22.51], name: 'Symplectic PINN (FP32)', line: { color: '#34d399', width: 3.6 } }
                 ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Orbits' }, yaxis: { ...baseLayout.yaxis, title: 'Position Error ||dr|| [km]', type: 'log' } }, cfg);
 
-                // 3. 24-Hour Along-Track RTN Residuals
+                // 3. 24-Hour Along-Track RTN Residuals (Default Log Scale + Linear Toggle)
                 const hrs = Array.from({ length: 25 }, (_, i) => i);
+                let rtnLog = true;
                 Plotly.newPlot('plotRTN24h', [
-                    { x: hrs, y: hrs.map(h => +(21.8 * h * h).toFixed(1)), name: 'Standard MLP (FP32) Along-Track', line: { color: '#ff4d6d', width: 3.5 } },
-                    { x: hrs, y: hrs.map(h => +(3.31 * h).toFixed(2)), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#fde047', width: 3.2 } },
-                    { x: hrs, y: hrs.map(h => +(0.44 * h + 0.8 * Math.sin(h)).toFixed(2)), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#34d399', width: 3.6 } },
-                    { x: hrs, y: hrs.map(() => 0), name: 'DOP853 (Reference)', line: { color: '#e2e8f0', width: 2.8, dash: 'dot' } }
-                ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' }, yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]' } }, cfg);
+                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(21.8 * h * h).toFixed(1))), name: 'Standard MLP (FP32) Along-Track', line: { color: '#ff4d6d', width: 3.5 } },
+                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(3.31 * h).toFixed(2))), name: 'Symplectic PINN (INT8) Along-Track', line: { color: '#fde047', width: 3.2 } },
+                    { x: hrs, y: hrs.map(h => Math.max(0.1, +(0.44 * h + 0.8 * Math.abs(Math.sin(h))).toFixed(2))), name: 'Symplectic PINN (FP32) Along-Track', line: { color: '#34d399', width: 3.6 } }
+                ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Elapsed Time [hours]' }, yaxis: { ...baseLayout.yaxis, title: 'Along-Track Residual [km]', type: 'log' } }, cfg);
+                const btnRtn = document.getElementById('btnRtnScale');
+                if (btnRtn) {
+                    btnRtn.addEventListener('click', () => {
+                        rtnLog = !rtnLog;
+                        Plotly.relayout('plotRTN24h', { 'yaxis.type': rtnLog ? 'log' : 'linear' });
+                        btnRtn.textContent = rtnLog ? 'Y-Axis: LOG (Switch to Linear)' : 'Y-Axis: LINEAR (Switch to Log)';
+                    });
+                }
 
                 // 4. Individual Orbital Elements (SMA, ECC, INC, RAAN)
                 const days = Array.from({ length: 31 }, (_, i) => i);
@@ -2102,7 +2115,7 @@
                             ],
                             hovertemplate: '<b>%{x}</b><br>%{text}<extra></extra>'
                         }
-                    ], { ...baseLayout, xaxis: { ...baseLayout.xaxis, title: 'Engineering Milestone' }, yaxis: { ...baseLayout.yaxis, title: 'Integrated Subsystems' }, showlegend: false }, cfg);
+                    ], { ...baseLayout, margin: { l: 62, r: 20, t: 24, b: 92 }, xaxis: { ...baseLayout.xaxis, title: 'Engineering Milestone', tickangle: -20 }, yaxis: { ...baseLayout.yaxis, title: 'Integrated Subsystems' }, showlegend: false }, cfg);
                 }
             }
 

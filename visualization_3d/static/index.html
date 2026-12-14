@@ -2490,7 +2490,11 @@
         if (renderer.outputColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.body.appendChild(renderer.domElement);
-        if (typeof THREE.OrbitControls === 'function') {
+        renderer.domElement.addEventListener('webglcontextlost', (ev) => {
+            ev.preventDefault();
+            console.warn('NanoDynamics WebGL context lost — awaiting restore');
+        }, false);
+        if (typeof THREE.OrbitControls === 'function' && renderer && renderer.domElement) {
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.085;
@@ -2504,6 +2508,17 @@
         }
     } catch (e) {
         console.error("WebGL failed:", e);
+        const fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.style.display = 'none';
+        document.body.appendChild(fallbackCanvas);
+        renderer = {
+            domElement: fallbackCanvas,
+            render() {},
+            setSize() {},
+            setPixelRatio() {},
+            setClearColor() {},
+            toneMappingExposure: 1.0
+        };
         if (window.__ndReportBootError) window.__ndReportBootError('WebGL context initialization failed: ' + (e.message || e));
     }
 

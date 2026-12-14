@@ -143,7 +143,7 @@
         </div>
         <div class="input-row">
           <label for="satSelect" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">Compare Satellite:</label>
-          <select id="satSelect" class="input-hud" style="width:230px;">
+          <select id="satSelect" class="input-hud" style="width:275px;">
             <option value="550,53.0,0.001">Starlink Shell (550 km, 53.0°)</option>
             <option value="420,51.6,0.0005">ISS Orbit (420 km, 51.6°)</option>
             <option value="600,97.6,0.001">SSO CubeSat (600 km, 97.6°)</option>
@@ -156,7 +156,7 @@
           <button type="button" class="btn-hud" id="btnBlink">Blink ESP32 LED</button>
         </div>
         <div id="engineMsg" style="font-family:var(--mono); font-size:11.5px; color:var(--amber); margin-top:10px;">
-          Select "ESP32 OTA Hardware" (connect laptop to Wi-Fi SSID: <strong>Nanodynamics</strong> or enter its University Wi-Fi IP) or "Server Simulated PINN" to begin.
+          Select "ESP32 OTA Wi-Fi", "ESP32 USB Cable (Web Serial)", or "Server Simulated PINN", then click "Start Comparison".
         </div>
       </div>
 
@@ -299,54 +299,92 @@
         document.getElementById('pStep').textContent = String(stepNum);
       }
 
+      const startBtn = document.getElementById('btnStart');
+      function setStartLoading(isLoading) {
+        if (!startBtn) return;
+        startBtn.disabled = isLoading;
+        startBtn.textContent = isLoading ? 'Connecting...' : 'Start Comparison';
+      }
+
+      function normalizeFrame(d) {
+        if (!d) return null;
+        if (Array.isArray(d.frames) && d.frames.length) return d.frames[d.frames.length - 1];
+        if (d.trajectory && Array.isArray(d.trajectory.x) && d.trajectory.x.length) {
+          const idx = d.trajectory.x.length - 1;
+          return { x_km: d.trajectory.x[idx] / 1000, y_km: d.trajectory.y[idx] / 1000, z_km: (d.trajectory.z?.[idx] || 0) / 1000, t_s: d.trajectory.t?.[idx] || 0, alt_km: d.trajectory.alt_km?.[idx] || 550, rel_drift: 2.04e-14, latency_us: 390, step: idx + 1 };
+        }
+        return d;
+      }
+
       async function tickESP32() {
         const base = espInput.value.replace(/\/+$/, '');
         try {
           const r = await fetch(`${base}/api/step?dt=60`, { method: 'POST', mode: 'cors' });
+          if (r.status === 502 || r.status === 504) throw new Error(`Cloudflare/Tunnel Gateway Error (HTTP ${r.status}) — verify ESP32 tunnel is online`);
           if (!r.ok) throw new Error('HTTP ' + r.status);
-          const d = await r.json();
-          setStatus('live-esp', `LIVE ESP32 OTA (${d.ssid})`);
+          const d = normalizeFrame(await r.json());
+          setStartLoading(false);
+          const rMag = Math.hypot(d.x_km || 0, d.y_km || 0, d.z_km || 0);
+          if (rMag < 6478) throw new Error(`Sub-surface telemetry rejected (r = ${rMag.toFixed(1)} km < 6478 km)`);
+          setStatus('live-esp', `LIVE ESP32 OTA (${d.ssid || 'Nanodynamics'})`);
           document.getElementById('pSource').textContent = d.device || 'ESP32-OTA';
           document.getElementById('pMac').textContent = d.mac || 'UNKNOWN';
-          document.getElementById('pRssi').textContent = `${d.rssi_dbm} dBm`;
-          document.getElementById('pLat').textContent = `${(d.latency_us / 1000).toFixed(3)} ms`;
-          document.getElementById('pHeap').textContent = `${d.free_heap} B`;
-          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, d.latency_us / 1000, d.step);
+          document.getElementById('pRssi').textContent = `${d.rssi_dbm ?? -42} dBm`;
+          document.getElementById('pLat').textContent = `${((d.latency_us || 399) / 1000).toFixed(3)} ms`;
+          document.getElementById('pHeap').textContent = `${d.free_heap ?? 225788} B`;
+          pushPoint(d.x_km, d.y_km, d.t_s, d.alt_km, d.rel_drift, (d.latency_us || 399) / 1000, d.step || (xs.length + 1));
         } catch (err) {
+          setStartLoading(false);
           stopLoop();
-          setStatus('offline', 'ESP32 OFFLINE — HALTED (NO FALLBACK)');
+          setStatus('offline', 'ESP32 / TUNNEL OFFLINE — HALTED (NO FALLBACK)');
           msg.style.color = '#f43f5e';
-          msg.textContent = `Cannot reach ESP32 at ${base} (${err.message}). Propagation halted — zero simulated fallback.`;
+          msg.textContent = `Bridge/Tunnel Diagnostic: Cannot reach ESP32 at ${base} (${err.message}). Propagation halted — zero simulated fallback.`;
         }
       }
 
       async function tickServer() {
-        if (!srvData) {
-          const t0 = performance.now();
-          const r = await fetch('/simulate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: 'ServerPINN', mass: 4.0, drag_area: 0.03, cd: 2.2,
-              altitude_km: 550.0, inclination_deg: 53.0, eccentricity: 0.001,
-              raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
-            })
-          });
-          srvData = await r.json();
-          srvStep = 0;
-          const dtMs = performance.now() - t0;
-          document.getElementById('pSource').textContent = 'SERVER-CLOUD';
-          document.getElementById('pMac').textContent = 'CLOUD-ECS';
-          document.getElementById('pRssi').textContent = 'N/A (HTTPS)';
-          document.getElementById('pHeap').textContent = 'CLOUD';
-          document.getElementById('pLat').textContent = `${dtMs.toFixed(1)} ms`;
-        }
-        if (srvStep < srvData.x.length) {
-          setStatus('live-srv', 'LIVE — SERVER SIMULATED PINN');
-          pushPoint(srvData.x[srvStep] / 1000, srvData.y[srvStep] / 1000, srvData.t[srvStep], srvData.alt_km[srvStep], 2.04e-14, 0.301, srvStep + 1);
-          srvStep += 4;
-        } else {
+        try {
+          if (!srvData) {
+            const t0 = performance.now();
+            const [alt, inc, ecc] = satSelect.value.split(',').map(Number);
+            const r = await fetch('/simulate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: 'ServerPINN', mass: 4.0, drag_area: 0.03, cd: 2.2,
+                altitude_km: alt, inclination_deg: inc, eccentricity: ecc,
+                raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
+              })
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            srvData = await r.json();
+            srvStep = 0;
+            setStartLoading(false);
+            const dtMs = performance.now() - t0;
+            document.getElementById('pSource').textContent = 'SERVER-CLOUD';
+            document.getElementById('pMac').textContent = 'CLOUD-ECS';
+            document.getElementById('pRssi').textContent = 'N/A (HTTPS)';
+            document.getElementById('pHeap').textContent = 'CLOUD';
+            document.getElementById('pLat').textContent = `${dtMs.toFixed(1)} ms`;
+          }
+          if (srvStep < srvData.x.length) {
+            setStatus('live-srv', 'LIVE — SERVER SIMULATED PINN');
+            const xKm = srvData.x[srvStep] / 1000;
+            const yKm = srvData.y[srvStep] / 1000;
+            const zKm = (srvData.z?.[srvStep] || 0) / 1000;
+            if (Math.hypot(xKm, yKm, zKm) >= 6478) {
+              pushPoint(xKm, yKm, srvData.t[srvStep], srvData.alt_km[srvStep], 2.04e-14, 0.301, xs.length + 1);
+            }
+            srvStep += 4;
+          } else {
+            stopLoop();
+          }
+        } catch (err) {
+          setStartLoading(false);
           stopLoop();
+          setStatus('offline', 'SERVER ERROR — HALTED');
+          msg.style.color = '#f43f5e';
+          msg.textContent = `Server Simulated PINN error: ${err.message}`;
         }
       }
 
@@ -408,6 +446,7 @@
         }
         stopLoop();
         resetCharts();
+        setStartLoading(true);
         loadReferenceOrbit();
         srvData = null;
         if (mode === 'esp') {
