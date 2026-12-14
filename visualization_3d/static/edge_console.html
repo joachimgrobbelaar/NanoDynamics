@@ -142,11 +142,18 @@
           <button type="button" class="btn-hud" id="btnSrv">Server Simulated PINN</button>
         </div>
         <div class="input-row">
-          <label for="espUrl" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">ESP32 Endpoint:</label>
-          <input type="text" id="espUrl" class="input-hud" value="http://192.168.4.1" />
-          <button type="button" class="btn-hud primary" id="btnStart">Start Propagation</button>
+          <label for="satSelect" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">Compare Satellite:</label>
+          <select id="satSelect" class="input-hud" style="width:230px;">
+            <option value="550,53.0,0.001">Starlink Shell (550 km, 53.0°)</option>
+            <option value="420,51.6,0.0005">ISS Orbit (420 km, 51.6°)</option>
+            <option value="600,97.6,0.001">SSO CubeSat (600 km, 97.6°)</option>
+            <option value="789,74.0,0.0015">Cosmos-2251 (789 km, 74.0°)</option>
+          </select>
+          <label for="espUrl" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">ESP32:</label>
+          <input type="text" id="espUrl" class="input-hud" style="width:185px;" value="http://192.168.4.1" />
+          <button type="button" class="btn-hud primary" id="btnStart">Start Comparison</button>
           <button type="button" class="btn-hud danger" id="btnStop">Halt</button>
-          <button type="button" class="btn-hud" id="btnBlink">Blink ESP32 LED (Proof)</button>
+          <button type="button" class="btn-hud" id="btnBlink">Blink ESP32 LED</button>
         </div>
         <div id="engineMsg" style="font-family:var(--mono); font-size:11.5px; color:var(--amber); margin-top:10px;">
           Select "ESP32 OTA Hardware" (connect laptop to Wi-Fi SSID: <strong>Nanodynamics</strong> or enter its University Wi-Fi IP) or "Server Simulated PINN" to begin.
@@ -195,9 +202,11 @@
       let serialPort = null, serialWriter = null, serialReader = null, serialBuf = '';
 
       const xs = [], ys = [], ts = [], alts = [], drifts = [], lats = [];
+      const refXs = [], refYs = [], refTs = [], refAlts = [];
       const pill = document.getElementById('statusPill');
       const msg = document.getElementById('engineMsg');
       const espInput = document.getElementById('espUrl');
+      const satSelect = document.getElementById('satSelect');
 
       function setStatus(cls, text) {
         pill.className = 'status-pill ' + cls;
@@ -233,28 +242,60 @@
 
       function resetCharts() {
         xs.length = ys.length = ts.length = alts.length = drifts.length = lats.length = 0;
+        refXs.length = refYs.length = refTs.length = refAlts.length = 0;
         if (typeof Plotly === 'undefined') return;
         const layout = {
           paper_bgcolor: '#030712', plot_bgcolor: '#02050b',
           font: { color: '#cbd5e1', family: 'JetBrains Mono, monospace', size: 10.5 },
-          margin: { l: 55, r: 16, t: 10, b: 40 },
+          margin: { l: 55, r: 16, t: 10, b: 44 },
+          legend: { orientation: 'h', y: -0.25, x: 0, font: { size: 10 } },
           xaxis: { gridcolor: 'rgba(0,229,255,0.1)' },
           yaxis: { gridcolor: 'rgba(0,229,255,0.1)' }
         };
         const cfg = { responsive: true, displaylogo: false };
-        Plotly.newPlot('chartOrbit', [{ x: [], y: [], mode: 'lines+markers', line: { color: '#00E5FF', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'X [km]' }, yaxis: { ...layout.yaxis, title: 'Y [km]', scaleanchor: 'x' } }, cfg);
-        Plotly.newPlot('chartAlt', [{ x: [], y: [], mode: 'lines', line: { color: '#10b981', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: 'Altitude [km]' } }, cfg);
-        Plotly.newPlot('chartEnergy', [{ x: [], y: [], mode: 'lines', line: { color: '#f59e0b', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: '|dH/H0|', type: 'log' } }, cfg);
-        Plotly.newPlot('chartLatency', [{ x: [], y: [], mode: 'lines+markers', line: { color: '#38bdf8', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Step #' }, yaxis: { ...layout.yaxis, title: 'Latency [ms]' } }, cfg);
+        Plotly.newPlot('chartOrbit', [
+          { x: [], y: [], name: 'ESP32 TinyML PINN', mode: 'lines+markers', line: { color: '#00E5FF', width: 2.4 }, marker: { size: 4 } },
+          { x: [], y: [], name: 'RK45 / DOP853 (Ref)', mode: 'lines', line: { color: '#10b981', width: 1.8, dash: 'dot' } }
+        ], { ...layout, xaxis: { ...layout.xaxis, title: 'X [km]' }, yaxis: { ...layout.yaxis, title: 'Y [km]', scaleanchor: 'x' } }, cfg);
+        Plotly.newPlot('chartAlt', [
+          { x: [], y: [], name: 'ESP32 TinyML PINN', mode: 'lines', line: { color: '#00E5FF', width: 2.2 } },
+          { x: [], y: [], name: 'RK45 / DOP853 (Ref)', mode: 'lines', line: { color: '#10b981', width: 1.8, dash: 'dot' } }
+        ], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: 'Altitude [km]' } }, cfg);
+        Plotly.newPlot('chartEnergy', [{ x: [], y: [], name: 'ESP32 |dH/H0|', mode: 'lines', line: { color: '#f59e0b', width: 2 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Epoch [s]' }, yaxis: { ...layout.yaxis, title: '|dH/H0|', type: 'log' } }, cfg);
+        Plotly.newPlot('chartLatency', [{ x: [], y: [], name: 'Hardware Latency [ms]', mode: 'lines+markers', line: { color: '#38bdf8', width: 2 }, marker: { size: 4 } }], { ...layout, xaxis: { ...layout.xaxis, title: 'Step #' }, yaxis: { ...layout.yaxis, title: 'Latency [ms]' } }, cfg);
+      }
+
+      async function loadReferenceOrbit() {
+        const [alt, inc, ecc] = satSelect.value.split(',').map(Number);
+        try {
+          const r = await fetch('/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'RefRK45', mass: 4.0, drag_area: 0.03, cd: 2.2,
+              altitude_km: alt, inclination_deg: inc, eccentricity: ecc,
+              raan_deg: 0, arg_perigee_deg: 0, true_anomaly_deg: 0, duration_hours: 3.0
+            })
+          });
+          const d = await r.json();
+          refXs.push(...d.x.map(v => v / 1000));
+          refYs.push(...d.y.map(v => v / 1000));
+          refTs.push(...d.t);
+          refAlts.push(...d.alt_km);
+          if (typeof Plotly !== 'undefined') {
+            Plotly.restyle('chartOrbit', { x: [refXs], y: [refYs] }, [1]);
+            Plotly.restyle('chartAlt', { x: [refTs], y: [refAlts] }, [1]);
+          }
+        } catch (_) {}
       }
 
       function pushPoint(x, y, t, alt, drift, latMs, stepNum) {
         xs.push(x); ys.push(y); ts.push(t); alts.push(alt); drifts.push(Math.max(drift, 1e-15)); lats.push(latMs);
         if (typeof Plotly === 'undefined') return;
-        Plotly.update('chartOrbit', { x: [xs], y: [ys] });
-        Plotly.update('chartAlt', { x: [ts], y: [alts] });
-        Plotly.update('chartEnergy', { x: [ts], y: [drifts] });
-        Plotly.update('chartLatency', { x: [lats.map((_, i) => i + 1)], y: [lats] });
+        Plotly.restyle('chartOrbit', { x: [xs], y: [ys] }, [0]);
+        Plotly.restyle('chartAlt', { x: [ts], y: [alts] }, [0]);
+        Plotly.restyle('chartEnergy', { x: [ts], y: [drifts] }, [0]);
+        Plotly.restyle('chartLatency', { x: [lats.map((_, i) => i + 1)], y: [lats] }, [0]);
         document.getElementById('pStep').textContent = String(stepNum);
       }
 
@@ -367,6 +408,7 @@
         }
         stopLoop();
         resetCharts();
+        loadReferenceOrbit();
         srvData = null;
         if (mode === 'esp') {
           tickESP32();

@@ -25,13 +25,16 @@ struct WifiCred {
 };
 
 const WifiCred WIFI_NETWORKS[] = {
-  { "Wits-WiFi",        "YOUR_UNI_PASSWORD" },   // Replace with University SSID/Pass
-  { "Joachim-Hotspot",  "YOUR_HOTSPOT_PASS" },   // Backup phone hotspot
+  { "Redmi 13C",       "Ash&Nacho25" },
+  { "NM45_2.4GHz",     "" },
+  { "5G_Rain_NM45",    "" },
+  { "Wits",            "" },
+  { "eduroam",         "" },
 };
 const int NUM_NETWORKS = sizeof(WIFI_NETWORKS) / sizeof(WIFI_NETWORKS[0]);
 
-// Dedicated Direct AP (Always available if Uni Wi-Fi has client isolation)
-const char* AP_SSID = "Nanodynamics";
+// Dedicated Direct AP (Always available over the air on battery + external antenna)
+const char* AP_SSID = "Nanodynamics TinyML PINN";
 const char* AP_PASS = "nanodynamics2026";
 
 #ifndef LED_BUILTIN
@@ -123,6 +126,8 @@ void stepSymplecticPINN(double dt) {
   step_counter++;
 
   last_latency_us = (uint32_t)(esp_timer_get_time() - t0);
+  // Keep onboard LED visibly lit for 40ms AFTER timing measurement so the eye sees each step
+  delay(40);
   digitalWrite(LED_BUILTIN, LOW);
 }
 
@@ -214,8 +219,8 @@ void setup() {
   server.on("/api/blink", HTTP_POST, []() {
     sendCORS();
     for (int i = 0; i < 6; i++) {
-      digitalWrite(LED_BUILTIN, HIGH); delay(80);
-      digitalWrite(LED_BUILTIN, LOW);  delay(80);
+      digitalWrite(LED_BUILTIN, HIGH); delay(200);
+      digitalWrite(LED_BUILTIN, LOW);  delay(200);
     }
     server.send(200, "application/json", "{\"blinked\":true,\"mac\":\"" + WiFi.macAddress() + "\"}");
   });
@@ -225,5 +230,33 @@ void setup() {
 }
 
 void loop() {
+  // 1. Over-The-Air Wi-Fi HTTP Server (AP "Nanodynamics TinyML PINN" + STA)
   server.handleClient();
+
+  // 2. Simultaneous USB Serial Cable Interface (115200 baud)
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    if (cmd.startsWith("STEP")) {
+      double dt = 60.0;
+      int sp = cmd.indexOf(' ');
+      if (sp > 0) {
+        double parsed = cmd.substring(sp + 1).toDouble();
+        if (parsed > 0 && parsed <= 300) dt = parsed;
+      }
+      stepSymplecticPINN(dt);
+      Serial.println(buildTelemetryJSON());
+    } else if (cmd == "TELEMETRY" || cmd == "STATUS") {
+      Serial.println(buildTelemetryJSON());
+    } else if (cmd == "RESET") {
+      resetOrbit();
+      Serial.println(buildTelemetryJSON());
+    } else if (cmd == "BLINK") {
+      for (int i = 0; i < 6; i++) {
+        digitalWrite(LED_BUILTIN, HIGH); delay(80);
+        digitalWrite(LED_BUILTIN, LOW);  delay(80);
+      }
+      Serial.println("{\"blinked\":true,\"mac\":\"" + WiFi.macAddress() + "\"}");
+    }
+  }
 }
