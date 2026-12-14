@@ -14442,5 +14442,148 @@
         tickFlight();
       })();
     </script>
+    <script>
+      // Default Iconic Spacecraft, JWST (Sun-Earth L2), Voyager/Pioneer Interstellar Probes & SpaceX Starlink Shell
+      (function initDefaultIconicFleet() {
+        function setupFleet() {
+          if (typeof scene === 'undefined' || typeof earth === 'undefined' || typeof THREE === 'undefined') {
+            setTimeout(setupFleet, 250);
+            return;
+          }
+          const fleetGroup = new THREE.Group();
+          fleetGroup.name = 'DefaultIconicFleet';
+          scene.add(fleetGroup);
+
+          const R_E = typeof R_EARTH_KM !== 'undefined' ? R_EARTH_KM : 6378.137;
+
+          function makeLabelSprite(text, color) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 48;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(2, 6, 17, 0.78)';
+            ctx.fillRect(4, 6, 248, 36);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(4, 6, 248, 36);
+            ctx.fillStyle = color;
+            ctx.font = 'bold 18px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, 128, 30);
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+            const sp = new THREE.Sprite(mat);
+            sp.scale.set(950, 180, 1);
+            return sp;
+          }
+
+          // 1. Flagship LEO Satellites (ISS, Hubble, Tiangong, Landsat-8)
+          const flagships = [
+            { name: 'ISS (420 km)', alt: 420, inc: 51.6, raan: 0.4, speed: 0.00055, color: 0x00e5ff, hex: '#00e5ff' },
+            { name: 'HUBBLE (540 km)', alt: 540, inc: 28.5, raan: 1.9, speed: 0.00048, color: 0xfde047, hex: '#fde047' },
+            { name: 'TIANGONG (390 km)', alt: 390, inc: 41.5, raan: 3.3, speed: 0.00058, color: 0x38bdf8, hex: '#38bdf8' },
+            { name: 'LANDSAT-8 (705 km)', alt: 705, inc: 98.2, raan: 4.8, speed: 0.00042, color: 0x34d399, hex: '#34d399' }
+          ];
+          const leoActors = flagships.map((f, idx) => {
+            const g = new THREE.Group();
+            const bus = new THREE.Mesh(new THREE.BoxGeometry(110, 70, 160), new THREE.MeshStandardMaterial({ color: f.color, metalness: 0.7, roughness: 0.25 }));
+            const panels = new THREE.Mesh(new THREE.BoxGeometry(360, 10, 70), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.85, roughness: 0.2 }));
+            g.add(bus); g.add(panels);
+            const lbl = makeLabelSprite(f.name, f.hex);
+            lbl.position.y = 210;
+            g.add(lbl);
+            fleetGroup.add(g);
+
+            // Orbit ring
+            const r = R_E + f.alt;
+            const pts = [];
+            const incRad = f.inc * Math.PI / 180;
+            for (let k = 0; k <= 96; k++) {
+              const a = (k / 96) * Math.PI * 2;
+              const x0 = r * Math.cos(a), y0 = r * Math.sin(a);
+              const y1 = y0 * Math.cos(incRad), z1 = y0 * Math.sin(incRad);
+              pts.push(new THREE.Vector3(x0 * Math.cos(f.raan) - y1 * Math.sin(f.raan), z1, x0 * Math.sin(f.raan) + y1 * Math.cos(f.raan)));
+            }
+            const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: f.color, transparent: true, opacity: 0.45 }));
+            fleetGroup.add(ring);
+            return { g, ring, r, incRad, raan: f.raan, speed: f.speed, nu: idx * 1.5 };
+          });
+
+          // 2. Default SpaceX Starlink Constellation Shell (60 active shell satellites @ 550 km, 53 deg)
+          const starlinkSats = [];
+          const slMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+          const slGeo = new THREE.BoxGeometry(42, 16, 42);
+          for (let i = 0; i < 60; i++) {
+            const m = new THREE.Mesh(slGeo, slMat);
+            fleetGroup.add(m);
+            starlinkSats.push({
+              m,
+              r: R_E + 550,
+              incRad: 53.0 * Math.PI / 180,
+              raan: ((i % 6) / 6) * Math.PI * 2,
+              nu: (Math.floor(i / 6) / 10) * Math.PI * 2 + (i % 6) * 0.25,
+              speed: 0.00046
+            });
+          }
+
+          // 3. James Webb Space Telescope (JWST) at Sun-Earth L2 (between Earth and Mars)
+          const jwstGroup = new THREE.Group();
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(420, 18, 220), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.15 }));
+          const mirror = new THREE.Mesh(new THREE.CylinderGeometry(110, 110, 24, 6), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.95, roughness: 0.1, emissive: 0xb45309, emissiveIntensity: 0.25 }));
+          mirror.rotation.x = Math.PI / 2;
+          mirror.position.y = 90;
+          jwstGroup.add(shield); jwstGroup.add(mirror);
+          const jwstLbl = makeLabelSprite('JWST (Sun-Earth L2)', '#fbbf24');
+          jwstLbl.position.y = 320;
+          jwstGroup.add(jwstLbl);
+          fleetGroup.add(jwstGroup);
+
+          // 4. Interstellar Deep-Space Probes (Voyager 1, Voyager 2, Pioneer 10, Pioneer 11)
+          const probes = [
+            { name: 'VOYAGER 1 (Interstellar)', dir: new THREE.Vector3(0.72, 0.55, 0.42).normalize(), dist: 65000, color: 0x00ffcc, hex: '#00ffcc' },
+            { name: 'VOYAGER 2 (Interstellar)', dir: new THREE.Vector3(-0.62, -0.58, 0.52).normalize(), dist: 58000, color: 0x38bdf8, hex: '#38bdf8' },
+            { name: 'PIONEER 10 (Heliopause)', dir: new THREE.Vector3(-0.78, 0.18, -0.60).normalize(), dist: 52000, color: 0xf59e0b, hex: '#f59e0b' },
+            { name: 'PIONEER 11 (Heliopause)', dir: new THREE.Vector3(0.65, -0.25, -0.71).normalize(), dist: 48000, color: 0xf472b6, hex: '#f472b6' }
+          ];
+          probes.forEach(pr => {
+            const pts = [];
+            for (let k = 0; k <= 24; k++) {
+              const s = (k / 24) * pr.dist;
+              pts.push(pr.dir.clone().multiplyScalar(R_E * 2.2 + s));
+            }
+            const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: pr.color, transparent: true, opacity: 0.65 }));
+            fleetGroup.add(line);
+            const dish = new THREE.Mesh(new THREE.ConeGeometry(160, 120, 16), new THREE.MeshStandardMaterial({ color: pr.color, metalness: 0.8, roughness: 0.2 }));
+            dish.position.copy(pts[pts.length - 1]);
+            fleetGroup.add(dish);
+            const lbl = makeLabelSprite(pr.name, pr.hex);
+            lbl.position.copy(pts[pts.length - 1]).add(new THREE.Vector3(0, 320, 0));
+            lbl.scale.set(1600, 300, 1);
+            fleetGroup.add(lbl);
+          });
+
+          function animateFleet() {
+            const ep = earth.position;
+            leoActors.forEach(a => {
+              a.nu += a.speed;
+              const x0 = a.r * Math.cos(a.nu), y0 = a.r * Math.sin(a.nu);
+              const y1 = y0 * Math.cos(a.incRad), z1 = y0 * Math.sin(a.incRad);
+              a.g.position.set(ep.x + x0 * Math.cos(a.raan) - y1 * Math.sin(a.raan), ep.y + z1, ep.z + x0 * Math.sin(a.raan) + y1 * Math.cos(a.raan));
+              a.ring.position.copy(ep);
+            });
+            starlinkSats.forEach(s => {
+              s.nu += s.speed;
+              const x0 = s.r * Math.cos(s.nu), y0 = s.r * Math.sin(s.nu);
+              const y1 = y0 * Math.cos(s.incRad), z1 = y0 * Math.sin(s.incRad);
+              s.m.position.set(ep.x + x0 * Math.cos(s.raan) - y1 * Math.sin(s.raan), ep.y + z1, ep.z + x0 * Math.sin(s.raan) + y1 * Math.cos(s.raan));
+            });
+            // Place JWST anti-sunward at L2 (between Earth and Mars orbit)
+            jwstGroup.position.set(ep.x + 26000, ep.y + 1200, ep.z + 9000);
+            requestAnimationFrame(animateFleet);
+          }
+          animateFleet();
+        }
+        setupFleet();
+      })();
+    </script>
 </body>
 </html>
