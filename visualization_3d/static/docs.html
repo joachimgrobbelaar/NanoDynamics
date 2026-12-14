@@ -742,7 +742,6 @@
             <li><a href="#orbitguard" data-page="orbitguard"><span class="chap-num">13</span> OrbitGuard AI</a></li>
             <li><a href="#faqs" data-page="faqs"><span class="chap-num">14</span> FAQs</a></li>
             <li><a href="#dissertation" data-page="dissertation"><span class="chap-num">15</span> Honours Dissertation (PDF)</a></li>
-            <li><a href="#faqs" data-page="faqs"><span class="chap-num">15</span> Anticipated Defence FAQs</a></li>
         </ul>
 
         <div class="sidebar-actions">
@@ -773,6 +772,19 @@
 
             <!-- 01: EXECUTIVE INTRODUCTION & SPACEX CONTEXT -->
             <article class="doc-page active" id="page-welcome" data-title="Welcome & Context">
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+                    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="NanoDynamics Logo">
+                        <circle cx="24" cy="24" r="21" stroke="#00E5FF" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-28 24 24)" stroke="#38bdf8" stroke-width="1.8"/>
+                        <circle cx="24" cy="24" r="7" fill="url(#ndCore)"/>
+                        <circle cx="39" cy="15" r="3" fill="#00E5FF"/>
+                        <defs><radialGradient id="ndCore" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(22 22) rotate(45) scale(10)"><stop stop-color="#00E5FF"/><stop offset="1" stop-color="#1d4ed8"/></radialGradient></defs>
+                    </svg>
+                    <div>
+                        <div style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; letter-spacing:0.12em; color:#f8fafc;">NANODYNAMICS</div>
+                        <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--cyan); letter-spacing:0.12em;">AUTONOMOUS ASTRODYNAMICS &amp; SYMPLECTIC TINYML</div>
+                    </div>
+                </div>
                 <div class="page-eyebrow">Honours Research Presentation &bull; Joachim Grobbelaar</div>
                 <h1 class="gradient-text">Autonomous Orbital Safety for Small Satellites in a Crowded Sky</h1>
                 <p class="lead">
@@ -1694,45 +1706,97 @@
             </article>
 
             <!-- 14: EMBEDDED DISSERTATION PDF -->
-            <!-- FAQS -->
+            <!-- FAQS (20 QUESTIONS IN 4 CATEGORIES) -->
             <article class="doc-page" id="page-faqs" data-title="FAQs">
-                <div class="page-eyebrow">FAQs &bull; Anticipated Defence Questions</div>
+                <div class="page-eyebrow">FAQs &bull; 20 Questions Across 4 Categories</div>
                 <h1>Frequently Asked Questions (FAQs)</h1>
+
+                <h2>1. Orbital Physics &amp; Numerical Integrators</h2>
                 <details class="faq-item" open>
-                    <summary>1. Why use a Symplectic PINN instead of running DOP853 or RK45 directly on the ESP32?</summary>
-                    <p>High-order adaptive solvers like DOP853 require double-precision (FP64) multi-stage evaluations and dynamic step-size memory buffers that are computationally infeasible on low-power CubeSat microcontrollers. The quantized INT8 Symplectic PINN fits in <strong>8,836 B</strong> of Flash and executes a 60-second step in <strong>0.390 ms</strong> ($0.418\,\text{ms}$ with manifold projection).</p>
+                    <summary>1. Why use a Symplectic PINN instead of running DOP853 or RK45 directly on an ESP32?</summary>
+                    <p>High-order adaptive solvers like DOP853 require double-precision (FP64) multi-stage evaluations and dynamic step-size buffers that are infeasible on low-power CubeSat microcontrollers. The quantized INT8 Symplectic PINN fits in <strong>8,836 B</strong> of Flash and runs a 60-second step in <strong>0.390 ms</strong> ($0.418\,\text{ms}$ with manifold projection).</p>
                 </details>
                 <details class="faq-item">
-                    <summary>2. How does closed-form Hamiltonian manifold projection handle non-conservative atmospheric drag?</summary>
-                    <p>Rather than clamping energy to a rigid constant $\mathcal{H}_0$, the projection clamps velocity to the instantaneous target energy $\mathcal{E}_{\text{target}} = \mathcal{H}_k + \Delta\mathcal{E}_{\text{drag}}$, preserving conservative Hamiltonian structure while accurately tracking secular orbital decay.</p>
+                    <summary>2. What perturbations are included in the multi-physics baseline?</summary>
+                    <p>Central Newtonian gravity, Earth zonal/tesseral harmonics ($J_2, J_3, J_4, J_{2,2}$), attitude-dependent atmospheric drag (US-76 / NRLMSISE-00), Solar Radiation Pressure (SRP) with cylindrical shadow occultation, third-body Moon/Sun gravity, solid Earth tides, and geomagnetic Lorentz perturbations.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>3. Why does INT8 quantization not destroy orbital energy conservation?</summary>
-                    <p>Because the neural network only predicts the smooth residual update, while the closed-form velocity projection runs in FP32 on ESP32 Core 0 ($0.028\,\text{ms}$), eliminating quantization-induced secular energy drift and holding $|\Delta\mathcal{H}/\mathcal{H}_0|$ at $9.59 \times 10^{-8}$ over 100 orbits.</p>
+                    <summary>3. Why does Earth's $J_2$ oblateness cause RAAN precession?</summary>
+                    <p>Earth's equatorial bulge exerts a continuous gravitational torque on inclined orbits, causing the orbital plane (Right Ascension of Ascending Node $\Omega$) to regress westward for prograde orbits ($i < 90^\circ$) and advance eastward for retrograde Sun-synchronous orbits.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>4. How was the training dataset generated and validated against overfitting?</summary>
-                    <p>Early NanoDynamics versions exported monotonic 6-DOF CSV state tables from RK45 and DOP853 ($\text{rtol}=\text{atol}=10^{-12}$) across diverse LEO altitudes and inclinations, trained on Google Cloud A100, and evaluated on $N = 8$ completely unseen initial conditions over 100 orbits ($159.42\,\text{h}$).</p>
+                    <summary>4. What do rtol = atol = 10⁻¹² mean in the DOP853 reference benchmark?</summary>
+                    <p>They are the relative and absolute local error tolerances of the 8th-order Dormand&ndash;Prince solver, guaranteeing sub-millimeter numerical reference accuracy over 100-orbit horizons.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>5. How can examiners verify the TinyML PINN is genuinely running on the physical ESP32?</summary>
-                    <p>The TinyML PINN dashboard enforces strict engine gating (refusing to propagate when set to OFF or when the ESP32 is unplugged), displays hardware-signed telemetry (MAC address, live Wi-Fi RSSI, free SRAM heap, microsecond hardware timer), and physically blinks the onboard GPIO 2 LED on demand and on every inference step.</p>
+                    <summary>5. Why does a tiny orbital energy error cause massive along-track position drift?</summary>
+                    <p>Orbital period depends strictly on specific mechanical energy $\mathcal{H}$. Any energy error $\Delta\mathcal{H}$ permanently shifts the semi-major axis $a$ and mean motion $n$, causing along-track phase divergence $\Delta s_T(t)$ to grow quadratically over time.</p>
+                </details>
+
+                <h2>2. Symplectic PINN &amp; CSV Training Pipeline</h2>
+                <details class="faq-item">
+                    <summary>6. How was the training dataset generated from early NanoDynamics versions?</summary>
+                    <p>Early versions of NanoDynamics ran high-precision RK45 and DOP853 simulations across diverse LEO altitudes and inclinations and exported monotonic 6-DOF phase-space trajectories $(\mathbf{r}, \mathbf{v}, t, \mathcal{H}_0)$ as structured CSV files for training on Google Cloud A100 GPUs.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>6. How accurate is the propagator against real historical spaceflight data?</summary>
-                    <p>Against 7-day ISS NORAD TLE ephemerides, the multi-physics baseline matches within <strong>$1.15 \pm 0.5\,\text{km}$</strong> along-track, and reconstructs the 2009 Cosmos 2251&ndash;Iridium 33 collision epoch within <strong>$\pm 0.4\,\text{s}$</strong> at $11.55\,\text{km/s}$ closing velocity.</p>
+                    <summary>7. How does closed-form Hamiltonian manifold projection handle non-conservative atmospheric drag?</summary>
+                    <p>Instead of clamping to a fixed $\mathcal{H}_0$, the projection clamps velocity to the instantaneous target energy $\mathcal{E}_{\text{target}} = \mathcal{H}_k + \Delta\mathcal{E}_{\text{drag}}$, preserving symplectic structure while accurately tracking secular orbital decay.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>7. Is this limited to ESP32 microcontrollers?</summary>
-                    <p>No. The ESP32 demonstrates feasibility on extreme ~$5 hardware constraints, but the exact same ONNX/TFLM/PyTorch pipeline deploys seamlessly to <strong>Raspberry Pi</strong>, <strong>NVIDIA Jetson Nano</strong>, or radiation-tolerant <strong>STM32H7 / RISC-V</strong> flight computers.</p>
+                    <summary>8. How many layers and parameters are in the Symplectic PINN?</summary>
+                    <p>It uses a compact 6-input canonical layer, two 32-neuron <code>tanh</code> hidden layers with a Taylor residual skip connection, and a 6-DOF output layer &mdash; totaling <strong>1,478 parameters</strong> and <strong>1,408 MACs</strong>.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>8. Can multiple supervisors run live 3D simulations simultaneously during the defence?</summary>
-                    <p>Yes. The production platform on AWS ECS (<code>af-south-1</code>, Cape Town) was load-tested with 4 simultaneous full-trajectory <code>/simulate</code> requests (783 KB each), returning HTTP 200 in ~10.3 s with zero timeouts.</p>
+                    <summary>9. Why use canonical scaling ($r/R_E$, $v/v_c$) before training?</summary>
+                    <p>Raw ECI positions ($\sim 10^6\,\text{m}$) and velocities ($\sim 10^3\,\text{m/s}$) differ by three orders of magnitude. Canonical normalization brings all inputs and outputs to $\mathcal{O}(1)$ so gradients remain stable and well-conditioned.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>9. What are the immediate next steps toward flight readiness?</summary>
-                    <p>Porting the INT8 TFLM core to a radiation-tolerant STM32H7/RISC-V OBC, coupling live $F_{10.7}/K_p$ space weather indices for adaptive drag, and executing a closed-loop 3U CubeSat ADCS/propulsion flight demonstration.</p>
+                    <summary>10. How was out-of-distribution generalization verified?</summary>
+                    <p>The trained model was evaluated on $N = 8$ completely unseen initial orbital conditions over 100 consecutive orbits ($159.42\,\text{h}$, $9{,}565$ autoregressive steps) against DOP853 ground truth.</p>
+                </details>
+
+                <h2>3. ESP32 TinyML Hardware &amp; Edge Deployment</h2>
+                <details class="faq-item">
+                    <summary>11. Why does INT8 quantization not destroy orbital energy conservation?</summary>
+                    <p>The quantized INT8 network predicts only the smooth residual state step, while the closed-form velocity manifold projection executes in FP32 on ESP32 Core 0 ($0.028\,\text{ms}$), holding $|\Delta\mathcal{H}/\mathcal{H}_0|$ at $9.59 \times 10^{-8}$ over 100 orbits.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>12. How can observers verify that propagation is genuinely running on the physical ESP32?</summary>
+                    <p>The TinyML PINN dashboard enforces strict engine gating (halting immediately if the ESP32 is disconnected), displays live hardware-signed MAC address, RSSI, free SRAM heap, and microsecond hardware timer latency, and physically blinks the onboard LED on GPIO 2.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>13. How does the ESP32 connect to the laptop during a live presentation?</summary>
+                    <p>It supports both direct USB Serial (Web Serial API over HTTPS at 115,200 baud) and untethered battery-powered Over-The-Air Wi-Fi via its own Access Point (<code>Nanodynamics TinyML PINN</code> at <code>192.168.4.1</code>).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>14. Is the TinyML PINN limited to ESP32 microcontrollers?</summary>
+                    <p>No. The ESP32 proves feasibility on extreme ~$5 hardware constraints, but the exact same ONNX/TFLM/PyTorch pipeline scales effortlessly to <strong>Raspberry Pi</strong>, <strong>NVIDIA Jetson Nano</strong>, and radiation-tolerant <strong>STM32H7 / RISC-V</strong> flight computers.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>15. How much memory does the deployed model consume on the ESP32?</summary>
+                    <p>The quantized TFLite Micro FlatBuffer occupies <strong>8,836 B</strong> of Flash (<strong>1,728 B</strong> of tensor weights) and runs inside a <strong>32 KiB</strong> static SRAM tensor arena.</p>
+                </details>
+
+                <h2>4. Validation, Concurrency &amp; Flight Readiness</h2>
+                <details class="faq-item">
+                    <summary>16. How accurate is the propagator against real spaceflight data?</summary>
+                    <p>Against 7-day ISS NORAD TLE ephemerides, the multi-physics baseline matches within <strong>$1.15 \pm 0.5\,\text{km}$</strong> along-track, and reconstructs the 2009 Cosmos 2251&ndash;Iridium 33 collision epoch within <strong>$\pm 0.4\,\text{s}$</strong> at $11.55\,\text{km/s}$.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>17. How effective is the autonomous boot-burn collision evasion?</summary>
+                    <p>A $+3.2\,\text{m/s}$ impulsive maneuver triggered by onboard conjunction screening shifts the closest approach from $0.180\,\text{km}$ to <strong>$6.671\,\text{km}$</strong>, safely outside the $5.0\,\text{km}$ keep-out sphere.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>18. Can multiple supervisors run live 3D simulations simultaneously?</summary>
+                    <p>Yes. The production AWS ECS (<code>af-south-1</code>) backend was benchmarked with 4 simultaneous full-trajectory <code>/simulate</code> requests (783 KB each), returning HTTP 200 in ~10.3 s with zero timeouts.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>19. Why is autonomous onboard propagation critical for modern LEO mega-constellations?</summary>
+                    <p>As highlighted in SpaceX's July satellite communications and conjunction report, crowded LEO shells require tens of thousands of avoidance maneuvers; CubeSats with hours-long ground-contact gaps cannot rely solely on ground-based screening.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>20. What are the next steps toward an in-orbit CubeSat flight demonstration?</summary>
+                    <p>Porting the INT8 TFLM core to a radiation-tolerant STM32H7/RISC-V OBC, ingesting live $F_{10.7}/K_p$ solar flux indices for adaptive drag, and integrating closed-loop ADCS/propulsion for a 3U CubeSat flight demo.</p>
                 </details>
             </article>
 
@@ -1744,111 +1808,6 @@
                 </div>
                 <div class="pdf-embed-wrap">
                     <iframe src="/dissertation/raw#view=FitH" title="Joachim Grobbelaar Honours Dissertation PDF"></iframe>
-                </div>
-            </article>
-
-            <!-- 15: ANTICIPATED DEFENCE FAQS (INTERACTIVE 3D FLASHCARD DECK) -->
-            <article class="doc-page" id="page-faqs" data-title="Anticipated Defence FAQs">
-                <div class="page-eyebrow">Slide 15 &bull; Examiner Q&amp;A Flashcard Deck</div>
-                <h1 class="gradient-text">Anticipated Defence FAQs</h1>
-                <p class="lead">
-                    Click any question card to flip it and reveal the physics-backed answer. Use Previous / Next to step through all anticipated examiner questions.
-                </p>
-
-                <div class="gallery-shell" data-gallery="faqdeck">
-                    <div class="gallery-header">
-                        <span>INTERACTIVE Q&amp;A DECK &mdash; CLICK CARD TO FLIP</span>
-                        <span class="gallery-counter">1 / 4</span>
-                    </div>
-                    <div class="gallery-viewport" style="min-height: 390px;">
-                        <div class="gallery-slide active">
-                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
-                                <div class="flashcard-inner">
-                                    <div class="flashcard-face flashcard-front">
-                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 01 &bull; PHYSICS &amp; TRAINING</span>
-                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">How do you physically link orbital mechanics to the PINN, and how is it trained?</h2>
-                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
-                                    </div>
-                                    <div class="flashcard-face flashcard-back">
-                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 01</span>
-                                        <p style="margin-bottom:8px;">
-                                            We export ground-truth 6-DOF trajectories $(\mathbf{r}_k, \mathbf{v}_k, \mathcal{H}_k)$ from <code>DOP853</code> / <code>RK45</code> ($\text{rtol}=\text{atol}=10^{-12}$) to CSV, normalize them into canonical units ($R_E, v_c$), and train on Google Cloud A100 using a composite physics-informed loss:
-                                        </p>
-                                        <div style="font-size:1.08rem; margin:8px 0;">
-                                            $$\mathcal{L}_{\text{PINN}} = \mathcal{L}_{\text{data}} + \lambda_{\text{ODE}}\left\|\frac{d\hat{\mathbf{s}}}{dt} - \mathbf{f}_{\text{phys}}\right\|_2^2 + \lambda_{\mathcal{H}}\left\|\mathcal{H}(\hat{\mathbf{r}}, \hat{\mathbf{v}}) - \mathcal{H}_{\text{target}}\right\|_2^2$$
-                                        </div>
-                                        <p style="margin-bottom:0;">
-                                            At inference, closed-form velocity projection clamps $\mathbf{v}_{\text{nn}}$ onto the exact Hamiltonian manifold $\mathcal{M}(\mathcal{E}_{\text{target}})$ in $0.028\,\text{ms}$.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="gallery-slide">
-                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
-                                <div class="flashcard-inner">
-                                    <div class="flashcard-face flashcard-front">
-                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 02 &bull; ATMOSPHERIC DRAG</span>
-                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">How does Hamiltonian conservation handle non-conservative atmospheric drag?</h2>
-                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
-                                    </div>
-                                    <div class="flashcard-face flashcard-back">
-                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 02</span>
-                                        <p style="margin-bottom:0;">
-                                            We do <em>not</em> freeze energy at a naive constant $\mathcal{H}_0$ in drag regimes. Instead, the manifold target $\mathcal{E}_{\text{target}}$ tracks the analytical secular work done by aerodynamic drag ($\Delta\mathcal{E}_{\text{drag}} = \mathbf{a}_{\text{drag}} \cdot \mathbf{v}\,\Delta t$), ensuring the PINN captures real orbital decay while eliminating artificial numerical energy pumping.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="gallery-slide">
-                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
-                                <div class="flashcard-inner">
-                                    <div class="flashcard-face flashcard-front">
-                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 03 &bull; INT8 QUANTIZATION</span>
-                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">Does INT8 quantization break orbital accuracy or energy conservation?</h2>
-                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
-                                    </div>
-                                    <div class="flashcard-face flashcard-back">
-                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 03</span>
-                                        <p style="margin-bottom:0;">
-                                            No. Because closed-form manifold velocity projection executes immediately after INT8 TFLM <code>Invoke()</code> on ESP32 Core 0, the INT8 model preserves the exact same Hamiltonian floor ($3.12\times 10^{-14}$ FP64 / $9.59\times 10^{-8}$ ESP32 FP32) while compressing weights to $1{,}728\,\text{B}$ ($8{,}836\,\text{B}$ FlatBuffer) in $0.418\,\text{ms}$.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="gallery-slide">
-                            <div class="flashcard-scene" onclick="this.classList.toggle('flipped')">
-                                <div class="flashcard-inner">
-                                    <div class="flashcard-face flashcard-front">
-                                        <span class="tag-pill" style="margin-bottom:14px;">QUESTION 04 &bull; FLIGHT HARDWARE SCALING</span>
-                                        <h2 style="border:none; margin:0; font-size:1.45rem; color:#f8fafc; text-transform:none; letter-spacing:0;">Why test on ESP32, and how does this scale to flight hardware?</h2>
-                                        <div class="flip-hint">Click card to flip for answer &#8635;</div>
-                                    </div>
-                                    <div class="flashcard-face flashcard-back">
-                                        <span class="tag-pill" style="align-self:flex-start; margin-bottom:10px;">ANSWER 04</span>
-                                        <p style="margin-bottom:0;">
-                                            The ESP32 (~$5, 512 KB SRAM) is a worst-case compute constraint: proving sub-millisecond inference there guarantees headroom on flight-qualified <strong>STM32H7</strong> / radiation-hardened <strong>RISC-V</strong> OBCs, and scales directly to <strong>Raspberry Pi</strong>, <strong>NVIDIA Jetson Nano</strong>, and our upcoming <strong>Rust / WASM</strong> engine.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="gallery-controls">
-                        <button type="button" class="pres-btn gallery-prev">&larr; Previous Question</button>
-                        <div class="gallery-dots">
-                            <button type="button" class="gallery-dot active" data-idx="0"></button>
-                            <button type="button" class="gallery-dot" data-idx="1"></button>
-                            <button type="button" class="gallery-dot" data-idx="2"></button>
-                            <button type="button" class="gallery-dot" data-idx="3"></button>
-                        </div>
-                        <button type="button" class="pres-btn gallery-next">Next Question &rarr;</button>
-                    </div>
                 </div>
             </article>
 
