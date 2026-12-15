@@ -938,6 +938,7 @@
                 <span class="menu-idx">[02]</span><span><u>V</u>iew</span>
                 <div class="win-dropdown">
                     <div class="win-dropdown-item" onclick="focusAllSatellitesView()"><span class="item-icon">🛰️</span><span style="color:#00e5ff; font-weight:700;">All Satellites Fleet View (Zoom &amp; Highlight All)</span></div>
+                    <div class="win-dropdown-item" id="cmd-fleet-labels-btn" onclick="toggleFleetLabels()"><span class="item-icon">🏷️</span><span id="menu-fleet-labels-status">Toggle Propagated Satellite Labels (Visible)</span><span class="item-shortcut">L</span></div>
                     <div class="win-dropdown-sep"></div>
                     <div class="win-dropdown-item" onclick="focusView('Earth')"><span class="item-icon">🌍</span><span>Focus Earth (Centric)</span></div>
                     <div class="win-dropdown-item" onclick="focusView('Moon')"><span class="item-icon">🌕</span><span>Focus Moon (Centric)</span></div>
@@ -1008,6 +1009,7 @@
         <!-- Center/Right: MET Clock, Play/Pause, Speed, Status Badges -->
         <div style="display:flex; align-items:center; gap:5px; margin-left:auto; flex-shrink:0;">
             <button id="top-all-sats-btn" onclick="focusAllSatellitesView()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(0,161,255,0.18); border:1px solid #00a1ff; color:#ffffff; font-weight:700; cursor:pointer;" title="Zoom out &amp; highlight all currently simulated satellites">🛰️ ALL SATS</button>
+            <button id="top-fleet-labels-btn" onclick="toggleFleetLabels()" class="sx-btn" style="font-size:9px; padding:2px 6px; background:rgba(0,229,255,0.16); border:1px solid #00e5ff; color:#7dd3fc; font-weight:700; cursor:pointer;" title="Show or hide labels for propagated satellites in the fleet (Shortcut: L)">🏷️ LBL</button>
             <button id="top-solar-full-btn" onclick="focusView('SolarSystemFull')" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(52,211,153,0.15); border:1px solid #34d399; color:#34d399; font-weight:700; cursor:pointer;" title="View complete Solar System (Mercury to Pluto)">🪐 SOLAR</button>
             <button id="top-telemetry-studio-btn" onclick="openTelemetryStudioModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#7dd3fc; font-weight:700; cursor:pointer;" title="Open Interactive Multi-Satellite Telemetry Comparison Graphs">📈 GRAPHS</button>
             <button id="top-recorder-btn" onclick="openRecorderModal()" class="sx-btn" style="font-size:9.5px; padding:2px 8px; background:rgba(239,68,68,0.16); border:1px solid rgba(248,113,113,0.65); color:#fca5a5; font-weight:700; cursor:pointer;" title="Record &amp; Replay Simulation Footage for Selected Satellites">🎥 REC</button>
@@ -1114,6 +1116,7 @@
             <h3 class="sx-telemetry-header" style="margin:0;">Active Satellites</h3>
             <div style="display:flex; gap:4px;">
                 <button onclick="focusAllSatellitesView()" style="background:#00a1ff; color:#ffffff; border:1px solid #38bdf8; padding:2px 6px; font-size:9px; font-family:'JetBrains Mono',monospace; font-weight:700; cursor:pointer;" title="Zoom out to show all simulated satellites highlighted &amp; labeled">🛰️ FLEET VIEW</button>
+                <button id="sidebar-fleet-labels-btn" onclick="toggleFleetLabels()" style="background:rgba(0,229,255,0.16); color:#7dd3fc; border:1px solid #00e5ff; padding:2px 5px; font-size:9px; font-family:'JetBrains Mono',monospace; font-weight:700; cursor:pointer;" title="Hide or show propagated satellite labels (Shortcut: L)">🏷️ ON</button>
                 <button onclick="deployShowcaseConstellation()" style="background:#13171d; color:#34d399; border:1px solid #34d399; padding:2px 6px; font-size:9px; font-family:'JetBrains Mono',monospace; font-weight:700; cursor:pointer;" title="Deploy multi-satellite LEO/SSO/MEO constellation">+ FLEET</button>
             </div>
         </div>
@@ -8105,7 +8108,7 @@
         sat.coverageCone.position.copy(sat.mesh.position);
         sat.coverageCone.scale.set(chordRadius, coneHeight, chordRadius);
         const coneRotMat = new THREE.Matrix4().makeBasis(u, nadirDir.clone().negate(), v);
-        sat.coverageCone.quaternion.setFromRotationMatrix(coneRotMat);
+        sat.coverageCone.quaternion.setFromRotationMatrix(coneRotMat).normalize();
     }
 
     // ── INTER-SATELLITE LASER LINKS (ISL MESH) ─────────────────────────────
@@ -11862,10 +11865,20 @@
                 sat.inEclipse = false;
             }
 
-            // Orient 3D satellite mesh along orbital velocity vector (right-handed LVLH: -Z = prograde nose, +Y = zenith top, +X = starboard)
+            // Orient 3D satellite mesh along orbital velocity vector (strict right-handed LVLH: -Z = prograde nose, +Y = zenith top, +X = starboard, det = +1)
+            sat.mesh.scale.set(1, 1, 1);
             if (buf.vx && buf.vx.length > 0) {
-                const i = (typeof idx === 'number') ? idx : (idx ? idx.lo : 0);
-                const vx = buf.vx[i] || 0, vy = buf.vy[i] || 0, vz = buf.vz[i] || 0;
+                let vx, vy, vz;
+                if (typeof idx === 'number') {
+                    vx = buf.vx[idx] || 0; vy = buf.vy[idx] || 0; vz = buf.vz[idx] || 0;
+                } else if (idx) {
+                    const lo = idx.lo, hi = idx.hi, f = idx.frac;
+                    vx = (buf.vx[lo] || 0) + f * ((buf.vx[hi] || 0) - (buf.vx[lo] || 0));
+                    vy = (buf.vy[lo] || 0) + f * ((buf.vy[hi] || 0) - (buf.vy[lo] || 0));
+                    vz = (buf.vz[lo] || 0) + f * ((buf.vz[hi] || 0) - (buf.vz[lo] || 0));
+                } else {
+                    vx = buf.vx[0] || 0; vy = buf.vy[0] || 0; vz = buf.vz[0] || 0;
+                }
                 const vLenSq = vx * vx + vy * vy + vz * vz;
                 if (vLenSq > 1e-4) {
                     const forward = new THREE.Vector3(vx, vz, -vy).normalize();
@@ -11873,10 +11886,11 @@
                     const starboard = new THREE.Vector3().crossVectors(forward, zenith);
                     if (starboard.lengthSq() > 1e-6) {
                         starboard.normalize();
-                        const orthoUp = new THREE.Vector3().crossVectors(forward, starboard).normalize();
+                        // Right-handed basis: starboard (+X) x orthoUp (+Y) = zBack (+Z = -forward), ensuring det(mat) = +1 (zero mesh shear/squash)
+                        const orthoUp = new THREE.Vector3().crossVectors(starboard, forward).normalize();
                         const zBack = forward.clone().negate();
                         const mat = new THREE.Matrix4().makeBasis(starboard, orthoUp, zBack);
-                        sat.mesh.quaternion.setFromRotationMatrix(mat);
+                        sat.mesh.quaternion.setFromRotationMatrix(mat).normalize();
                     }
                 }
             }
@@ -11933,9 +11947,10 @@
             const isFleetView = (cameraFocusMode === 'SatellitesOverview') || (inSplashMode && window.splashSnapMode === 'all_sats');
             const isSelectedSat = (activeSatellites[selectedSatIndex] === sat);
             const showCues = (window.showOrbitalCuesEnabled !== false);
+            const showLabels = (window.showFleetLabelsEnabled !== false);
 
             if (sat.fleetCalloutSprite) {
-                const showCallout = !inSplashMode ? (isFleetView || distToCam > 1400.0) : (window.splashSnapMode === 'all_sats');
+                const showCallout = showLabels && (!inSplashMode ? (isFleetView || distToCam > 1400.0) : (window.splashSnapMode === 'all_sats'));
                 sat.fleetCalloutSprite.visible = showCallout;
                 if (showCallout) {
                     const radialOut = localPos.clone().normalize();
@@ -11945,6 +11960,8 @@
                     sat.fleetCalloutSprite.scale.set(cW, cW * 0.2625, 1.0);
                 }
             }
+            if (sat.fleetLabel) sat.fleetLabel.visible = showLabels;
+            if (sat.labelSprite) sat.labelSprite.visible = showLabels;
             if (sat.fleetHighlightRing) {
                 const showRing = (isFleetView || isSelectedSat || distToCam > 2200.0);
                 sat.fleetHighlightRing.visible = showRing;
@@ -12603,8 +12620,12 @@
             if (selectedSatIndex >= 0 && activeSatellites[selectedSatIndex]) {
                 const sat = activeSatellites[selectedSatIndex];
                 
-                // 3D Stat Box Placement
-                if (statBox) {
+                // 3D Stat Box Placement (respects propagated fleet labels toggle)
+                if (statBox && window.showFleetLabelsEnabled === false) {
+                    statBox.style.display = 'none';
+                    const leaderSvgHide = document.getElementById('stat-box-leader-svg');
+                    if (leaderSvgHide) leaderSvgHide.style.display = 'none';
+                } else if (statBox) {
                     // Project 3D pos to 2D screen
                     const tempV = sat.mesh.position.clone();
                     tempV.project(camera);
@@ -12698,6 +12719,8 @@
                 }
             } else {
                 if (statBox) statBox.style.display = 'none';
+                const leaderSvg = document.getElementById('stat-box-leader-svg');
+                if (leaderSvg) leaderSvg.style.display = 'none';
             }
             // --------------------------------------------
 
@@ -12953,6 +12976,50 @@
         }
     }
 
+    window.showFleetLabelsEnabled = true;
+    window.toggleFleetLabels = function(forceVal) {
+        window.showFleetLabelsEnabled = (typeof forceVal === 'boolean') ? forceVal : !window.showFleetLabelsEnabled;
+        const on = window.showFleetLabelsEnabled;
+        const topBtn = document.getElementById('top-fleet-labels-btn');
+        if (topBtn) {
+            topBtn.innerText = on ? '🏷️ LBL' : '🏷️ OFF';
+            topBtn.style.background = on ? 'rgba(0,229,255,0.16)' : 'rgba(100,116,139,0.14)';
+            topBtn.style.borderColor = on ? '#00e5ff' : 'rgba(148,163,184,0.38)';
+            topBtn.style.color = on ? '#7dd3fc' : '#94a3b8';
+        }
+        const sideBtn = document.getElementById('sidebar-fleet-labels-btn');
+        if (sideBtn) {
+            sideBtn.innerText = on ? '🏷️ ON' : '🏷️ OFF';
+            sideBtn.style.background = on ? 'rgba(0,229,255,0.16)' : 'rgba(100,116,139,0.14)';
+            sideBtn.style.borderColor = on ? '#00e5ff' : 'rgba(148,163,184,0.38)';
+            sideBtn.style.color = on ? '#7dd3fc' : '#94a3b8';
+        }
+        const menuLbl = document.getElementById('menu-fleet-labels-status');
+        if (menuLbl) {
+            menuLbl.innerText = on ? 'Toggle Propagated Satellite Labels (Visible)' : 'Toggle Propagated Satellite Labels (Hidden)';
+        }
+        (activeSatellites || []).forEach(s => {
+            if (!on) {
+                if (s.fleetCalloutSprite) s.fleetCalloutSprite.visible = false;
+                if (s.fleetLabel) s.fleetLabel.visible = false;
+                if (s.labelSprite) s.labelSprite.visible = false;
+            }
+        });
+        const iconicFleet = (typeof scene !== 'undefined' && scene) ? scene.getObjectByName('DefaultIconicFleet') : null;
+        if (iconicFleet) {
+            iconicFleet.traverse(obj => { if (obj.isSprite) obj.visible = on; });
+        }
+        if (!on) {
+            const statBox = document.getElementById('floating-stat-box');
+            if (statBox) statBox.style.display = 'none';
+            const leaderSvg = document.getElementById('stat-box-leader-svg');
+            if (leaderSvg) leaderSvg.style.display = 'none';
+        }
+        if (typeof showToast === 'function') {
+            showToast(on ? '🏷️ Propagated satellite labels shown' : '🏷️ Propagated satellite labels hidden', 'info');
+        }
+    };
+
     window.toggleZenMode = function() {
         const isZen = document.body.classList.toggle('zen-mode');
         const btn = document.getElementById('cmd-zen-btn');
@@ -12967,6 +13034,8 @@
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
         if (e.key === 'h' || e.key === 'H') {
             window.toggleZenMode();
+        } else if (e.key === 'l' || e.key === 'L') {
+            window.toggleFleetLabels();
         } else if (e.key === 'r' || e.key === 'R') {
             if (typeof focusView === 'function') focusView('Earth');
         }
