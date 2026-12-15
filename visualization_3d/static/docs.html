@@ -1322,36 +1322,53 @@
                 </div>
 
                 <figure class="figure-card">
-                    <video autoplay loop muted playsinline poster="/images/docs/01_j2_precession_demo_poster.png">
-                        <source src="/videos/docs/01_j2_precession_demo.mp4" type="video/mp4">
+                    <video autoplay loop muted playsinline poster="/images/docs/01_j2_precession_demo_poster.png?v=20261215">
+                        <source src="/videos/docs/01_j2_precession_demo.mp4?v=20261215" type="video/mp4">
                     </video>
                     <figcaption class="figure-caption">
-                        <span>3D Simulator Replay: $J_2$ Oblateness Nodal Precession &amp; Orbital Plane Regression</span>
+                        <span>3D Simulator Replay: 30-Day $J_2$ Oblateness Nodal Precession ($\Delta\Omega = -135.2^\circ$, $-4.51^\circ/\text{day}$) vs. Fixed Keplerian Reference</span>
                         <span class="tag-pill">AUTOPLAY VIDEO</span>
                     </figcaption>
                 </figure>
 
-                <h2>Interactive Orbital Element Evolution (Hover &amp; Zoom)</h2>
+                <h2>Simulator-Generated Telemetry &amp; Perturbation Graphs (Click to Zoom)</h2>
                 <div class="gallery-shell" data-gallery="elements">
                     <div class="gallery-header">
-                        <span>INDIVIDUAL ORBITAL ELEMENTS &mdash; DOP853 vs SYMPLECTIC PINN</span>
-                        <span class="gallery-counter">1 / 4</span>
+                        <span>NANODYNAMICS SIMULATOR TELEMETRY STATION &amp; MULTI-SATELLITE STUDIO &mdash; 550 km LEO ($i = 53^\circ$)</span>
+                        <span class="gallery-counter">1 / 5</span>
                     </div>
-                    <div class="gallery-viewport" style="padding:8px;">
-                        <div class="gallery-slide active"><div id="plotElemSMA" class="plotly-box"></div></div>
-                        <div class="gallery-slide"><div id="plotElemECC" class="plotly-box"></div></div>
-                        <div class="gallery-slide"><div id="plotElemINC" class="plotly-box"></div></div>
-                        <div class="gallery-slide"><div id="plotElemRAAN" class="plotly-box"></div></div>
+                    <div class="gallery-viewport">
+                        <div class="gallery-slide active">
+                            <img src="/images/docs/sim_j2_graph_forces.png?v=20261215" alt="Simulator Perturbation Forces Breakdown (J2 vs J3/J4, Drag, SRP)" class="zoomable-img">
+                            <div class="gallery-slide-cap">1/5: Perturbation Forces Breakdown (<code>/graphs</code> Telemetry Station) &mdash; $J_2$ Oblateness ($\sim 0.12\,\text{N}$) Dominates $J_3/J_4$, Drag &amp; SRP</div>
+                        </div>
+                        <div class="gallery-slide">
+                            <img src="/images/docs/sim_j2_graph_kinematics.png?v=20261215" alt="Simulator Orbital Kinematics (Altitude & Velocity)" class="zoomable-img">
+                            <div class="gallery-slide-cap">2/5: Orbital Kinematics &mdash; Altitude &amp; Velocity (<code>/graphs</code> Telemetry Station) &mdash; $J_2$ Bulge Modulation &amp; Vis-Viva Anti-Phase</div>
+                        </div>
+                        <div class="gallery-slide">
+                            <img src="/images/docs/sim_j2_studio_altitude.png?v=20261215" alt="Multi-Satellite Telemetry Studio: J2-Perturbed vs Keplerian Reference Altitude" class="zoomable-img">
+                            <div class="gallery-slide-cap">3/5: Multi-Satellite Telemetry Studio (<code>&#128200; GRAPHS</code>) &mdash; $J_2$-Perturbed (Cyan) vs. Fixed Keplerian Reference (Coral) Altitude</div>
+                        </div>
+                        <div class="gallery-slide">
+                            <img src="/images/docs/sim_j2_graph_decay.png?v=20261215" alt="Simulator Orbital Decay Rate (da/dt m/day)" class="zoomable-img">
+                            <div class="gallery-slide-cap">4/5: Orbital Decay Rate &amp; Re-Entry Estimation (<code>/graphs</code> Telemetry Station) &mdash; Drag Semi-Major Axis Decay $da/dt$ [m/day]</div>
+                        </div>
+                        <div class="gallery-slide">
+                            <img src="/images/docs/sim_j2_graph_energy.png?v=20261215" alt="Simulator Hamiltonian Energy Drift & Conservation" class="zoomable-img">
+                            <div class="gallery-slide-cap">5/5: Hamiltonian Energy Variation &amp; Conservation (<code>/graphs</code> Telemetry Station) &mdash; Bounded Periodic $\Delta E/E_0$, Zero Runaway Drift</div>
+                        </div>
                     </div>
                     <div class="gallery-controls">
-                        <button type="button" class="pres-btn gallery-prev">&larr; Previous Plot</button>
+                        <button type="button" class="pres-btn gallery-prev">&larr; Previous Graph</button>
                         <div class="gallery-dots">
                             <button type="button" class="gallery-dot active" data-idx="0"></button>
                             <button type="button" class="gallery-dot" data-idx="1"></button>
                             <button type="button" class="gallery-dot" data-idx="2"></button>
                             <button type="button" class="gallery-dot" data-idx="3"></button>
+                            <button type="button" class="gallery-dot" data-idx="4"></button>
                         </div>
-                        <button type="button" class="pres-btn gallery-next">Next Plot &rarr;</button>
+                        <button type="button" class="pres-btn gallery-next">Next Graph &rarr;</button>
                     </div>
                 </div>
             </article>
@@ -2343,7 +2360,7 @@
                     }
                 }
 
-                const benchmarkPlotIds = ['plotEnergy100', 'plotPos100', 'plotRTN24h', 'plotElemSMA', 'plotElemECC', 'plotElemINC', 'plotElemRAAN'];
+                const benchmarkPlotIds = ['plotEnergy100', 'plotPos100', 'plotRTN24h'];
                 benchmarkPlotIds.forEach(id => renderPlotGuard(id, 'Loading real DOP853 &amp; Symplectic PINN benchmark telemetry...'));
 
                 fetch('/static/data/docs_benchmarks.json')

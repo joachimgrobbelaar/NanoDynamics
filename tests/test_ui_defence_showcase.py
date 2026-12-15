@@ -369,17 +369,28 @@ def test_docs_15_tabs_katex_tooltips_overlaps_media_and_plotly(live_server_url, 
                 katex_cnt = page.locator("#page-physics .katex").count()
                 assert katex_cnt > 0, "Expected KaTeX equations in #page-physics"
 
-                # Check all 4 orbital element slides
+                # Check all 5 simulator-generated graph slides in #page-physics
                 dots = page.locator("#page-physics .gallery-dot")
-                assert dots.count() == 4
-                for d_idx, plot_id in enumerate(["plotElemSMA", "plotElemECC", "plotElemINC", "plotElemRAAN"]):
+                assert dots.count() == 5
+                expected_graphs = [
+                    "sim_j2_graph_forces.png",
+                    "sim_j2_graph_kinematics.png",
+                    "sim_j2_studio_altitude.png",
+                    "sim_j2_graph_decay.png",
+                    "sim_j2_graph_energy.png",
+                ]
+                for d_idx, expected_src in enumerate(expected_graphs):
                     dots.nth(d_idx).click()
                     page.wait_for_timeout(150)
-                    tr_len = page.evaluate(
-                        f"({{ traces: document.querySelectorAll('#{plot_id} svg .trace').length, pts: (document.getElementById('{plot_id}')?.data?.[0]?.x || []).length }})"
+                    img_info = page.evaluate(
+                        """() => {
+                        const img = document.querySelector('#page-physics .gallery-slide.active img');
+                        return img ? { src: img.getAttribute('src') || '', complete: img.complete, w: img.naturalWidth } : null;
+                    }"""
                     )
-                    assert tr_len["traces"] > 0, f"#{plot_id} rendered 0 SVG traces"
-                    assert tr_len["pts"] == bench["elemLen"], f"#{plot_id} points {tr_len['pts']} != docs_benchmarks.json {bench['elemLen']}"
+                    assert img_info is not None, f"Missing active graph image on slide {d_idx}"
+                    assert expected_src in img_info["src"], f"Expected {expected_src}, got {img_info['src']}"
+                    assert img_info["complete"] and img_info["w"] > 0, f"Broken simulator graph image: {img_info}"
 
                 # Verify .var-chip::after tooltips stay within viewport bounds on hover
                 chips = page.locator("#page-physics .var-chip")

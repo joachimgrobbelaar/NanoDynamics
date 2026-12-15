@@ -14096,7 +14096,7 @@
         }
         wrap.innerHTML = sats.map((s) => {
             const on = tsSelectedNames.has(s.name);
-            const col = s.color || '#38bdf8';
+            const col = s.colorHex || (typeof s.color === 'number' ? '#' + s.color.toString(16).padStart(6, '0') : s.color) || '#38bdf8';
             const tag = s.reentry ? ' [DEORBITED]' : '';
             return `<label style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:11px; border:1px solid ${on ? col : 'rgba(148,163,184,0.25)'}; background:${on ? 'rgba(15,23,42,0.9)' : 'transparent'}; color:${on ? '#f8fafc' : '#94a3b8'};">
                 <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleTelemetrySat('${s.name.replace(/'/g, "\\'")}', this.checked)" style="accent-color:${col};">
@@ -14195,8 +14195,9 @@
 
         // Plot each satellite curve + de-orbit marker
         series.forEach(({ sat, pts }) => {
-            ctx.strokeStyle = sat.color || '#38bdf8';
-            ctx.lineWidth = 2;
+            const satCol = sat.colorHex || (typeof sat.color === 'number' ? '#' + sat.color.toString(16).padStart(6, '0') : sat.color) || '#38bdf8';
+            ctx.strokeStyle = satCol;
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
             pts.forEach((p, idx) => {
                 const x = xOf(p.t), y = yOf(p.v);
@@ -14232,9 +14233,10 @@
                     if (d < bestD) { bestD = d; best = pts[k]; }
                 }
                 const cx = xOf(best.t), cy = yOf(best.v);
-                ctx.fillStyle = sat.color || '#38bdf8';
+                const satCol = sat.colorHex || (typeof sat.color === 'number' ? '#' + sat.color.toString(16).padStart(6, '0') : sat.color) || '#38bdf8';
+                ctx.fillStyle = satCol;
                 ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
-                html += `<div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:${sat.color||'#38bdf8'};">${sat.name.slice(0,16)}</span><span>${best.v.toFixed(2)}</span></div>`;
+                html += `<div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:${satCol};">${sat.name.slice(0,16)}</span><span>${best.v.toFixed(2)}</span></div>`;
             });
             if (readout) { readout.innerHTML = html; readout.style.display = 'block'; }
         } else if (readout) {
@@ -14288,7 +14290,7 @@
         }
         wrap.innerHTML = sats.map(s => {
             const on = recSelectedNames.has(s.name);
-            const col = s.color || '#38bdf8';
+            const col = s.colorHex || (typeof s.color === 'number' ? '#' + s.color.toString(16).padStart(6, '0') : s.color) || '#38bdf8';
             return `<label style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:11px; border:1px solid ${on ? col : 'rgba(148,163,184,0.25)'}; color:${on ? '#f8fafc' : '#94a3b8'};">
                 <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleRecSat('${s.name.replace(/'/g, "\\'")}', this.checked)" style="accent-color:${col};">
                 <span>${s.name}</span>
